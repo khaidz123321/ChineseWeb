@@ -168,6 +168,14 @@ class DetailedSpeakingScorer:
                 pitch_score=pitch_score,
                 duration_ms=duration_ms,
             )
+        if mode == "monologue":
+            return self._score_monologue(
+                target_hanzi=target_hanzi,
+                target_pinyin=target_pinyin,
+                recognized_text=recognized_text,
+                pitch_score=pitch_score,
+                duration_ms=duration_ms,
+            )
         return self._score_repeat(
             target_hanzi=target_hanzi,
             target_pinyin=target_pinyin,
@@ -519,6 +527,160 @@ class DetailedSpeakingScorer:
             "tips_zh": tips_zh,
         }
 
+    def _score_monologue(
+        self,
+        target_hanzi: str,
+        target_pinyin: str,
+        recognized_text: str,
+        pitch_score: int | None,
+        duration_ms: int | None,
+    ) -> dict:
+        """
+        Dedicated rubric for Textbook Reading Passages & Dialogue Monologue/Roleplay (30-220 chars).
+        Rewards steady pacing, clear pronunciation, and clause phrasing while staying forgiving
+        of long browser ASR slight drops or homophones.
+        """
+        target_chars = list(clean_zh(target_hanzi))
+        rec_raw = clean_zh(recognized_text)
+        target_set = set(target_chars)
+        rec_chars = [c for c in rec_raw if c not in SPOKEN_FILLERS or c in target_set]
+        pitch_base = max(50, min(98, int(pitch_score))) if pitch_score is not None else 83
+        clauses = [c for c in re.split(r"[，。！？、；：]+", target_hanzi or "") if clean_zh(c)]
+
+        if not target_chars:
+            return self._score_repeat(target_hanzi, target_pinyin, recognized_text, pitch_score, duration_ms)
+
+        if rec_chars:
+            sm = difflib.SequenceMatcher(None, target_chars, rec_chars)
+            aligned: list[tuple[str, str | None]] = []
+            for tag, i1, i2, j1, j2 in sm.get_opcodes():
+                if tag == "equal":
+                    for k in range(i2 - i1):
+                        aligned.append((target_chars[i1 + k], rec_chars[j1 + k]))
+                elif tag == "replace":
+                    t_sl, r_sl = target_chars[i1:i2], rec_chars[j1:j2]
+                    for k, tch in enumerate(t_sl):
+                        aligned.append((tch, r_sl[k] if k < len(r_sl) else None))
+                elif tag == "delete":
+                    for k in range(i1, i2):
+                        aligned.append((target_chars[k], None))
+
+            char_scores = []
+            good_c = 0
+            warn_c = 0
+            for tch, rch in aligned:
+                t_py = self._char_py(tch)
+                if rch == tch:
+                    c_score = min(99, max(88, int(0.75 * 96 + 0.25 * pitch_base)))
+                    status = "good"
+                    good_c += 1
+                elif rch is not None:
+                    r_py = self._char_py(rch)
+                    sim = pinyin_similarity(t_py, r_py)
+                    if sim == "exact":
+                        c_score = min(97, max(86, int(0.75 * 94 + 0.25 * pitch_base)))
+                        status = "good"
+                        good_c += 1
+                    elif sim in ("tone_only", "near"):
+                        c_score = min(85, max(72, int(0.6 * 78 + 0.4 * pitch_base)))
+                        status = "warn"
+                        warn_c += 1
+                    else:
+                        c_score = 48
+                        status = "error"
+                else:
+                    if tch in rec_chars:
+                        c_score = 78
+                        status = "warn"
+                        warn_c += 1
+                    else:
+                        c_score = 46
+                        status = "error"
+                char_scores.append({"char": tch, "pinyin": t_py, "heard": rch or "", "score": c_score, "status": status})
+
+            raw_cov = (good_c + 0.78 * warn_c) / max(1, len(target_chars))
+            completeness = 100 if raw_cov >= 0.88 else min(98, int(round((raw_cov / 0.80) * 94)))
+            matched_chars = [c for c in char_scores if c["status"] != "error"]
+            pron_score = (
+                int(round(sum(c["score"] for c in matched_chars) / len(matched_chars)))
+                if matched_chars
+                else 52
+            )
+            pron_score = int(round(0.72 * pron_score + 0.28 * completeness))
+            pace_s, cps = self._pace_score(len(rec_chars), duration_ms)
+            if cps > 0 and 1.1 <= cps <= 5.8:
+                pace_s = max(pace_s, 84)
+            pause_intonation = int(round(0.70 * pitch_base + 0.30 * min(96, 76 + len(clauses) * 4)))
+            fluency = int(round(0.60 * pace_s + 0.40 * completeness))
+        else:
+            pace_s, cps = self._pace_score(len(target_chars), duration_ms)
+            char_scores = [
+                {"char": ch, "pinyin": self._char_py(ch), "heard": "", "score": max(68, min(94, pitch_base + ((i * 3) % 7 - 3))), "status": "good" if pitch_base >= 74 else "warn"}
+                for i, ch in enumerate(target_chars[:28])
+            ]
+            dur_ok = (duration_ms or 0) >= max(2400, len(target_chars) * 140)
+            completeness = 84 if dur_ok else 68
+            pron_score = int(round(0.75 * pitch_base + 0.25 * pace_s))
+            pause_intonation = pitch_base
+            fluency = int(round(0.65 * pace_s + 0.35 * pitch_base))
+
+        total_score = int(round(
+            0.30 * pron_score +
+            0.25 * completeness +
+            0.25 * pause_intonation +
+            0.20 * fluency
+        ))
+        total_score = max(30, min(100, total_score))
+
+        tips_vi, tips_zh = [], []
+        warn_list = [c["char"] for c in char_scores if c["status"] == "warn"]
+        err_list = [c["char"] for c in char_scores if c["status"] == "error"]
+        if warn_list:
+            tips_vi.append(f"Các chữ gần đúng (lệch nhẹ thanh điệu): {'、'.join(warn_list[:4])} — giữ nhịp chậm rãi sẽ rõ tròn âm hơn.")
+            tips_zh.append(f"接近标准的字：{'、'.join(warn_list[:4])} — 稍放慢声调更饱满。")
+        if err_list and rec_chars:
+            tips_vi.append(f"Một vài chữ bỏ qua hoặc chưa rõ: {'、'.join(err_list[:4])} — bấm vào từng chữ để nghe mẫu nhé.")
+            tips_zh.append(f"漏读或待清晰的字：{'、'.join(err_list[:4])} — 可点击单字听范读。")
+        if not rec_chars:
+            tips_vi.append("Đang chấm theo đường cao độ & thời lượng đọc đoạn văn (dùng Chrome hỗ trợ mic zh-CN để chấm từng chữ).")
+            tips_zh.append("当前按语调曲线与朗读时长评分（使用支持中文识别的 Chrome 可显示逐字反馈）。")
+        elif len(clauses) >= 3:
+            tips_vi.append(f"Đoạn gồm {len(clauses)} vế câu — nhớ ngắt hơi nhẹ ở dấu phẩy (，) và hạ giọng ở dấu chấm (。).")
+            tips_zh.append(f"全文共 {len(clauses)} 个分句 — 注意在逗号处轻停顿、句号处收尾。")
+
+        if total_score >= 88:
+            advice_vi = "Tuyệt vời! Bạn đọc đoạn văn trôi chảy, ngắt nghỉ tự nhiên và phát âm rất chuẩn HSK 4!"
+            advice_zh = "非常出色！整段朗读流畅自然、停顿得当，极具语感！"
+        elif total_score >= 70:
+            advice_vi = "Đọc đoạn văn rất tốt! Nhịp điệu rõ ràng — luyện thêm 1 lượt nữa là đạt mốc xuất sắc."
+            advice_zh = "朗读很不错！节奏清晰达标，再顺读一遍就能冲刺高分！"
+        else:
+            advice_vi = "Đoạn văn hơi dài nên mới đọc còn vấp là bình thường! Nghe từng câu ở tốc độ 0.75x rồi đọc nối nhé."
+            advice_zh = "长段课文一开始有点卡顿很正常！建议先用 0.75x 逐句跟读再连贯朗读。"
+
+        return {
+            "total_score": total_score,
+            "grade": score_to_grade(total_score),
+            "passed": total_score >= 70,
+            "pronunciation_score": pron_score,
+            "tone_score": pause_intonation,
+            "completeness_score": completeness,
+            "fluency_score": fluency,
+            "pace_cps": cps,
+            "recognized_text": rec_raw,
+            "char_scores": char_scores[:28],
+            "rubric": [
+                {"key": "pronunciation", "label_vi": "Phát âm & Chính xác", "label_zh": "正音准确度", "score": pron_score, "weight": 30},
+                {"key": "completeness", "label_vi": "Độ đầy đủ đoạn đọc", "label_zh": "朗读完整度", "score": completeness, "weight": 25},
+                {"key": "intonation", "label_vi": "Ngắt nghỉ & Ngữ điệu", "label_zh": "停顿与语调", "score": pause_intonation, "weight": 25},
+                {"key": "fluency", "label_vi": "Nhịp điệu & Trôi chảy", "label_zh": "流畅与节奏", "score": fluency, "weight": 20},
+            ],
+            "advice_vi": advice_vi,
+            "advice_zh": advice_zh,
+            "tips_vi": tips_vi,
+            "tips_zh": tips_zh,
+        }
+
 
 # =========================================================================
 # 2. WRITING RUBRIC SCORER (Sentence Making 看词造句 + Handwriting 田字格)
@@ -846,6 +1008,114 @@ class DetailedWritingScorer:
                 {"key": "precision", "label_vi": "Độ khớp hình chữ", "label_zh": "字形贴合", "score": prec_score, "weight": 30},
                 {"key": "balance", "label_vi": "Cân đối ô 田字格", "label_zh": "结构居中", "score": balance_score, "weight": 20},
                 {"key": "strokes", "label_vi": "Nhịp nét viết", "label_zh": "运笔规范", "score": stroke_score, "weight": 15},
+            ],
+            "advice_vi": advice_vi,
+            "advice_zh": advice_zh,
+            "tips_vi": tips_vi,
+            "tips_zh": tips_zh,
+        }
+
+    def score_stroke_order(
+        self,
+        hanzi: str,
+        total_strokes: int,
+        completed_strokes: int,
+        order_errors: int = 0,
+        direction_errors: int = 0,
+        shape_accuracy: float = 0.85,
+        hint_uses: int = 0,
+    ) -> dict:
+        """
+        Fair, pedagogical stroke-order (笔顺) + stroke-direction rubric for 田字格:
+        1. Thứ tự nét (35%): forgiving 1 slip (88 pts), teaches top-to-bottom / left-to-right rules.
+        2. Hướng viết nét (30%): checks vector direction against median path (left->right, top->down).
+        3. Độ khớp hình & Cân đối (20%): smooth generous shape curve around stroke medians.
+        4. Hoàn thiện & Thuần thục (15%): proportion of strokes finished & independent recall.
+        """
+        tot = max(1, int(total_strokes or 1))
+        comp = max(0, min(tot, int(completed_strokes or 0)))
+        o_err = max(0, int(order_errors or 0))
+        d_err = max(0, int(direction_errors or 0))
+        hints = max(0, int(hint_uses or 0))
+
+        if comp == 0:
+            return {
+                "total_score": 0,
+                "grade": score_to_grade(0),
+                "passed": False,
+                "rubric": [
+                    {"key": "order", "label_vi": "Đúng thứ tự nét", "label_zh": "笔顺准确", "score": 0, "weight": 35},
+                    {"key": "direction", "label_vi": "Đúng hướng viết", "label_zh": "运笔方向", "score": 0, "weight": 30},
+                    {"key": "shape", "label_vi": "Độ khớp hình & Cân đối", "label_zh": "字形贴合", "score": 0, "weight": 20},
+                    {"key": "completion", "label_vi": "Hoàn thiện & Thuần thục", "label_zh": "熟练完成", "score": 0, "weight": 15},
+                ],
+                "advice_vi": f"Hãy viết chữ “{hanzi}” theo mũi tên xanh hướng dẫn từng nét trong khung 田字格 nhé!",
+                "advice_zh": f"请按照田字格中的绿色箭头提示，一笔一画写出“{hanzi}”字吧！",
+                "tips_vi": [],
+                "tips_zh": [],
+            }
+
+        if o_err == 0:
+            order_score = 100
+        elif o_err == 1:
+            order_score = 88
+        else:
+            order_score = max(32, 100 - o_err * 14)
+
+        if d_err == 0:
+            dir_score = 100
+        elif d_err == 1:
+            dir_score = 86
+        else:
+            dir_score = max(30, 100 - d_err * 14)
+
+        shape_acc = max(0.15, min(1.0, float(shape_accuracy or 0.8)))
+        shape_score = int(round(min(100, shape_acc * 108)))
+
+        comp_ratio = comp / tot
+        comp_score = max(15, min(100, int(round(comp_ratio * 100)) - min(12, hints * 3)))
+
+        total_score = int(round(
+            0.35 * order_score +
+            0.30 * dir_score +
+            0.20 * shape_score +
+            0.15 * comp_score
+        ))
+        if comp_ratio < 0.5:
+            total_score = min(total_score, 58)
+        total_score = max(15, min(100, total_score))
+
+        tips_vi, tips_zh = [], []
+        if o_err > 0:
+            tips_vi.append(f"Có {o_err} lần nhầm thứ tự nét — nhớ nguyên tắc vàng: Ngang trước Sổ sau, Trên trước Dưới sau, Trái trước Phải sau.")
+            tips_zh.append(f"有 {o_err} 次笔顺偏差 — 牢记口诀：先横后竖、先撇后捺、从上到下、从左到右。")
+        if d_err > 0:
+            tips_vi.append(f"Có {d_err} nét viết ngược chiều — nét Ngang kéo từ trái → phải, nét Sổ kéo từ trên ↓ dưới, nét Đóng khung kéo sau cùng.")
+            tips_zh.append(f"有 {d_err} 笔运笔方向相反 — 横画由左向右、竖画由上向下书写。")
+        if comp < tot:
+            tips_vi.append(f"Bạn đã viết {comp}/{tot} nét — hãy hoàn thành nốt các nét còn lại để nắm trọn cấu trúc chữ.")
+            tips_zh.append(f"已完成 {comp}/{tot} 笔 — 写完所有笔画会更完整。")
+
+        if total_score >= 90:
+            advice_vi = f"Xuất sắc! Chữ “{hanzi}” viết chuẩn 100% quy tắc bút thuận và hướng nét — vừa nhanh vừa đẹp!"
+            advice_zh = f"太棒了！“{hanzi}”字笔顺与运笔方向完全规范，写得又稳又漂亮！"
+        elif total_score >= 70:
+            advice_vi = f"Tốt lắm! Bạn đã nắm đúng thứ tự chính của chữ “{hanzi}” — chú ý thêm hướng kéo nét nhẹ nhàng là đạt điểm tối đa."
+            advice_zh = f"很不错！基本掌握了“{hanzi}”字的笔顺规则，继续保持！"
+        else:
+            advice_vi = f"Bé mèo gợi ý bạn bấm “Xem mẫu bút thuận” 1 lần cho chữ “{hanzi}” rồi viết lại theo mũi tên nhé!"
+            advice_zh = f"小猫建议你先点击“观看笔顺动画”看一遍“{hanzi}”字怎么写，再跟着箭头练一次！"
+
+        return {
+            "total_score": total_score,
+            "grade": score_to_grade(total_score),
+            "passed": total_score >= 70,
+            "stroke_count": comp,
+            "rubric": [
+                {"key": "order", "label_vi": "Đúng thứ tự nét", "label_zh": "笔顺准确", "score": order_score, "weight": 35},
+                {"key": "direction", "label_vi": "Đúng hướng viết", "label_zh": "运笔方向", "score": dir_score, "weight": 30},
+                {"key": "shape", "label_vi": "Độ khớp hình & Cân đối", "label_zh": "字形贴合", "score": shape_score, "weight": 20},
+                {"key": "completion", "label_vi": "Hoàn thiện & Thuần thục", "label_zh": "熟练完成", "score": comp_score, "weight": 15},
             ],
             "advice_vi": advice_vi,
             "advice_zh": advice_zh,

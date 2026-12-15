@@ -281,7 +281,8 @@ def init_db(db_path: str | None = None) -> None:
             summary_zh TEXT NOT NULL DEFAULT '',
             illustration_key TEXT NOT NULL DEFAULT 'pretty',
             textbook_url TEXT NOT NULL DEFAULT '',
-            practice_json TEXT NOT NULL DEFAULT '{}'
+            practice_json TEXT NOT NULL DEFAULT '{}',
+            texts_json TEXT NOT NULL DEFAULT '{}'
         );
 
         CREATE TABLE IF NOT EXISTS user_notes (
@@ -300,6 +301,10 @@ def init_db(db_path: str | None = None) -> None:
         );
         """
     )
+    # Safe column migration for existing SQLite files
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(book_units)").fetchall()}
+    if "texts_json" not in cols:
+        conn.execute("ALTER TABLE book_units ADD COLUMN texts_json TEXT NOT NULL DEFAULT '{}'")
     conn.commit()
     conn.close()
 

@@ -316,11 +316,19 @@ html, body {
 }
 .tianzige-canvas {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   width: 240px;
   height: 240px;
   cursor: crosshair;
   display: block;
+}
+.tz-svg {
+  position: absolute;
+  inset: 0;
+  width: 240px;
+  height: 240px;
+  z-index: 2;
+  pointer-events: none;
 }
 
 .abc-card {
@@ -1664,6 +1672,127 @@ details.clean-details summary::-webkit-details-marker { display: none; }
 
 @media (max-width: 640px) {
   .rubric-grid { grid-template-columns: 1fr; }
+}
+
+/* ---- Textbook Core Texts (Bài khóa / 课文) & Monologue Studio ---- */
+.textbook-card {
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border);
+  border-radius: 20px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: var(--shadow-card);
+}
+
+.dialogue-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dialogue-turn {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 15px;
+  background: var(--bg-canvas);
+  border: 1.5px solid transparent;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+.dialogue-turn.active-read {
+  background: #FFF7F2;
+  border-color: var(--primary);
+}
+.dialogue-turn.mine {
+  background: #F4FBF7;
+  border-color: #B7DFC9;
+}
+
+.speaker-badge {
+  min-width: 64px;
+  padding: 5px 9px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  background: var(--primary-soft);
+  color: var(--primary);
+  flex-shrink: 0;
+}
+.dialogue-turn:nth-child(even) .speaker-badge {
+  background: var(--sage-soft);
+  color: var(--sage);
+}
+
+.passage-sentence {
+  display: block;
+  padding: 7px 10px;
+  border-radius: 12px;
+  transition: background 0.16s ease;
+}
+.passage-sentence.active-read {
+  background: #FFF4EC;
+  box-shadow: inset 3px 0 0 var(--primary);
+}
+
+/* ---- 7 Stroke-Order Rules & Guided Tianzige Feedback ---- */
+.stroke-rules-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.stroke-rule-item {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.stroke-rule-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.stroke-char-pill {
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-canvas);
+  border-radius: 10px;
+  padding: 2px 9px;
+  font-family: var(--font-zh);
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  color: var(--text-main);
+}
+.stroke-char-pill:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.stroke-live-hint {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 13px;
+  border-radius: 12px;
+  background: #F4F9F6;
+  color: #165938;
+  border: 1px solid #C2E5D1;
+  max-width: 100%;
+}
+.stroke-live-hint.warn {
+  background: #FFF6EE;
+  color: #8A391E;
+  border-color: #F3C6AA;
 }
 
 .dict-popover {

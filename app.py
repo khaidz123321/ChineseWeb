@@ -871,7 +871,17 @@ def api_writing_score():
     kind = (data.get("kind") or "sentence").strip()
     item_id = data.get("item_id")
 
-    if kind == "handwriting":
+    if kind == "stroke_order":
+        result = writing_scorer.score_stroke_order(
+            hanzi=(data.get("hanzi") or "").strip(),
+            total_strokes=int(data.get("total_strokes") or 1),
+            completed_strokes=int(data.get("completed_strokes") or 0),
+            order_errors=int(data.get("order_errors") or 0),
+            direction_errors=int(data.get("direction_errors") or 0),
+            shape_accuracy=float(data.get("shape_accuracy") or 0.85),
+            hint_uses=int(data.get("hint_uses") or 0),
+        )
+    elif kind == "handwriting":
         result = writing_scorer.score_handwriting(
             hanzi=(data.get("hanzi") or "").strip(),
             coverage_ratio=float(data.get("coverage_ratio") or 0.0),
@@ -1352,9 +1362,11 @@ def api_hsk4_overview():
         for br in book_rows:
             ud = dict(br)
             ud.pop("practice_json", None)
+            tx = json.loads(ud.pop("texts_json", None) or "{}")
             uno = ud["unit_no"]
             ud["word_count"] = unit_counts.get(uno, 0)
             ud["title"] = ud["title_vi"]
+            ud["texts_count"] = len(tx.get("dialogues") or []) + len(tx.get("passages") or [])
             sk_prog = {}
             done_sum = 0
             tot_sum = 0
@@ -1531,6 +1543,19 @@ def api_get_skill(skill: str):
             dynamic_drills = _build_dynamic_listening(conn, unit_no)
         elif skill == "writing":
             dynamic_drills = _build_stroke_chars(conn, unit_no)
+        elif skill == "speaking":
+            # Pull textbook dialogues & passages so Sidebar Speaking also offers Monologue/Roleplay Read-Aloud
+            q_units = conn.execute(
+                "SELECT unit_no, title_zh, title_vi, texts_json FROM book_units"
+                + (" WHERE unit_no = ?" if unit_no > 0 else " ORDER BY unit_no"),
+                (unit_no,) if unit_no > 0 else (),
+            ).fetchall()
+            for bu in q_units:
+                tx = json.loads(bu["texts_json"] or "{}")
+                for dlg in tx.get("dialogues") or []:
+                    dynamic_drills.append({"kind": "dialogue", "unit_no": bu["unit_no"], "unit_title_zh": bu["title_zh"], "unit_title_vi": bu["title_vi"], **dlg})
+                for psg in tx.get("passages") or []:
+                    dynamic_drills.append({"kind": "passage", "unit_no": bu["unit_no"], "unit_title_zh": bu["title_zh"], "unit_title_vi": bu["title_vi"], **psg})
 
         return {
             "skill": skill,
@@ -1589,6 +1614,7 @@ def api_book_unit_detail(unit_no: int):
             return {"error": "Không tìm thấy bài học trong giáo trình."}
         unit = dict(row)
         unit["practice"] = json.loads(unit.pop("practice_json") or "{}")
+        unit["texts"] = json.loads(unit.pop("texts_json", None) or "{}")
 
         vocab_rows = conn.execute(
             "SELECT * FROM hsk_vocab WHERE unit_no = ? ORDER BY CASE WHEN hsk2_level = 4 THEN 0 ELSE 1 END, frequency ASC LIMIT 40",
@@ -1652,6 +1678,7 @@ def api_book_unit_detail(unit_no: int):
 
         return {
             "unit": unit,
+            "texts": unit["texts"],
             "vocab": vocab,
             "grammar": grammar,
             "notes": notes,

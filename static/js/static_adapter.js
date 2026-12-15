@@ -181,27 +181,80 @@
       }
     });
     const pron = charScores.length ? Math.round(charScores.reduce((a, c) => a + c.score, 0) / charScores.length) : 85;
-    const comp = tChars.length ? Math.min(100, Math.round(((good + 0.75 * warn) / tChars.length) * 100)) : 85;
+    const rawCov = tChars.length ? (good + 0.78 * warn) / tChars.length : 0.85;
+    const comp = mode === "monologue"
+      ? (rawCov >= 0.88 ? 100 : Math.min(98, Math.round((rawCov / 0.8) * 94)))
+      : (tChars.length ? Math.min(100, Math.round(((good + 0.75 * warn) / tChars.length) * 100)) : 85);
     const cps = dur >= 400 && (rChars.length || tChars.length) ? Number(((rChars.length || tChars.length) / (dur / 1000)).toFixed(2)) : 0;
     const flu = Math.round(0.55 * pitchBase + 0.45 * comp);
-    const total = Math.max(30, Math.min(100, Math.round(0.35 * pron + 0.25 * pitchBase + 0.2 * comp + 0.2 * flu)));
+    const total = mode === "monologue"
+      ? Math.max(30, Math.min(100, Math.round(0.3 * pron + 0.25 * comp + 0.25 * pitchBase + 0.2 * flu)))
+      : Math.max(30, Math.min(100, Math.round(0.35 * pron + 0.25 * pitchBase + 0.2 * comp + 0.2 * flu)));
     return {
       total_score: total, grade: scoreToGrade(total), passed: total >= 70,
       pronunciation_score: pron, tone_score: pitchBase, completeness_score: comp, fluency_score: flu, pace_cps: cps,
-      char_scores: charScores,
-      rubric: [
-        { key: "pronunciation", label_vi: "Phát âm & Khớp âm", label_zh: "发音准确度", score: pron, weight: 35 },
-        { key: "tones", label_vi: "Thanh điệu & Cao độ", label_zh: "声调与音高", score: pitchBase, weight: 25 },
-        { key: "completeness", label_vi: "Độ đầy đủ câu", label_zh: "内容完整度", score: comp, weight: 20 },
-        { key: "fluency", label_vi: "Trôi chảy & Nhịp", label_zh: "流利与语速", score: flu, weight: 20 },
-      ],
-      advice_vi: total >= 85 ? "Xuất sắc! Phát âm rõ chữ và thanh điệu rất tự nhiên!" : total >= 70 ? "Khá tốt rồi! Chỉnh nhẹ vài chữ màu vàng/đỏ là lên 90+ ngay." : "Cố lên nhé! Nghe mẫu chậm 0.75x rồi đọc từng cụm ngắn nha.",
-      advice_zh: total >= 85 ? "非常棒！吐字清晰、声调自然流畅！" : total >= 70 ? "很不错！微调一下标黄或标红的字就能拿 90+！" : "继续加油！用 0.75x 慢速跟读一遍会进步很快！",
+      char_scores: charScores.slice(0, 28),
+      rubric: mode === "monologue"
+        ? [
+            { key: "pronunciation", label_vi: "Phát âm & Chính xác", label_zh: "正音准确度", score: pron, weight: 30 },
+            { key: "completeness", label_vi: "Độ đầy đủ đoạn đọc", label_zh: "朗读完整度", score: comp, weight: 25 },
+            { key: "intonation", label_vi: "Ngắt nghỉ & Ngữ điệu", label_zh: "停顿与语调", score: pitchBase, weight: 25 },
+            { key: "fluency", label_vi: "Nhịp điệu & Trôi chảy", label_zh: "流畅与节奏", score: flu, weight: 20 },
+          ]
+        : [
+            { key: "pronunciation", label_vi: "Phát âm & Khớp âm", label_zh: "发音准确度", score: pron, weight: 35 },
+            { key: "tones", label_vi: "Thanh điệu & Cao độ", label_zh: "声调与音高", score: pitchBase, weight: 25 },
+            { key: "completeness", label_vi: "Độ đầy đủ câu", label_zh: "内容完整度", score: comp, weight: 20 },
+            { key: "fluency", label_vi: "Trôi chảy & Nhịp", label_zh: "流利与语速", score: flu, weight: 20 },
+          ],
+      advice_vi: total >= 85 ? (mode === "monologue" ? "Tuyệt vời! Bạn đọc đoạn văn trôi chảy và ngắt nghỉ rất tự nhiên!" : "Xuất sắc! Phát âm rõ chữ và thanh điệu rất tự nhiên!") : total >= 70 ? "Khá tốt rồi! Chỉnh nhẹ vài chữ màu vàng/đỏ là lên 90+ ngay." : "Cố lên nhé! Nghe mẫu chậm 0.75x rồi đọc từng cụm ngắn nha.",
+      advice_zh: total >= 85 ? (mode === "monologue" ? "非常出色！整段朗读流畅自然、停顿得当！" : "非常棒！吐字清晰、声调自然流畅！") : total >= 70 ? "很不错！微调一下标黄或标红的字就能拿 90+！" : "继续加油！用 0.75x 慢速跟读一遍会进步很快！",
       tips_vi: [], tips_zh: [],
     };
   }
 
   function scoreWritingLocal(body, dictMap) {
+    if (body.kind === "stroke_order") {
+      const tot = Math.max(1, Number(body.total_strokes || 1));
+      const comp = Math.max(0, Math.min(tot, Number(body.completed_strokes || 0)));
+      const oErr = Math.max(0, Number(body.order_errors || 0));
+      const dErr = Math.max(0, Number(body.direction_errors || 0));
+      const hints = Math.max(0, Number(body.hint_uses || 0));
+      const hz = body.hanzi || "";
+      if (comp === 0) {
+        return {
+          total_score: 0, grade: scoreToGrade(0), passed: false,
+          rubric: [
+            { key: "order", label_vi: "Đúng thứ tự nét", label_zh: "笔顺准确", score: 0, weight: 35 },
+            { key: "direction", label_vi: "Đúng hướng viết", label_zh: "运笔方向", score: 0, weight: 30 },
+            { key: "shape", label_vi: "Độ khớp hình & Cân đối", label_zh: "字形贴合", score: 0, weight: 20 },
+            { key: "completion", label_vi: "Hoàn thiện & Thuần thục", label_zh: "熟练完成", score: 0, weight: 15 },
+          ],
+          advice_vi: `Hãy viết chữ “${hz}” theo mũi tên xanh hướng dẫn từng nét nhé!`,
+          advice_zh: `请按照绿色箭头提示写出“${hz}”字吧！`,
+          tips_vi: [], tips_zh: [],
+        };
+      }
+      const orderS = oErr === 0 ? 100 : oErr === 1 ? 88 : Math.max(32, 100 - oErr * 14);
+      const dirS = dErr === 0 ? 100 : dErr === 1 ? 86 : Math.max(30, 100 - dErr * 14);
+      const shapeS = Math.min(100, Math.round(Math.max(0.15, Math.min(1, Number(body.shape_accuracy || 0.85))) * 108));
+      const compS = Math.max(15, Math.min(100, Math.round((comp / tot) * 100) - Math.min(12, hints * 3)));
+      let total = Math.round(0.35 * orderS + 0.3 * dirS + 0.2 * shapeS + 0.15 * compS);
+      if (comp / tot < 0.5) total = Math.min(total, 58);
+      total = Math.max(15, Math.min(100, total));
+      return {
+        total_score: total, grade: scoreToGrade(total), passed: total >= 70, stroke_count: comp,
+        rubric: [
+          { key: "order", label_vi: "Đúng thứ tự nét", label_zh: "笔顺准确", score: orderS, weight: 35 },
+          { key: "direction", label_vi: "Đúng hướng viết", label_zh: "运笔方向", score: dirS, weight: 30 },
+          { key: "shape", label_vi: "Độ khớp hình & Cân đối", label_zh: "字形贴合", score: shapeS, weight: 20 },
+          { key: "completion", label_vi: "Hoàn thiện & Thuần thục", label_zh: "熟练完成", score: compS, weight: 15 },
+        ],
+        advice_vi: total >= 90 ? `Xuất sắc! Chữ “${hz}” viết chuẩn quy tắc bút thuận và hướng nét!` : total >= 70 ? `Tốt lắm! Đã nắm đúng thứ tự nét chính của chữ “${hz}”.` : `Bấm “Xem mẫu bút thuận” rồi viết lại theo mũi tên nhé!`,
+        advice_zh: total >= 90 ? `太棒了！“${hz}”字笔顺与运笔方向完全规范！` : total >= 70 ? `很不错！基本掌握了“${hz}”字的笔顺规则！` : `先看一遍“${hz}”字笔顺动画再写一遍吧！`,
+        tips_vi: [], tips_zh: [],
+      };
+    }
     if (body.kind === "handwriting") {
       const ink = Number(body.user_ink_pixels || 0);
       const strokes = Number(body.stroke_count || 0);
@@ -381,6 +434,10 @@
         items.push(...(det.skills_items[sk] || []).map((it) => ({ ...it, completed: doneIds.has(it.id) })));
         if (sk === "listening" && dyn.length < 6) dyn.push(...(det.dynamic_listening || []).slice(0, 3));
         if (sk === "writing" && dyn.length < 12) dyn.push(...(det.stroke_chars || []).slice(0, 4));
+        if (sk === "speaking" && det.texts) {
+          (det.texts.dialogues || []).forEach((dl) => dyn.push({ kind: "dialogue", unit_no: u.unit_no, unit_title_zh: u.title_zh, unit_title_vi: u.title_vi, ...dl }));
+          (det.texts.passages || []).forEach((ps) => dyn.push({ kind: "passage", unit_no: u.unit_no, unit_title_zh: u.title_zh, unit_title_vi: u.title_vi, ...ps }));
+        }
       }
       const dn = items.filter((it) => it.completed).length;
       return { skill: sk, unit_no: unitFilter, units: unitsList, items, dynamic_drills: dyn, stats: { total_items: items.length, completed_items: dn, pct: Math.round((dn / Math.max(1, items.length)) * 100) } };

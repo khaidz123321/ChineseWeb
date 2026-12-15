@@ -279,6 +279,87 @@ class CoreLogicAndAPITest(unittest.TestCase):
         self.assertFalse(hw_scribble["passed"])
         self.assertLessEqual(hw_scribble["total_score"], 58)
 
+    def test_textbook_baikhua_monologue_and_stroke_order(self):
+        # 1. All 10 textbook chapters return 2 core dialogues & 2 core passages
+        for uno in range(1, 11):
+            status, detail = self._get(f"/api/book/units/{uno}")
+            self.assertEqual(status, 200)
+            texts = detail.get("texts") or {}
+            self.assertEqual(len(texts.get("dialogues", [])), 2)
+            self.assertEqual(len(texts.get("passages", [])), 2)
+
+        # Speaking skill returns dynamic textbook dialogues & passages
+        status, sp_skill = self._get("/api/skills/speaking")
+        self.assertEqual(status, 200)
+        self.assertGreaterEqual(len(sp_skill.get("dynamic_drills", [])), 40)
+
+        # 2. Dedicated monologue/passage read-aloud scoring (pass vs partial/missed)
+        passage_zh = "真正的幸福不是你有多少钱，而是每天下班回家后，有人问你累不累。"
+        status, mono_good = self._post("/api/speech/score", {
+            "target_hanzi": passage_zh,
+            "target_pinyin": "zhēn zhèng de xìng fú...",
+            "recognized_text": passage_zh,
+            "pitch_score": 88,
+            "duration_ms": 8500,
+            "mode": "monologue",
+        })
+        self.assertEqual(status, 200)
+        self.assertGreaterEqual(mono_good["total_score"], 85)
+        self.assertTrue(mono_good["passed"])
+        self.assertEqual(len(mono_good["rubric"]), 4)
+
+        status, mono_short = self._post("/api/speech/score", {
+            "target_hanzi": passage_zh,
+            "recognized_text": "真正的幸福",
+            "pitch_score": 78,
+            "duration_ms": 2000,
+            "mode": "monologue",
+        })
+        self.assertEqual(status, 200)
+        self.assertLess(mono_short["total_score"], 70)
+
+        # 3. Rule-based stroke-order & direction scoring
+        status, so_great = self._post("/api/writing/score", {
+            "kind": "stroke_order",
+            "hanzi": "国",
+            "total_strokes": 8,
+            "completed_strokes": 8,
+            "order_errors": 0,
+            "direction_errors": 0,
+            "shape_accuracy": 0.90,
+            "hint_uses": 0,
+            "log_attempt": False,
+        })
+        self.assertEqual(status, 200)
+        self.assertGreaterEqual(so_great["total_score"], 90)
+        self.assertTrue(so_great["passed"])
+        self.assertEqual(len(so_great["rubric"]), 4)
+
+        status, so_bad = self._post("/api/writing/score", {
+            "kind": "stroke_order",
+            "hanzi": "国",
+            "total_strokes": 8,
+            "completed_strokes": 3,
+            "order_errors": 3,
+            "direction_errors": 2,
+            "shape_accuracy": 0.55,
+            "log_attempt": False,
+        })
+        self.assertEqual(status, 200)
+        self.assertFalse(so_bad["passed"])
+        self.assertLess(so_bad["total_score"], 65)
+
+        # 4. Stroke-order dataset integrity (Make Me a Hanzi)
+        root_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        strokes_path = os.path.join(root_dir, "static", "data", "strokes.json")
+        self.assertTrue(os.path.exists(strokes_path))
+        with open(strokes_path, encoding="utf-8") as f:
+            strokes_data = json.load(f)
+        self.assertGreaterEqual(len(strokes_data), 150)
+        for sample_ch in ["十", "人", "三", "好", "问", "国", "小"]:
+            self.assertIn(sample_ch, strokes_data)
+            self.assertGreater(len(strokes_data[sample_ch]["s"]), 0)
+
 
 if __name__ == "__main__":
     unittest.main()

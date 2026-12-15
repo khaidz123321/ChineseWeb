@@ -29,12 +29,18 @@ def build_pages():
     # 1. Copy static assets -> dist/static/
     shutil.copytree(os.path.join(BASE_DIR, "static"), os.path.join(DIST_DIR, "static"))
 
-    # 2. Rewrite /static/img/ -> ./static/img/ in dist/static/js/illustrations.js for GitHub Pages subpath
+    # 2. Rewrite /static/img/ & /static/data/ -> ./static/... for GitHub Pages subpath
     illus_path = os.path.join(DIST_DIR, "static", "js", "illustrations.js")
     with open(illus_path, encoding="utf-8") as f:
         illus_js = f.read()
     with open(illus_path, "w", encoding="utf-8") as f:
         f.write(illus_js.replace('"/static/img/', '"./static/img/'))
+
+    hsk4_js_path = os.path.join(DIST_DIR, "static", "js", "hsk4.js")
+    with open(hsk4_js_path, encoding="utf-8") as f:
+        hsk4_js = f.read()
+    with open(hsk4_js_path, "w", encoding="utf-8") as f:
+        f.write(hsk4_js.replace('"/static/data/', '"./static/data/'))
 
     # 3. Create dist/index.html with static meta flag + relative ./static/ paths + static_adapter.js
     with open(os.path.join(BASE_DIR, "static", "index.html"), encoding="utf-8") as f:
@@ -46,7 +52,7 @@ def build_pages():
     )
     html = html.replace(
         '<script src="./static/js/api.js',
-        '<script src="./static/js/static_adapter.js?v=13"></script>\n  <script src="./static/js/api.js',
+        '<script src="./static/js/static_adapter.js?v=14"></script>\n  <script src="./static/js/api.js',
     )
     with open(os.path.join(DIST_DIR, "index.html"), "w", encoding="utf-8") as f:
         f.write(html)
@@ -135,7 +141,11 @@ def build_pages():
     # Integrity checks
     assert os.path.exists(os.path.join(DIST_DIR, "index.html"))
     assert len(units) == 10
+    for uno_str, u_detail in units.items():
+        assert len(u_detail["texts"]["dialogues"]) == 2, f"Unit {uno_str} missing dialogues"
+        assert len(u_detail["texts"]["passages"]) == 2, f"Unit {uno_str} missing passages"
     assert len(hsk4_vocab) >= 3300
+    assert os.path.exists(os.path.join(DIST_DIR, "static", "data", "strokes.json"))
     assert os.path.exists(os.path.join(DIST_DIR, "static", "img", "units", "u1_love.jpg"))
     assert os.path.exists(os.path.join(DIST_DIR, "static", "img", "memes", "meme_victory.jpg"))
     assert os.path.exists(os.path.join(DIST_DIR, "static", "img", "stickers", "cat_high.png"))

@@ -172,7 +172,7 @@ const SpeechRecorder = {
     return { hz, rms };
   },
 
-  async start({ onVolume, onPitchUpdate, onStop }) {
+  async start({ onVolume, onPitchUpdate, onStop, maxDurationMs = 15000, silenceMs = 1500 }) {
     if (this.isRecording) return;
     if (!this.stream || !this.stream.active) {
       await this.requestMic();
@@ -213,7 +213,7 @@ const SpeechRecorder = {
         this.recognition = new SR();
         this.recognition.lang = "zh-CN";
         this.recognition.interimResults = true;
-        this.recognition.continuous = false;
+        this.recognition.continuous = maxDurationMs > 20000;
         this.recognition.onresult = (ev) => {
           let text = "";
           for (let i = 0; i < ev.results.length; i++) {
@@ -246,15 +246,14 @@ const SpeechRecorder = {
         if (onPitchUpdate) onPitchUpdate(this.pitchPoints);
       } else if (spokeOnce) {
         if (!this.silenceStart) this.silenceStart = performance.now();
-        // BR-34: Auto-stop after 1.5s silence once user started speaking
-        if (performance.now() - this.silenceStart > 1500) {
+        // Auto-stop after configured silence once user started speaking
+        if (performance.now() - this.silenceStart > silenceMs) {
           this.stop(onStop);
           return;
         }
       }
 
-      // BR-34: Max 15 seconds per recording
-      if (elapsed >= 15000) {
+      if (elapsed >= maxDurationMs) {
         this.stop(onStop);
         return;
       }

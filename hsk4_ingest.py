@@ -9,6 +9,7 @@ import os
 import re
 from db import get_conn, init_db
 from hsk4_bank import UNIFIED_CHAPTER_SKILLS
+from hsk4_texts import BOOK_UNIT_TEXTS
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 HSK_JSON = os.path.join(BASE_DIR, "data", "complete-hsk.min.json")
@@ -514,6 +515,12 @@ EXTRA_SOURCES = [
         "CC BY-SA 4.0 & Unicode License",
         "https://github.com/phucbm/xue-hanzi",
         "Nghĩa tiếng Việt hiện đại và âm Hán Việt chuẩn cho toàn bộ kho từ vựng HSK 1–4.",
+    ),
+    (
+        "Make Me a Hanzi / Hanzi Writer Data",
+        "Arphic Public License (APL)",
+        "https://github.com/skishore/makemeahanzi",
+        "Dữ liệu vector thứ tự nét bút thuận (strokes & medians) cho luyện viết chữ Hán Ô Điền tự cách.",
     ),
 ]
 
@@ -1187,7 +1194,10 @@ def ingest_hsk4_curriculum(db_path: str | None = None, force: bool = False) -> d
 
     existing_vocab = conn.execute("SELECT COUNT(*) AS c FROM hsk_vocab").fetchone()["c"]
     existing_skills = conn.execute("SELECT COUNT(*) AS c FROM skill_items").fetchone()["c"]
-    if existing_vocab > 0 and existing_skills >= len(UNIFIED_CHAPTER_SKILLS) and not force:
+    empty_texts = conn.execute(
+        "SELECT COUNT(*) AS c FROM book_units WHERE texts_json = '' OR texts_json = '{}'"
+    ).fetchone()["c"]
+    if existing_vocab > 0 and existing_skills >= len(UNIFIED_CHAPTER_SKILLS) and empty_texts == 0 and not force:
         conn.close()
         return {"skipped": True, "hsk_vocab": existing_vocab, "skill_items": existing_skills}
 
@@ -1309,19 +1319,22 @@ def ingest_hsk4_curriculum(db_path: str | None = None, force: bool = False) -> d
         )
         inserted_vocab += 1
 
-    # Seed 10 Book Units (Giáo trình chuẩn HSK 4 Tập 1)
+    # Seed 10 Book Units (Giáo trình chuẩn HSK 4 Tập 1) including Bài khóa dialogues & passages
     for u in BOOK_UNITS_DATA:
+        unit_texts = BOOK_UNIT_TEXTS.get(u["unit_no"], {"dialogues": [], "passages": []})
         cur.execute(
             """
             INSERT OR REPLACE INTO book_units (
                 unit_no, title_zh, title_vi, pinyin, summary_vi, summary_zh,
-                illustration_key, textbook_url, practice_json
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                illustration_key, textbook_url, practice_json, texts_json
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 u["unit_no"], u["title_zh"], u["title_vi"], u["pinyin"],
                 u["summary_vi"], u["summary_zh"], u["illustration_key"],
-                TEXTBOOK_URL, json.dumps(u["practice"], ensure_ascii=False),
+                TEXTBOOK_URL,
+                json.dumps(u["practice"], ensure_ascii=False),
+                json.dumps(unit_texts, ensure_ascii=False),
             ),
         )
 
