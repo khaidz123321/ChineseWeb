@@ -220,39 +220,54 @@
       const oErr = Math.max(0, Number(body.order_errors || 0));
       const dErr = Math.max(0, Number(body.direction_errors || 0));
       const hints = Math.max(0, Number(body.hint_uses || 0));
+      const extra = Math.max(0, Number(body.extra_strokes || 0));
+      const shortC = Math.max(0, Number(body.short_strokes || 0));
       const hz = body.hanzi || "";
-      if (comp === 0) {
+      if (comp === 0 && shortC === 0 && extra === 0) {
         return {
           total_score: 0, grade: scoreToGrade(0), passed: false,
           rubric: [
             { key: "order", label_vi: "Đúng thứ tự nét", label_zh: "笔顺准确", score: 0, weight: 35 },
             { key: "direction", label_vi: "Đúng hướng viết", label_zh: "运笔方向", score: 0, weight: 30 },
-            { key: "shape", label_vi: "Độ khớp hình & Cân đối", label_zh: "字形贴合", score: 0, weight: 20 },
-            { key: "completion", label_vi: "Hoàn thiện & Thuần thục", label_zh: "熟练完成", score: 0, weight: 15 },
+            { key: "shape", label_vi: "Độ khớp hình & Đủ nét", label_zh: "字形贴合", score: 0, weight: 20 },
+            { key: "completion", label_vi: "Hoàn thiện cả chữ", label_zh: "完整书写", score: 0, weight: 15 },
           ],
-          advice_vi: `Hãy viết chữ “${hz}” theo mũi tên xanh hướng dẫn từng nét nhé!`,
-          advice_zh: `请按照绿色箭头提示写出“${hz}”字吧！`,
+          advice_vi: `Ô viết đang trống — hãy tự viết chữ “${hz}” vào khung 田字格 rồi bấm Chấm điểm nhé!`,
+          advice_zh: `画布还是空的，请在田字格内自由写出“${hz}”字后再评分！`,
           tips_vi: [], tips_zh: [],
         };
       }
-      const orderS = oErr === 0 ? 100 : oErr === 1 ? 88 : Math.max(32, 100 - oErr * 14);
-      const dirS = dErr === 0 ? 100 : dErr === 1 ? 86 : Math.max(30, 100 - dErr * 14);
-      const shapeS = Math.min(100, Math.round(Math.max(0.15, Math.min(1, Number(body.shape_accuracy || 0.85))) * 108));
-      const compS = Math.max(15, Math.min(100, Math.round((comp / tot) * 100) - Math.min(12, hints * 3)));
+      let orderS = oErr === 0 ? 100 : oErr === 1 ? 74 : oErr === 2 ? 52 : Math.max(10, 100 - oErr * 24);
+      let dirS = dErr === 0 ? 100 : dErr === 1 ? 72 : dErr === 2 ? 48 : Math.max(10, 100 - dErr * 24);
+      const shapeAcc = Math.max(0.05, Math.min(1, Number(body.shape_accuracy ?? 0.75)));
+      const shapeS = Math.max(0, Math.min(100, Math.round(shapeAcc * 100) - Math.min(28, extra * 9) - Math.min(24, shortC * 12)));
+      const compRatio = comp / tot;
+      const compS = Math.max(0, Math.min(100, Math.round(compRatio * 100) - Math.min(12, hints * 4)));
+      if (comp === 0) { orderS = Math.min(orderS, 25); dirS = Math.min(dirS, 25); }
       let total = Math.round(0.35 * orderS + 0.3 * dirS + 0.2 * shapeS + 0.15 * compS);
-      if (comp / tot < 0.5) total = Math.min(total, 58);
-      total = Math.max(15, Math.min(100, total));
+      if (compRatio < 0.65) total = Math.min(total, 45);
+      else if (comp < tot) total = Math.min(total, compRatio < 0.85 ? 62 : 66);
+      if (oErr >= 2) total = Math.min(total, 58);
+      if (dErr >= 2) total = Math.min(total, 58);
+      if (shapeAcc < 0.45 || shortC >= 2) total = Math.min(total, 48);
+      if (extra >= 3) total = Math.min(total, 60);
+      total = Math.max(10, Math.min(100, total));
+      const tipsVi = [], tipsZh = [];
+      if (comp < tot) { tipsVi.push(`Mới hoàn thành ${comp}/${tot} nét — thiếu nét sẽ không thể qua bài.`); tipsZh.push(`仅完成 ${comp}/${tot} 笔 — 漏笔会影响达标分数。`); }
+      if (shortC > 0) { tipsVi.push(`Phát hiện ${shortC} nét mới gạch ngắn ở đầu, chưa kéo hết nét.`); tipsZh.push(`检测到 ${shortC} 笔过短未写完整。`); }
+      if (oErr > 0) { tipsVi.push(`Sai thứ tự ${oErr} lần.`); tipsZh.push(`有 ${oErr} 处笔顺错误。`); }
+      if (dErr > 0) { tipsVi.push(`Ngược hướng ${dErr} nét.`); tipsZh.push(`有 ${dErr} 笔运笔方向相反。`); }
       return {
         total_score: total, grade: scoreToGrade(total), passed: total >= 70, stroke_count: comp,
         rubric: [
           { key: "order", label_vi: "Đúng thứ tự nét", label_zh: "笔顺准确", score: orderS, weight: 35 },
           { key: "direction", label_vi: "Đúng hướng viết", label_zh: "运笔方向", score: dirS, weight: 30 },
-          { key: "shape", label_vi: "Độ khớp hình & Cân đối", label_zh: "字形贴合", score: shapeS, weight: 20 },
-          { key: "completion", label_vi: "Hoàn thiện & Thuần thục", label_zh: "熟练完成", score: compS, weight: 15 },
+          { key: "shape", label_vi: "Độ khớp hình & Đủ nét", label_zh: "字形贴合", score: shapeS, weight: 20 },
+          { key: "completion", label_vi: "Hoàn thiện cả chữ", label_zh: "完整书写", score: compS, weight: 15 },
         ],
-        advice_vi: total >= 90 ? `Xuất sắc! Chữ “${hz}” viết chuẩn quy tắc bút thuận và hướng nét!` : total >= 70 ? `Tốt lắm! Đã nắm đúng thứ tự nét chính của chữ “${hz}”.` : `Bấm “Xem mẫu bút thuận” rồi viết lại theo mũi tên nhé!`,
-        advice_zh: total >= 90 ? `太棒了！“${hz}”字笔顺与运笔方向完全规范！` : total >= 70 ? `很不错！基本掌握了“${hz}”字的笔顺规则！` : `先看一遍“${hz}”字笔顺动画再写一遍吧！`,
-        tips_vi: [], tips_zh: [],
+        advice_vi: total >= 88 ? `Xuất sắc! Chữ “${hz}” viết tự do chuẩn thứ tự và hướng nét!` : total >= 70 ? `Đạt yêu cầu cho chữ “${hz}”! Chỉnh nhẹ vài chi tiết bên trên là lên 90+.` : `Chưa đạt (${total}/100): cần viết đủ ${tot} nét đúng thứ tự & hướng. Bấm “Xem mẫu bút thuận” để xem lại nét chạy chậm nhé!`,
+        advice_zh: total >= 88 ? `太棒了！“${hz}”字自由书写依然笔顺规范！` : total >= 70 ? `“${hz}”字已达标！` : `未达标（${total}/100）：请按正确笔顺与方向写满 ${tot} 笔！`,
+        tips_vi: tipsVi, tips_zh: tipsZh,
       };
     }
     if (body.kind === "handwriting") {
@@ -326,7 +341,11 @@
     const vocabS = Math.min(100, Math.max(30, Math.round(50 * Math.min(1, known.length / Math.max(1, segs.length)) + 50 * Math.min(1, new Set(known.map((s) => s.hanzi)).size / 5))));
     const mechS = Math.min(100, 88 + (/[。！？!?.]$/.test(raw) ? 8 : 0) + (/[，。！？]/.test(raw) ? 4 : 0));
     let total = Math.round(0.3 * kwS + 0.3 * gramS + 0.25 * vocabS + 0.15 * mechS);
-    if (!exactKw && !sepKw) total = Math.min(total, 62);
+    if (zh.length < 4) total = Math.min(total, 38);
+    else if (zh.length < 6) total = Math.min(total, 55);
+    if (new Set(zh).size / Math.max(1, zh.length) < 0.45 && zh.length >= 5) total = Math.min(total, 35);
+    if (!exactKw && !sepKw) total = Math.min(total, 52);
+    total = Math.max(10, Math.min(100, total));
     return {
       total_score: total, grade: scoreToGrade(total), passed: total >= 70, detected_patterns: patterns,
       rubric: [

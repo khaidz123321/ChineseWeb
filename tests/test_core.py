@@ -335,19 +335,57 @@ class CoreLogicAndAPITest(unittest.TestCase):
         self.assertTrue(so_great["passed"])
         self.assertEqual(len(so_great["rubric"]), 4)
 
-        status, so_bad = self._post("/api/writing/score", {
+        status, so_missing = self._post("/api/writing/score", {
             "kind": "stroke_order",
-            "hanzi": "国",
-            "total_strokes": 8,
+            "hanzi": "对",
+            "total_strokes": 5,
             "completed_strokes": 3,
-            "order_errors": 3,
-            "direction_errors": 2,
-            "shape_accuracy": 0.55,
+            "order_errors": 0,
+            "direction_errors": 0,
+            "shape_accuracy": 0.85,
             "log_attempt": False,
         })
         self.assertEqual(status, 200)
-        self.assertFalse(so_bad["passed"])
-        self.assertLess(so_bad["total_score"], 65)
+        self.assertFalse(so_missing["passed"])
+        self.assertLessEqual(so_missing["total_score"], 62)
+
+        status, so_wrong_order = self._post("/api/writing/score", {
+            "kind": "stroke_order",
+            "hanzi": "对",
+            "total_strokes": 5,
+            "completed_strokes": 5,
+            "order_errors": 2,
+            "direction_errors": 0,
+            "shape_accuracy": 0.85,
+            "log_attempt": False,
+        })
+        self.assertEqual(status, 200)
+        self.assertFalse(so_wrong_order["passed"])
+        self.assertLessEqual(so_wrong_order["total_score"], 58)
+
+        status, so_bad_dir = self._post("/api/writing/score", {
+            "kind": "stroke_order",
+            "hanzi": "对",
+            "total_strokes": 5,
+            "completed_strokes": 5,
+            "order_errors": 0,
+            "direction_errors": 2,
+            "shape_accuracy": 0.85,
+            "log_attempt": False,
+        })
+        self.assertEqual(status, 200)
+        self.assertFalse(so_bad_dir["passed"])
+        self.assertLessEqual(so_bad_dir["total_score"], 58)
+
+        status, sent_frag = self._post("/api/writing/score", {
+            "kind": "sentence",
+            "keyword": "安排",
+            "text": "我安排",
+            "log_attempt": False,
+        })
+        self.assertEqual(status, 200)
+        self.assertFalse(sent_frag["passed"])
+        self.assertLessEqual(sent_frag["total_score"], 45)
 
         # 4. Stroke-order dataset integrity (Make Me a Hanzi)
         root_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

@@ -2065,8 +2065,8 @@ const HSK4Views = {
       return {
         vi: dx >= 0 && dy < 0 ? "Nét Gập / Móc (折 / 钩)" : "Nét Cong / Móc (弯钩)",
         zh: "折笔 / 钩画（一笔连写不抬笔）",
-        dirVi: "kéo liền 1 mạch theo đường xanh",
-        dirZh: "按绿色虚线一笔连写",
+        dirVi: "kéo liền 1 mạch không nhấc bút",
+        dirZh: "一笔连写不抬笔",
       };
     }
     const absX = Math.abs(dx), absY = Math.abs(dy);
@@ -2087,7 +2087,7 @@ const HSK4Views = {
     if (dx > 15 && dy >= 0) {
       return { vi: "Nét Hất (提 ㇀)", zh: "提（㇀）", dirVi: "dưới trái ↗ trên phải", dirZh: "从左下挑向右上" };
     }
-    return { vi: "Nét cơ bản", zh: "基本笔画", dirVi: "theo mũi tên xanh", dirZh: "顺绿色箭头方向" };
+    return { vi: "Nét cơ bản", zh: "基本笔画", dirVi: "theo nét mẫu", dirZh: "按示范方向书写" };
   },
 
   async renderStrokePractice(stage, chars) {
@@ -2100,19 +2100,18 @@ const HSK4Views = {
     const hasStrokeData = Boolean(sd && Array.isArray(sd.s) && sd.s.length > 0);
     const rules = this._strokeRulesList();
 
-    // Scale constants: Make Me a Hanzi coordinate box X:[0..1024], Y:[-124..900] (top=900 -> 0px, bottom=-124 -> 240px)
-    const S = 0.234375;
-    const TOP_PX = 210.9375;
+    // Scale constants for 320x320 田字格: Make Me a Hanzi X:[0..1024], Y:[-124..900] (top=900 -> 0px, bottom=-124 -> 320px)
+    const PAD_SZ = 320;
+    const S = PAD_SZ / 1024; // 0.3125
+    const TOP_PX = 900 * S; // 281.25
 
-    let curIdx = 0;
-    let totalStrokes = hasStrokeData ? sd.s.length : 0;
-    let orderErrors = 0;
-    let directionErrors = 0;
+    const totalStrokes = hasStrokeData ? sd.s.length : 0;
+    const userStrokes = []; // Freehand strokes kept on canvas: [{ pts: [{x,y}], gPts: [{x,y}] }]
+    let showGuide = true;
     let hintUses = 0;
-    let wrongTriesOnCur = 0;
-    const shapeScores = [];
-    let freeStrokeCount = 0;
-    let animTimer = null;
+    let isAnimating = false;
+    let animRaf = null;
+    let animPauseTimer = null;
 
     const renderRulesDetails = () => `
       <details class="clean-details" style="width:100%; text-align:left">
@@ -2134,56 +2133,31 @@ const HSK4Views = {
       </details>
     `;
 
-    const buildSvgContent = (doneLimit, activeStrokeIdx) => {
+    const buildIdleSvg = () => {
       if (!hasStrokeData) return "";
-      const bgPaths = sd.s.map((d) => `<path d="${d}" fill="rgba(148,163,184,0.34)" />`).join("");
-      const donePaths = sd.s.slice(0, doneLimit).map((d) => `<path d="${d}" fill="#1C1B19" />`).join("");
-      let guideOverlay = "";
-      if (activeStrokeIdx >= 0 && activeStrokeIdx < sd.s.length) {
-        const ad = sd.s[activeStrokeIdx];
-        const m = (sd.m && sd.m[activeStrokeIdx]) || [];
-        guideOverlay += `<path d="${ad}" fill="rgba(22, 163, 74, 0.18)" stroke="rgba(22, 163, 74, 0.55)" stroke-width="10" />`;
-        if (m.length >= 2) {
-          const ptsAttr = m.map((p) => `${p[0]},${p[1]}`).join(" ");
-          const p0 = m[0];
-          const pPrev = m[Math.max(0, m.length - 2)];
-          const pLast = m[m.length - 1];
-          const ang = Math.atan2(pLast[1] - pPrev[1], pLast[0] - pPrev[0]);
-          const arrowLen = 46;
-          const a1x = pLast[0] - arrowLen * Math.cos(ang - 0.52), a1y = pLast[1] - arrowLen * Math.sin(ang - 0.52);
-          const a2x = pLast[0] - arrowLen * Math.cos(ang + 0.52), a2y = pLast[1] - arrowLen * Math.sin(ang + 0.52);
-          guideOverlay += `
-            <polyline points="${ptsAttr}" fill="none" stroke="#16A34A" stroke-width="18" stroke-dasharray="34 24" stroke-linecap="round" stroke-linejoin="round" />
-            <circle cx="${p0[0]}" cy="${p0[1]}" r="34" fill="#16A34A" opacity="0.92" />
-            <circle cx="${p0[0]}" cy="${p0[1]}" r="14" fill="#FFFFFF" />
-            <polygon points="${pLast[0]},${pLast[1]} ${a1x.toFixed(1)},${a1y.toFixed(1)} ${a2x.toFixed(1)},${a2y.toFixed(1)}" fill="#16A34A" />
-          `;
-        }
-      }
-      return `<g transform="translate(0, ${TOP_PX}) scale(${S}, -${S})">${bgPaths}${donePaths}${guideOverlay}</g>`;
+      if (!showGuide) return "";
+      const bgPaths = sd.s.map((d) => `<path d="${d}" fill="rgba(148,163,184,0.26)" />`).join("");
+      return `<g transform="translate(0, ${TOP_PX}) scale(${S}, -${S})">${bgPaths}</g>`;
     };
 
-    const activeInfo = hasStrokeData && curIdx < totalStrokes ? this._describeMedianStroke(sd.m[curIdx]) : null;
-    const defaultHint = !hasStrokeData
-      ? (isZh ? "请在田字格内照着字模临摹，写完点击评分。" : "Tô theo chữ mờ trong khung 田字格 rồi bấm Chấm điểm.")
-      : curIdx < totalStrokes
-        ? (isZh
-            ? `第 ${curIdx + 1}/${totalStrokes} 笔：${activeInfo.zh} · ${activeInfo.dirZh}`
-            : `Nét ${curIdx + 1}/${totalStrokes}: ${activeInfo.vi} — ${activeInfo.dirVi}`)
-        : (isZh ? `太好了！已完成全部 ${totalStrokes} 笔！` : `Hoàn thành đủ ${totalStrokes}/${totalStrokes} nét!`);
+    const defaultHint = hasStrokeData
+      ? (isZh
+          ? `自由书写区：请按正确笔顺自己写满 ${totalStrokes} 笔（可先点击“看笔顺动画”看一笔一画演示）`
+          : `Viết tự do: tự tay viết đủ ${totalStrokes} nét theo đúng thứ tự & hướng (hoặc bấm “Xem mẫu bút thuận” để xem chạy từng nét)`)
+      : (isZh ? "请在田字格内自由写完整个汉字，再点击评分。" : "Hãy viết hoàn chỉnh chữ Hán vào khung 田字格 rồi bấm Chấm điểm.");
 
     stage.innerHTML = `
       <div class="card center stack-md">
         <div class="row-between" style="width:100%; flex-wrap:wrap; gap:6px">
           <div class="row" style="gap:6px">
             <span class="pill pill-primary">${Components.esc(I18N.t("mode_stroke_write"))} (${this._extraRuleChar ? (isZh ? "规则示例" : "Mẫu quy tắc") : `${(HSK4State.strokeIdx % chars.length) + 1}/${chars.length}`})</span>
-            ${hasStrokeData ? `<span class="pill pill-sage">${totalStrokes} ${isZh ? "画" : "nét chuẩn"}</span>` : ""}
+            ${hasStrokeData ? `<span class="pill pill-sage" id="tz-stroke-counter">0 / ${totalStrokes} ${isZh ? "笔" : "nét"}</span>` : ""}
           </div>
           ${ch.radical ? `<span class="pill">${!isZh && ch.han_viet ? `${Components.esc(ch.han_viet)} · ` : ""}部首 ${Components.esc(ch.radical)}</span>` : ""}
         </div>
 
         <div class="row center">
-          <strong style="font-size:20px">${Components.renderTonePinyin(ch.pinyin || "", ch.tone_numbers)}</strong>
+          <strong style="font-size:21px">${Components.renderTonePinyin(ch.pinyin || "", ch.tone_numbers)}</strong>
           ${!isZh && ch.meaning_vi ? `<span style="color:var(--text-muted)">· ${Components.esc(ch.meaning_vi)}</span>` : ""}
           <button type="button" class="btn btn-soft btn-sm" data-speak-text="${Components.esc(ch.hanzi)}">${Icons.speaker}</button>
         </div>
@@ -2192,18 +2166,37 @@ const HSK4Views = {
 
         <div class="tianzige-wrap">
           <div class="tianzige-grid"></div>
-          ${hasStrokeData ? `<svg id="tz-svg" class="tz-svg" viewBox="0 0 240 240" aria-hidden="true">${buildSvgContent(curIdx, curIdx)}</svg>` : `<div class="tianzige-guide">${Components.esc(ch.hanzi)}</div>`}
-          <canvas id="tianzige-canvas" class="tianzige-canvas" width="240" height="240"></canvas>
+          ${
+            hasStrokeData
+              ? `<svg id="tz-svg" class="tz-svg" viewBox="0 0 ${PAD_SZ} ${PAD_SZ}" aria-hidden="true">${buildIdleSvg()}</svg>`
+              : `<div class="tianzige-guide" id="tz-fallback-guide">${Components.esc(ch.hanzi)}</div>`
+          }
+          <canvas id="tianzige-canvas" class="tianzige-canvas" width="${PAD_SZ}" height="${PAD_SZ}"></canvas>
         </div>
 
         <div class="row center" style="flex-wrap:wrap; gap:8px">
           ${hasStrokeData ? `<button type="button" class="btn btn-secondary btn-sm" id="btn-tz-anim">▶ ${isZh ? "看笔顺动画" : "Xem mẫu bút thuận"}</button>` : ""}
+          <button type="button" class="btn btn-soft btn-sm" id="btn-tz-guide">${isZh ? "隐藏描红" : "Ẩn nét mờ"}</button>
+          <button type="button" class="btn btn-soft btn-sm" id="btn-tz-undo">↩ ${isZh ? "撤销一笔" : "Hoàn tác"}</button>
           <button type="button" class="btn btn-soft btn-sm" id="btn-tz-clear">↺ ${Components.esc(I18N.t("reset_btn"))}</button>
-          <button type="button" class="btn btn-primary btn-sm" id="btn-tz-score">✨ ${isZh ? "笔顺评分" : "Chấm điểm bút thuận"}</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-tz-score">✨ ${isZh ? "给书写评分" : "Chấm điểm chữ viết"}</button>
           <button type="button" class="btn btn-secondary btn-sm" id="btn-tz-done">${Components.esc(I18N.t("next_btn"))}</button>
         </div>
 
         <div id="tz-score-fb" style="width:100%"></div>
+
+        <details class="clean-details" style="width:100%; text-align:left">
+          <summary>📏 ${isZh ? "查看严格笔顺评分标准" : "Xem bộ luật chấm điểm viết chữ (nghiêm túc & chính xác)"}</summary>
+          <div class="card-soft stack-sm" style="margin-top:8px; font-size:13px; color:var(--text-muted)">
+            ${
+              isZh
+                ? `<div>• <strong>四大维度：</strong>笔顺准确 (35%) · 运笔方向 (30%) · 字形贴合与到位 (20%) · 完整写完所有笔画 (15%)。</div>
+                   <div>• <strong>严格判定：</strong>系统保留您全部手写笔迹，若少写笔画、只画短头、写错顺序或反向运笔，都会严格扣分并提示具体错误。</div>`
+                : `<div>• <strong>4 tiêu chí:</strong> Đúng thứ tự nét (35%) · Đúng hướng viết (30%) · Khớp hình & kéo hết nét (20%) · Viết đủ cả chữ (15%).</div>
+                   <div>• <strong>Chấm chặt chất lượng:</strong> Bạn viết tự do 100% — hệ thống giữ nguyên nét bạn vẽ và bắt lỗi thiếu nét, gạch ngắn ở đầu, sai thứ tự hoặc viết ngược hướng!</div>`
+            }
+          </div>
+        </details>
 
         ${renderRulesDetails()}
 
@@ -2214,59 +2207,277 @@ const HSK4Views = {
     const canvas = document.getElementById("tianzige-canvas");
     const ctx = canvas.getContext("2d");
     const svgEl = document.getElementById("tz-svg");
+    const guideFallbackEl = document.getElementById("tz-fallback-guide");
     const hintEl = document.getElementById("tz-live-hint");
-    ctx.strokeStyle = "#1C1B19";
-    ctx.lineWidth = 9;
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
+    const counterEl = document.getElementById("tz-stroke-counter");
+    const animBtn = document.getElementById("btn-tz-anim");
+    const guideBtn = document.getElementById("btn-tz-guide");
 
-    const updateHintUi = (msg = null, warn = false) => {
-      if (!hintEl) return;
-      if (msg) {
-        hintEl.textContent = msg;
-        hintEl.classList.toggle("warn", warn);
-        return;
-      }
-      hintEl.classList.remove("warn");
-      if (!hasStrokeData) return;
-      if (curIdx >= totalStrokes) {
-        hintEl.textContent = isZh ? `太好了！已完成全部 ${totalStrokes} 笔！` : `Hoàn thành đủ ${totalStrokes}/${totalStrokes} nét!`;
-      } else {
-        const info = this._describeMedianStroke(sd.m[curIdx]);
-        hintEl.textContent = isZh
-          ? `第 ${curIdx + 1}/${totalStrokes} 笔：${info.zh} · ${info.dirZh}`
-          : `Nét ${curIdx + 1}/${totalStrokes}: ${info.vi} — ${info.dirVi}`;
+    const initCtxStyle = () => {
+      ctx.strokeStyle = "#1C1B19";
+      ctx.lineWidth = 10;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+    };
+    initCtxStyle();
+
+    const updateCounter = () => {
+      if (counterEl && hasStrokeData) {
+        counterEl.textContent = `${userStrokes.length} / ${totalStrokes} ${isZh ? "笔" : "nét"}`;
       }
     };
 
-    const refreshSvg = () => {
-      if (svgEl) svgEl.innerHTML = buildSvgContent(curIdx, curIdx < totalStrokes ? curIdx : -1);
-      updateHintUi();
+    const setHint = (msg, warn = false) => {
+      if (!hintEl) return;
+      hintEl.textContent = msg;
+      hintEl.classList.toggle("warn", warn);
+    };
+
+    const redrawUserCanvas = () => {
+      ctx.clearRect(0, 0, PAD_SZ, PAD_SZ);
+      initCtxStyle();
+      for (const st of userStrokes) {
+        if (!st.pts.length) continue;
+        ctx.beginPath();
+        ctx.moveTo(st.pts[0].x, st.pts[0].y);
+        for (let k = 1; k < st.pts.length; k++) ctx.lineTo(st.pts[k].x, st.pts[k].y);
+        if (st.pts.length === 1) ctx.lineTo(st.pts[0].x + 0.1, st.pts[0].y + 0.1);
+        ctx.stroke();
+      }
+      updateCounter();
+    };
+
+    const stopBrushAnimation = () => {
+      isAnimating = false;
+      if (animRaf) { cancelAnimationFrame(animRaf); animRaf = null; }
+      if (animPauseTimer) { clearTimeout(animPauseTimer); animPauseTimer = null; }
+      canvas.style.opacity = "1";
+      if (svgEl) svgEl.innerHTML = buildIdleSvg();
+      if (animBtn) animBtn.textContent = `▶ ${isZh ? "看笔顺动画" : "Xem mẫu bút thuận"}`;
+      setHint(defaultHint, false);
+    };
+
+    const runBrushAnimation = () => {
+      if (!hasStrokeData || !svgEl) return;
+      if (isAnimating) { stopBrushAnimation(); return; }
+      if (userStrokes.length > 0 && userStrokes.length < totalStrokes) hintUses++;
+      isAnimating = true;
+      canvas.style.opacity = "0.12";
+      if (animBtn) animBtn.textContent = `⏸ ${isZh ? "停止演示" : "Dừng mẫu"}`;
+
+      let step = 0;
+      const playStep = () => {
+        if (!isAnimating) return;
+        if (step >= totalStrokes) {
+          animPauseTimer = setTimeout(() => { stopBrushAnimation(); }, 650);
+          return;
+        }
+        const info = this._describeMedianStroke(sd.m[step]);
+        setHint(
+          isZh
+            ? `演示第 ${step + 1}/${totalStrokes} 笔：${info.zh} · ${info.dirZh}`
+            : `Đang viết mẫu nét ${step + 1}/${totalStrokes}: ${info.vi} — ${info.dirVi}`,
+          false
+        );
+
+        const bg = sd.s.map((d) => `<path d="${d}" fill="rgba(148,163,184,0.22)" />`).join("");
+        const done = sd.s.slice(0, step).map((d) => `<path d="${d}" fill="#1C1B19" />`).join("");
+        const m = (sd.m && sd.m[step]) || [];
+        const medD = m.length >= 2
+          ? `M ${m.map((p) => `${p[0]} ${p[1]}`).join(" L ")}`
+          : `M 400 500 L 600 500`;
+
+        svgEl.innerHTML = `
+          <defs>
+            <clipPath id="tz-anim-clip"><path d="${sd.s[step]}" /></clipPath>
+          </defs>
+          <g transform="translate(0, ${TOP_PX}) scale(${S}, -${S})">
+            ${bg}${done}
+            <path d="${sd.s[step]}" fill="rgba(201, 74, 46, 0.14)" />
+            <path id="tz-anim-path" d="${medD}" fill="none" stroke="#C94A2E" stroke-width="155" stroke-linecap="round" stroke-linejoin="round" clip-path="url(#tz-anim-clip)" />
+          </g>
+        `;
+
+        const animPath = document.getElementById("tz-anim-path");
+        if (!animPath || typeof animPath.getTotalLength !== "function") {
+          step++;
+          animPauseTimer = setTimeout(playStep, 480);
+          return;
+        }
+        const len = Math.max(40, animPath.getTotalLength());
+        animPath.style.strokeDasharray = `${len}`;
+        animPath.style.strokeDashoffset = `${len}`;
+
+        const dur = Math.max(460, Math.min(780, Math.round(len * 0.72)));
+        let t0 = null;
+        const tick = (ts) => {
+          if (!isAnimating) return;
+          if (!t0) t0 = ts;
+          const p = Math.min(1, (ts - t0) / dur);
+          // Smooth ease-in-out brush motion from start to end
+          const eased = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+          animPath.style.strokeDashoffset = `${len * (1 - eased)}`;
+          if (p < 1) {
+            animRaf = requestAnimationFrame(tick);
+          } else {
+            step++;
+            animPauseTimer = setTimeout(playStep, 200);
+          }
+        };
+        animRaf = requestAnimationFrame(tick);
+      };
+      playStep();
+    };
+
+    const toGlyph = (pt) => ({ x: pt.x / S, y: 900 - pt.y / S });
+    const polyLen = (pts) => {
+      let sum = 0;
+      for (let i = 1; i < pts.length; i++) sum += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+      return sum;
+    };
+    const resample5 = (pts) => {
+      if (!pts || !pts.length) return [];
+      const arr = pts.map((p) => (Array.isArray(p) ? { x: p[0], y: p[1] } : p));
+      if (arr.length === 1) return [arr[0], arr[0], arr[0], arr[0], arr[0]];
+      const tot = polyLen(arr);
+      if (tot < 1) return [arr[0], arr[0], arr[0], arr[0], arr[0]];
+      const out = [];
+      for (let t = 0; t <= 4; t++) {
+        const targetD = (tot * t) / 4;
+        let acc = 0;
+        let picked = arr[arr.length - 1];
+        for (let i = 1; i < arr.length; i++) {
+          const seg = Math.hypot(arr[i].x - arr[i - 1].x, arr[i].y - arr[i - 1].y);
+          if (acc + seg >= targetD) {
+            const frac = seg > 0 ? (targetD - acc) / seg : 0;
+            picked = { x: arr[i - 1].x + frac * (arr[i].x - arr[i - 1].x), y: arr[i - 1].y + frac * (arr[i].y - arr[i - 1].y) };
+            break;
+          }
+          acc += seg;
+        }
+        out.push(picked);
+      }
+      return out;
+    };
+    const meanDist5 = (a5, b5) => {
+      let sum = 0;
+      for (let i = 0; i < 5; i++) sum += Math.hypot(a5[i].x - b5[i].x, a5[i].y - b5[i].y);
+      return sum / 5;
+    };
+
+    const analyzeFreehandStrokes = () => {
+      if (!userStrokes.length) {
+        return {
+          completed_strokes: 0,
+          order_errors: 0,
+          direction_errors: 0,
+          shape_accuracy: 0,
+          extra_strokes: 0,
+          short_strokes: 0,
+        };
+      }
+      const expResampled = sd.m.map((m) => resample5(m));
+      const expLens = sd.m.map((m) => polyLen((m || []).map((p) => ({ x: p[0], y: p[1] }))));
+
+      const usedExp = new Set();
+      const matchedSeq = [];
+      const perStrokeShape = new Array(totalStrokes).fill(0);
+      let directionErrors = 0;
+      let shortStrokes = 0;
+      let strayStrokes = 0;
+
+      for (const ust of userStrokes) {
+        const u5 = resample5(ust.gPts);
+        const uLen = polyLen(ust.gPts);
+
+        // Find best matching unused expected stroke (or any expected stroke if all used)
+        let bestJ = -1;
+        let bestD = Infinity;
+        for (let j = 0; j < totalStrokes; j++) {
+          if (usedExp.has(j)) continue;
+          const d = meanDist5(u5, expResampled[j]);
+          if (d < bestD) { bestD = d; bestJ = j; }
+        }
+        if (bestJ === -1 || bestD > 360) {
+          strayStrokes++;
+          continue;
+        }
+
+        const eLen = Math.max(40, expLens[bestJ]);
+        const lenRatio = uLen / eLen;
+        const e5 = expResampled[bestJ];
+
+        // Check direction alignment via full chord & initial half-stroke vector
+        const udx = u5[4].x - u5[0].x, udy = u5[4].y - u5[0].y;
+        const edx = e5[4].x - e5[0].x, edy = e5[4].y - e5[0].y;
+        const uMag = Math.hypot(udx, udy) || 1, eMag = Math.hypot(edx, edy) || 1;
+        const cosChord = (udx * edx + udy * edy) / (uMag * eMag);
+
+        const uix = u5[2].x - u5[0].x, uiy = u5[2].y - u5[0].y;
+        const eix = e5[2].x - e5[0].x, eiy = e5[2].y - e5[0].y;
+        const cosInit = (uix * eix + uiy * eiy) / ((Math.hypot(uix, uiy) || 1) * (Math.hypot(eix, eiy) || 1));
+
+        const isDot = eLen < 170;
+        const dirOk = isDot ? bestD < 300 : (cosChord >= 0.24 || cosInit >= 0.30);
+        if (!dirOk) directionErrors++;
+
+        if (lenRatio < 0.45 && eLen >= 160) {
+          shortStrokes++;
+          // Short stub only earns tiny partial credit & does NOT mark stroke complete!
+          perStrokeShape[bestJ] = Math.max(perStrokeShape[bestJ], Math.max(0.15, lenRatio * 0.6));
+          continue;
+        }
+
+        usedExp.add(bestJ);
+        matchedSeq.push(bestJ);
+        const geoAcc = Math.max(0.25, Math.min(1.0, 1.0 - bestD / 520));
+        const lenPenalty = lenRatio < 0.72 ? lenRatio / 0.72 : (lenRatio > 1.45 ? 1.45 / lenRatio : 1.0);
+        perStrokeShape[bestJ] = Math.min(1.0, geoAcc * lenPenalty);
+      }
+
+      // Count out-of-order strokes strictly via adjacent & global sequence comparison
+      let orderErrors = 0;
+      for (let a = 0; a < matchedSeq.length; a++) {
+        let inverted = false;
+        for (let b = a + 1; b < matchedSeq.length; b++) {
+          if (matchedSeq[a] > matchedSeq[b]) { inverted = true; break; }
+        }
+        if (inverted) orderErrors++;
+      }
+
+      const avgShape = perStrokeShape.reduce((a, b) => a + b, 0) / Math.max(1, totalStrokes);
+      return {
+        completed_strokes: usedExp.size,
+        order_errors: orderErrors,
+        direction_errors: directionErrors,
+        shape_accuracy: Number(avgShape.toFixed(3)),
+        extra_strokes: strayStrokes + Math.max(0, userStrokes.length - totalStrokes),
+        short_strokes: shortStrokes,
+      };
     };
 
     const submitStrokeScore = async () => {
+      if (isAnimating) stopBrushAnimation();
       const btn = document.getElementById("btn-tz-score");
       if (btn) btn.disabled = true;
       try {
         let res;
         if (hasStrokeData) {
-          const avgShape = shapeScores.length ? Number((shapeScores.reduce((a, b) => a + b, 0) / shapeScores.length).toFixed(3)) : 0.85;
+          const metrics = analyzeFreehandStrokes();
           res = await API.scoreWriting({
             kind: "stroke_order",
             hanzi: ch.hanzi,
             total_strokes: totalStrokes,
-            completed_strokes: curIdx,
-            order_errors: orderErrors,
-            direction_errors: directionErrors,
-            shape_accuracy: avgShape,
             hint_uses: hintUses,
+            ...metrics,
           });
         } else {
           const metrics = this.analyzeTianzigeCanvas(canvas, ch.hanzi);
-          res = await API.scoreWriting({ kind: "handwriting", hanzi: ch.hanzi, stroke_count: freeStrokeCount, ...metrics });
+          res = await API.scoreWriting({ kind: "handwriting", hanzi: ch.hanzi, stroke_count: userStrokes.length, ...metrics });
         }
         AudioEngine.chime(res.passed ? "ok" : "retry");
         CatStickers.pop(res.total_score);
+        setHint(isZh ? (res.advice_zh || defaultHint) : (res.advice_vi || defaultHint), !res.passed && res.total_score > 0);
         const fbEl = document.getElementById("tz-score-fb");
         if (fbEl) fbEl.innerHTML = this.renderRubricCard(res);
       } catch (e) {
@@ -2276,41 +2487,30 @@ const HSK4Views = {
       }
     };
 
-    const toGlyph = (pt) => ({ x: pt.x / S, y: 900 - pt.y / S });
-    const distMed = (userPts, mPts) => {
-      if (!mPts || !mPts.length || !userPts.length) return 9999;
-      const u0 = userPts[0], uMid = userPts[Math.floor(userPts.length / 2)], u1 = userPts[userPts.length - 1];
-      const e0 = mPts[0], eMid = mPts[Math.floor(mPts.length / 2)], e1 = mPts[mPts.length - 1];
-      const d0 = Math.hypot(u0.x - e0[0], u0.y - e0[1]);
-      const dM = Math.hypot(uMid.x - eMid[0], uMid.y - eMid[1]);
-      const d1 = Math.hypot(u1.x - e1[0], u1.y - e1[1]);
-      return (d0 + dM + d1) / 3;
-    };
-
     let drawing = false;
-    let strokePts = [];
+    let curPts = [];
     const getPos = (e) => {
       const r = canvas.getBoundingClientRect();
-      return { x: ((e.clientX - r.left) / r.width) * 240, y: ((e.clientY - r.top) / r.height) * 240 };
+      return { x: ((e.clientX - r.left) / r.width) * PAD_SZ, y: ((e.clientY - r.top) / r.height) * PAD_SZ };
     };
 
     canvas.addEventListener("pointerdown", (e) => {
       e.preventDefault();
-      if (animTimer) { clearInterval(animTimer); animTimer = null; refreshSvg(); }
+      if (isAnimating) stopBrushAnimation();
       canvas.setPointerCapture(e.pointerId);
       drawing = true;
-      freeStrokeCount++;
       const p = getPos(e);
-      strokePts = [p];
-      if (!hasStrokeData) { ctx.beginPath(); ctx.moveTo(p.x, p.y); }
-      else { ctx.clearRect(0, 0, 240, 240); ctx.beginPath(); ctx.moveTo(p.x, p.y); }
+      curPts = [p];
+      initCtxStyle();
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
     });
 
     canvas.addEventListener("pointermove", (e) => {
       if (!drawing) return;
       e.preventDefault();
       const p = getPos(e);
-      strokePts.push(p);
+      curPts.push(p);
       ctx.lineTo(p.x, p.y);
       ctx.stroke();
     });
@@ -2318,129 +2518,43 @@ const HSK4Views = {
     const finishPointerStroke = () => {
       if (!drawing) return;
       drawing = false;
-      if (!hasStrokeData) return;
-
-      ctx.clearRect(0, 0, 240, 240);
-      if (curIdx >= totalStrokes) return;
-      if (strokePts.length < 2) return;
-
-      const uFirst = strokePts[0], uLast = strokePts[strokePts.length - 1];
-      const pxDist = Math.hypot(uLast.x - uFirst.x, uLast.y - uFirst.y);
-      if (pxDist < 9 && strokePts.length < 4) return;
-
-      const gPts = strokePts.map(toGlyph);
-      const gStart = gPts[0], gEnd = gPts[gPts.length - 1];
-      const udx = gEnd.x - gStart.x, udy = gEnd.y - gStart.y;
-      const uLen = Math.hypot(udx, udy) || 1;
-
-      const m = sd.m[curIdx] || [];
-      if (m.length < 2) {
-        shapeScores.push(0.85);
-        curIdx++;
-        refreshSvg();
-        if (curIdx === totalStrokes) submitStrokeScore();
+      if (!curPts.length) return;
+      const pxLen = polyLen(curPts);
+      if (pxLen < 5 && curPts.length < 3) {
+        // Ignore accidental tap without polluting stroke count
+        redrawUserCanvas();
         return;
       }
-
-      const edx = m[m.length - 1][0] - m[0][0], edy = m[m.length - 1][1] - m[0][1];
-      const eLen = Math.hypot(edx, edy) || 1;
-      const cosChord = (udx * edx + udy * edy) / (uLen * eLen);
-
-      const mInitEnd = m[Math.min(m.length - 1, Math.max(1, Math.floor(m.length / 2)))];
-      const uInitEnd = gPts[Math.min(gPts.length - 1, Math.max(1, Math.floor(gPts.length / 2)))];
-      const idx0 = mInitEnd[0] - m[0][0], idy0 = mInitEnd[1] - m[0][1];
-      const uix = uInitEnd.x - gStart.x, uiy = uInitEnd.y - gStart.y;
-      const cosInit = (uix * idx0 + uiy * idy0) / ((Math.hypot(uix, uiy) || 1) * (Math.hypot(idx0, idy0) || 1));
-
-      const curDist = distMed(gPts, m);
-
-      // Check whether user wrote a LATER stroke instead of the current green-highlighted stroke
-      let bestLaterIdx = -1, bestLaterDist = curDist;
-      for (let j = curIdx + 1; j < totalStrokes; j++) {
-        const dj = distMed(gPts, sd.m[j]);
-        if (dj < bestLaterDist) { bestLaterDist = dj; bestLaterIdx = j; }
-      }
-
-      const isDot = eLen < 190;
-      const dirOk = isDot ? curDist < 360 : (cosChord >= 0.22 || cosInit >= 0.30);
-
-      if (bestLaterIdx > curIdx && bestLaterDist < curDist * 0.68 && curDist > 240 && wrongTriesOnCur < 2) {
-        orderErrors++;
-        wrongTriesOnCur++;
-        AudioEngine.chime("retry");
-        updateHintUi(
-          isZh
-            ? `笔顺提示：请先写第 ${curIdx + 1} 笔（绿色箭头），不要跳笔哦！`
-            : `Sai thứ tự nét! Viết nét số ${curIdx + 1} (mũi tên xanh) trước nhé!`,
-          true
-        );
-        return;
-      }
-
-      if (!dirOk && wrongTriesOnCur < 2) {
-        directionErrors++;
-        wrongTriesOnCur++;
-        const info = this._describeMedianStroke(m);
-        AudioEngine.chime("retry");
-        updateHintUi(
-          isZh
-            ? `方向提示：第 ${curIdx + 1} 笔请【${info.dirZh}】书写！`
-            : `Sai hướng viết! Nét ${curIdx + 1}: ${info.dirVi}!`,
-          true
-        );
-        return;
-      }
-
-      if (curDist > 420 && wrongTriesOnCur < 2) {
-        wrongTriesOnCur++;
-        AudioEngine.chime("retry");
-        updateHintUi(
-          isZh ? "再贴近绿色虚线的位置写一笔试试看！" : "Hơi lệch vị trí — thử tô sát đường xanh lá hơn nhé!",
-          true
-        );
-        return;
-      }
-
-      // Accepted (or gentle snap on 3rd try so never frustrating)
-      const acc = wrongTriesOnCur >= 2 ? 0.62 : Math.max(0.64, Math.min(1.0, 1.0 - curDist / 780));
-      shapeScores.push(acc);
-      wrongTriesOnCur = 0;
-      curIdx++;
-      refreshSvg();
-      if (curIdx === totalStrokes) submitStrokeScore();
+      userStrokes.push({ pts: curPts, gPts: curPts.map(toGlyph) });
+      updateCounter();
     };
 
     canvas.addEventListener("pointerup", finishPointerStroke);
     canvas.addEventListener("pointercancel", finishPointerStroke);
 
-    document.getElementById("btn-tz-anim")?.addEventListener("click", () => {
-      if (!hasStrokeData) return;
-      if (animTimer) { clearInterval(animTimer); animTimer = null; refreshSvg(); return; }
-      if (curIdx > 0 && curIdx < totalStrokes) hintUses++;
-      let step = 0;
-      if (svgEl) svgEl.innerHTML = buildSvgContent(0, 0);
-      animTimer = setInterval(() => {
-        step++;
-        if (step > totalStrokes) {
-          clearInterval(animTimer);
-          animTimer = null;
-          refreshSvg();
-          return;
-        }
-        if (svgEl) svgEl.innerHTML = buildSvgContent(step, step < totalStrokes ? step : -1);
-      }, 520);
+    animBtn?.addEventListener("click", runBrushAnimation);
+
+    guideBtn?.addEventListener("click", () => {
+      showGuide = !showGuide;
+      guideBtn.textContent = showGuide ? (isZh ? "隐藏描红" : "Ẩn nét mờ") : (isZh ? "显示描红" : "Hiện nét mờ");
+      if (svgEl && !isAnimating) svgEl.innerHTML = buildIdleSvg();
+      if (guideFallbackEl) guideFallbackEl.style.opacity = showGuide ? "1" : "0";
+    });
+
+    document.getElementById("btn-tz-undo")?.addEventListener("click", () => {
+      if (isAnimating) stopBrushAnimation();
+      if (!userStrokes.length) return;
+      userStrokes.pop();
+      redrawUserCanvas();
+      setHint(defaultHint, false);
     });
 
     document.getElementById("btn-tz-clear")?.addEventListener("click", () => {
-      if (animTimer) { clearInterval(animTimer); animTimer = null; }
-      ctx.clearRect(0, 0, 240, 240);
-      curIdx = 0;
-      orderErrors = 0;
-      directionErrors = 0;
-      wrongTriesOnCur = 0;
-      shapeScores.length = 0;
-      freeStrokeCount = 0;
-      refreshSvg();
+      if (isAnimating) stopBrushAnimation();
+      userStrokes.length = 0;
+      ctx.clearRect(0, 0, PAD_SZ, PAD_SZ);
+      updateCounter();
+      setHint(defaultHint, false);
       const fb = document.getElementById("tz-score-fb");
       if (fb) fb.innerHTML = "";
     });
@@ -2448,7 +2562,7 @@ const HSK4Views = {
     document.getElementById("btn-tz-score")?.addEventListener("click", submitStrokeScore);
 
     document.getElementById("btn-tz-done")?.addEventListener("click", () => {
-      if (animTimer) { clearInterval(animTimer); animTimer = null; }
+      if (isAnimating) stopBrushAnimation();
       this._extraRuleChar = null;
       HSK4State.strokeIdx = (HSK4State.strokeIdx + 1) % chars.length;
       this.renderStrokePractice(stage, chars);
@@ -2456,7 +2570,7 @@ const HSK4Views = {
 
     stage.querySelectorAll("[data-tz-pick]").forEach((b) => {
       b.addEventListener("click", () => {
-        if (animTimer) { clearInterval(animTimer); animTimer = null; }
+        if (isAnimating) stopBrushAnimation();
         this._extraRuleChar = null;
         HSK4State.strokeIdx = Number(b.dataset.tzPick);
         this.renderStrokePractice(stage, chars);
@@ -2465,7 +2579,7 @@ const HSK4Views = {
 
     stage.querySelectorAll("[data-rule-char]").forEach((b) => {
       b.addEventListener("click", () => {
-        if (animTimer) { clearInterval(animTimer); animTimer = null; }
+        if (isAnimating) stopBrushAnimation();
         this._extraRuleChar = { hanzi: b.dataset.ruleChar, pinyin: b.dataset.rulePy || "", radical: "", meaning_vi: isZh ? "" : "Chữ mẫu quy tắc bút thuận" };
         this.renderStrokePractice(stage, chars);
       });

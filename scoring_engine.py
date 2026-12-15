@@ -829,10 +829,16 @@ class DetailedWritingScorer:
             0.25 * vocab_score +
             0.15 * mech_score
         ))
-        # Fair guardrail: if the required keyword was completely omitted, cap score at 62
+        # Strict guardrails for missing keyword, fragmentary thoughts, or gibberish
+        if n_zh < 4:
+            total_score = min(total_score, 38)
+        elif n_zh < 6:
+            total_score = min(total_score, 55)
+        if unique_ratio < 0.45 and n_zh >= 5:
+            total_score = min(total_score, 35)
         if not exact_kw and not sep_kw:
-            total_score = min(total_score, 62)
-        total_score = max(15, min(100, total_score))
+            total_score = min(total_score, 52)
+        total_score = max(10, min(100, total_score))
 
         strengths_vi, strengths_zh = [], []
         improvements_vi, improvements_zh = [], []
@@ -1024,21 +1030,22 @@ class DetailedWritingScorer:
         direction_errors: int = 0,
         shape_accuracy: float = 0.85,
         hint_uses: int = 0,
+        extra_strokes: int = 0,
+        short_strokes: int = 0,
     ) -> dict:
         """
-        Fair, pedagogical stroke-order (笔顺) + stroke-direction rubric for 田字格:
-        1. Thứ tự nét (35%): forgiving 1 slip (88 pts), teaches top-to-bottom / left-to-right rules.
-        2. Hướng viết nét (30%): checks vector direction against median path (left->right, top->down).
-        3. Độ khớp hình & Cân đối (20%): smooth generous shape curve around stroke medians.
-        4. Hoàn thiện & Thuần thục (15%): proportion of strokes finished & independent recall.
+        Strict freehand 田字格 stroke-order (笔顺), direction, completeness & shape evaluator:
+        - Penalizes missing strokes, short stubs, wrong stroke order, and reversed direction honestly.
         """
         tot = max(1, int(total_strokes or 1))
         comp = max(0, min(tot, int(completed_strokes or 0)))
         o_err = max(0, int(order_errors or 0))
         d_err = max(0, int(direction_errors or 0))
         hints = max(0, int(hint_uses or 0))
+        extra = max(0, int(extra_strokes or 0))
+        short_c = max(0, int(short_strokes or 0))
 
-        if comp == 0:
+        if comp == 0 and short_c == 0 and extra == 0:
             return {
                 "total_score": 0,
                 "grade": score_to_grade(0),
@@ -1046,11 +1053,11 @@ class DetailedWritingScorer:
                 "rubric": [
                     {"key": "order", "label_vi": "Đúng thứ tự nét", "label_zh": "笔顺准确", "score": 0, "weight": 35},
                     {"key": "direction", "label_vi": "Đúng hướng viết", "label_zh": "运笔方向", "score": 0, "weight": 30},
-                    {"key": "shape", "label_vi": "Độ khớp hình & Cân đối", "label_zh": "字形贴合", "score": 0, "weight": 20},
-                    {"key": "completion", "label_vi": "Hoàn thiện & Thuần thục", "label_zh": "熟练完成", "score": 0, "weight": 15},
+                    {"key": "shape", "label_vi": "Độ khớp hình & Đủ nét", "label_zh": "字形贴合", "score": 0, "weight": 20},
+                    {"key": "completion", "label_vi": "Hoàn thiện cả chữ", "label_zh": "完整书写", "score": 0, "weight": 15},
                 ],
-                "advice_vi": f"Hãy viết chữ “{hanzi}” theo mũi tên xanh hướng dẫn từng nét trong khung 田字格 nhé!",
-                "advice_zh": f"请按照田字格中的绿色箭头提示，一笔一画写出“{hanzi}”字吧！",
+                "advice_vi": f"Ô viết đang trống — hãy tự viết chữ “{hanzi}” vào khung 田字格 rồi bấm Chấm điểm nhé!",
+                "advice_zh": f"画布还是空的，请在田字格内自由写出“{hanzi}”字后再评分！",
                 "tips_vi": [],
                 "tips_zh": [],
             }
@@ -1058,22 +1065,29 @@ class DetailedWritingScorer:
         if o_err == 0:
             order_score = 100
         elif o_err == 1:
-            order_score = 88
+            order_score = 74
+        elif o_err == 2:
+            order_score = 52
         else:
-            order_score = max(32, 100 - o_err * 14)
+            order_score = max(10, 100 - o_err * 24)
 
         if d_err == 0:
             dir_score = 100
         elif d_err == 1:
-            dir_score = 86
+            dir_score = 72
+        elif d_err == 2:
+            dir_score = 48
         else:
-            dir_score = max(30, 100 - d_err * 14)
+            dir_score = max(10, 100 - d_err * 24)
 
-        shape_acc = max(0.15, min(1.0, float(shape_accuracy or 0.8)))
-        shape_score = int(round(min(100, shape_acc * 108)))
+        shape_acc = max(0.05, min(1.0, float(shape_accuracy if shape_accuracy is not None else 0.75)))
+        shape_score = max(0, min(100, int(round(shape_acc * 100)) - min(28, extra * 9) - min(24, short_c * 12)))
 
         comp_ratio = comp / tot
-        comp_score = max(15, min(100, int(round(comp_ratio * 100)) - min(12, hints * 3)))
+        comp_score = max(0, min(100, int(round(comp_ratio * 100)) - min(12, hints * 4)))
+        if comp == 0:
+            order_score = min(order_score, 25)
+            dir_score = min(dir_score, 25)
 
         total_score = int(round(
             0.35 * order_score +
@@ -1081,30 +1095,49 @@ class DetailedWritingScorer:
             0.20 * shape_score +
             0.15 * comp_score
         ))
-        if comp_ratio < 0.5:
+
+        # Strict failing caps when core criteria fail
+        if comp_ratio < 0.65:
+            total_score = min(total_score, 45)
+        elif comp < tot:
+            total_score = min(total_score, 62 if comp_ratio < 0.85 else 66)
+        if o_err >= 2:
             total_score = min(total_score, 58)
-        total_score = max(15, min(100, total_score))
+        if d_err >= 2:
+            total_score = min(total_score, 58)
+        if shape_acc < 0.45 or short_c >= 2:
+            total_score = min(total_score, 48)
+        if extra >= 3:
+            total_score = min(total_score, 60)
+
+        total_score = max(10, min(100, total_score))
 
         tips_vi, tips_zh = [], []
-        if o_err > 0:
-            tips_vi.append(f"Có {o_err} lần nhầm thứ tự nét — nhớ nguyên tắc vàng: Ngang trước Sổ sau, Trên trước Dưới sau, Trái trước Phải sau.")
-            tips_zh.append(f"有 {o_err} 次笔顺偏差 — 牢记口诀：先横后竖、先撇后捺、从上到下、从左到右。")
-        if d_err > 0:
-            tips_vi.append(f"Có {d_err} nét viết ngược chiều — nét Ngang kéo từ trái → phải, nét Sổ kéo từ trên ↓ dưới, nét Đóng khung kéo sau cùng.")
-            tips_zh.append(f"有 {d_err} 笔运笔方向相反 — 横画由左向右、竖画由上向下书写。")
         if comp < tot:
-            tips_vi.append(f"Bạn đã viết {comp}/{tot} nét — hãy hoàn thành nốt các nét còn lại để nắm trọn cấu trúc chữ.")
-            tips_zh.append(f"已完成 {comp}/{tot} 笔 — 写完所有笔画会更完整。")
+            tips_vi.append(f"Mới hoàn thành {comp}/{tot} nét — thiếu nét sẽ không thể qua bài (bị giới hạn tối đa 62–66 điểm).")
+            tips_zh.append(f"仅完成 {comp}/{tot} 笔 — 漏笔会直接影响及格分数。")
+        if short_c > 0:
+            tips_vi.append(f"Phát hiện {short_c} nét mới gạch ngắn ở đầu, chưa kéo hết nét chữ.")
+            tips_zh.append(f"检测到 {short_c} 笔过短未写完整，请将每一笔写到位。")
+        if o_err > 0:
+            tips_vi.append(f"Sai thứ tự {o_err} lần — hãy xem kỹ quy tắc bút thuận (trên→dưới, trái→phải, ngang→sổ).")
+            tips_zh.append(f"有 {o_err} 处笔顺错误 — 请按先横后竖、从上到下、从左到右规则书写。")
+        if d_err > 0:
+            tips_vi.append(f"Ngược hướng {d_err} nét — nhớ kéo nét Ngang từ trái→phải, nét Sổ từ trên↓dưới.")
+            tips_zh.append(f"有 {d_err} 笔运笔方向相反 — 横从左往右、竖从上往下写。")
+        if extra > 0:
+            tips_vi.append(f"Dư hoặc lệch nét {extra} lần so với chữ chuẩn {tot} nét.")
+            tips_zh.append(f"多余或偏离标准笔画 {extra} 笔。")
 
-        if total_score >= 90:
-            advice_vi = f"Xuất sắc! Chữ “{hanzi}” viết chuẩn 100% quy tắc bút thuận và hướng nét — vừa nhanh vừa đẹp!"
-            advice_zh = f"太棒了！“{hanzi}”字笔顺与运笔方向完全规范，写得又稳又漂亮！"
+        if total_score >= 88:
+            advice_vi = f"Xuất sắc! Chữ “{hanzi}” viết tự do mà rất chuẩn thứ tự, hướng nét và hình chữ!"
+            advice_zh = f"太棒了！“{hanzi}”字自由书写依然笔顺规范、形神兼备！"
         elif total_score >= 70:
-            advice_vi = f"Tốt lắm! Bạn đã nắm đúng thứ tự chính của chữ “{hanzi}” — chú ý thêm hướng kéo nét nhẹ nhàng là đạt điểm tối đa."
-            advice_zh = f"很不错！基本掌握了“{hanzi}”字的笔顺规则，继续保持！"
+            advice_vi = f"Đạt yêu cầu cho chữ “{hanzi}”! Sửa thêm vài chi tiết nhỏ bên trên là đạt 90+."
+            advice_zh = f"“{hanzi}”字已达标！再微调上面的细节就能拿高分。"
         else:
-            advice_vi = f"Bé mèo gợi ý bạn bấm “Xem mẫu bút thuận” 1 lần cho chữ “{hanzi}” rồi viết lại theo mũi tên nhé!"
-            advice_zh = f"小猫建议你先点击“观看笔顺动画”看一遍“{hanzi}”字怎么写，再跟着箭头练一次！"
+            advice_vi = f"Chưa đạt ({total_score}/100): cần viết đủ {tot} nét theo đúng thứ tự & hướng nét. Bấm “Xem mẫu bút thuận” để quan sát từng nét chạy chậm nhé!"
+            advice_zh = f"未达标（{total_score}/100）：请按正确笔顺和方向写满 {tot} 笔。先点击“观看笔顺动画”看一笔一画的书写过程吧！"
 
         return {
             "total_score": total_score,
@@ -1114,8 +1147,8 @@ class DetailedWritingScorer:
             "rubric": [
                 {"key": "order", "label_vi": "Đúng thứ tự nét", "label_zh": "笔顺准确", "score": order_score, "weight": 35},
                 {"key": "direction", "label_vi": "Đúng hướng viết", "label_zh": "运笔方向", "score": dir_score, "weight": 30},
-                {"key": "shape", "label_vi": "Độ khớp hình & Cân đối", "label_zh": "字形贴合", "score": shape_score, "weight": 20},
-                {"key": "completion", "label_vi": "Hoàn thiện & Thuần thục", "label_zh": "熟练完成", "score": comp_score, "weight": 15},
+                {"key": "shape", "label_vi": "Độ khớp hình & Đủ nét", "label_zh": "字形贴合", "score": shape_score, "weight": 20},
+                {"key": "completion", "label_vi": "Hoàn thiện cả chữ", "label_zh": "完整书写", "score": comp_score, "weight": 15},
             ],
             "advice_vi": advice_vi,
             "advice_zh": advice_zh,

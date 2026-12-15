@@ -285,14 +285,15 @@ html, body {
 /* Tianzige (田字格) Chinese Character Writing Pad */
 .tianzige-wrap {
   position: relative;
-  width: 240px;
-  height: 240px;
+  width: min(320px, 84vw);
+  height: min(320px, 84vw);
   margin: 0 auto;
-  border: 2.5px solid var(--primary);
+  border: 2px solid var(--primary);
   border-radius: 18px;
   background: #FFFFFF;
   overflow: hidden;
   touch-action: none;
+  box-shadow: 0 2px 10px rgba(28, 27, 25, 0.05);
 }
 .tianzige-guide {
   position: absolute;
@@ -300,7 +301,7 @@ html, body {
   display: grid;
   place-items: center;
   font-family: var(--font-zh);
-  font-size: 168px;
+  font-size: 224px;
   color: rgba(201, 74, 46, 0.13);
   pointer-events: none;
   user-select: none;
@@ -312,21 +313,24 @@ html, body {
   pointer-events: none;
   background-image:
     linear-gradient(to right, transparent calc(50% - 0.5px), #E8DFD4 calc(50% - 0.5px), #E8DFD4 calc(50% + 0.5px), transparent calc(50% + 0.5px)),
-    linear-gradient(to bottom, transparent calc(50% - 0.5px), #E8DFD4 calc(50% - 0.5px), #E8DFD4 calc(50% + 0.5px), transparent calc(50% + 0.5px));
+    linear-gradient(to bottom, transparent calc(50% - 0.5px), #E8DFD4 calc(50% - 0.5px), #E8DFD4 calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+    linear-gradient(to bottom right, transparent calc(50% - 0.5px), #F2ECE3 calc(50% - 0.5px), #F2ECE3 calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+    linear-gradient(to top right, transparent calc(50% - 0.5px), #F2ECE3 calc(50% - 0.5px), #F2ECE3 calc(50% + 0.5px), transparent calc(50% + 0.5px));
 }
 .tianzige-canvas {
   position: relative;
   z-index: 3;
-  width: 240px;
-  height: 240px;
+  width: 100%;
+  height: 100%;
   cursor: crosshair;
   display: block;
+  transition: opacity 0.16s ease;
 }
 .tz-svg {
   position: absolute;
   inset: 0;
-  width: 240px;
-  height: 240px;
+  width: 100%;
+  height: 100%;
   z-index: 2;
   pointer-events: none;
 }

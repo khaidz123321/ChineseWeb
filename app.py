@@ -878,8 +878,10 @@ def api_writing_score():
             completed_strokes=int(data.get("completed_strokes") or 0),
             order_errors=int(data.get("order_errors") or 0),
             direction_errors=int(data.get("direction_errors") or 0),
-            shape_accuracy=float(data.get("shape_accuracy") or 0.85),
+            shape_accuracy=float(data.get("shape_accuracy") if data.get("shape_accuracy") is not None else 0.75),
             hint_uses=int(data.get("hint_uses") or 0),
+            extra_strokes=int(data.get("extra_strokes") or 0),
+            short_strokes=int(data.get("short_strokes") or 0),
         )
     elif kind == "handwriting":
         result = writing_scorer.score_handwriting(
