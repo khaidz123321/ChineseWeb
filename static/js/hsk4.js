@@ -29,7 +29,8 @@ const HSK4State = {
   strokeIdx: 0,
   currTab: "chapters", // chapters | vocab | grammar | particles
   unitTab: "texts", // texts | practice | vocab | notes
-  textsSubTab: "dialogues", // dialogues | passages | monologue
+  textsSubTab: "dialogues", // dialogues | monologue
+  activeTextIdx: 0,
   monologueTextId: null,
   roleplayRole: null,
   textsShowPy: true,
@@ -190,6 +191,7 @@ const HSK4Views = {
       HSK4State.drillIdx = 0;
       HSK4State.strokeIdx = 0;
       HSK4State.unitSubMode = "exam";
+      HSK4State.activeTextIdx = 0;
       HSK4State.monologueTextId = null;
       HSK4State.roleplayRole = null;
       if (!skillParam) {
@@ -217,42 +219,36 @@ const HSK4Views = {
       const media = Illustrations.chapterMedia(u.unit_no);
 
       main.innerHTML = `
-        <div class="page-wrap stack-lg">
+        <div class="page-wrap stack-md">
           ${isZh ? `<div class="zh-immersion-bar"><span>💡 ${Components.esc(I18N.t("zh_immersion_tip"))}</span></div>` : ""}
-          <div class="row-between">
-            <a href="#curriculum" class="btn btn-soft btn-sm">${Components.esc(I18N.t("back_to_book"))}</a>
-            <div class="row" style="gap:8px">
-              ${u.unit_no > 1 ? `<a href="#unit/${u.unit_no - 1}" class="btn btn-soft btn-sm">‹ ${isZh ? `第${u.unit_no - 1}课` : `Bài ${u.unit_no - 1}`}</a>` : ""}
-              ${u.unit_no < 10 ? `<a href="#unit/${u.unit_no + 1}" class="btn btn-soft btn-sm">${isZh ? `第${u.unit_no + 1}课` : `Bài ${u.unit_no + 1}`} ›</a>` : ""}
-              <a href="${Components.esc(u.textbook_url)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">📖 ${Components.esc(I18N.t("open_textbook"))} ↗</a>
+          <div class="unit-topbar">
+            <a href="#curriculum" class="link-quiet">${Components.esc(I18N.t("back_to_book"))}</a>
+            <div class="row" style="gap:4px">
+              ${u.unit_no > 1 ? `<a href="#unit/${u.unit_no - 1}" class="link-quiet">‹ ${isZh ? `第${u.unit_no - 1}课` : `Bài ${u.unit_no - 1}`}</a>` : ""}
+              ${u.unit_no < 10 ? `<a href="#unit/${u.unit_no + 1}" class="link-quiet">${isZh ? `第${u.unit_no + 1}课` : `Bài ${u.unit_no + 1}`} ›</a>` : ""}
+              <a href="${Components.esc(u.textbook_url)}" target="_blank" rel="noopener noreferrer" class="link-quiet">${Components.esc(I18N.t("open_textbook"))} ↗</a>
             </div>
           </div>
 
-          <section class="unit-hero-card">
-            <img src="${media.img}" alt="${Components.esc(u.title_zh)}" class="unit-hero-photo" />
-            <div style="min-width:0">
-              <div class="row">
-                <span class="pill pill-primary">${isZh ? `第${u.unit_no}课 / 10` : `Bài ${u.unit_no} / 10`}</span>
-                <span class="pill">${data.vocab.length} ${Components.esc(I18N.t("words_count"))}</span>
-                <span class="pill ${doneEx > 0 ? "pill-sage" : ""}">🎯 ${doneEx}/${totalEx} ${isZh ? "听说读写题" : "bài 4 kỹ năng"}</span>
+          <section class="unit-header-clean">
+            <img src="${media.img}" alt="${Components.esc(u.title_zh)}" class="unit-thumb-sm" />
+            <div style="min-width:0; flex:1">
+              <div class="unit-meta-inline">
+                ${isZh ? `第 ${u.unit_no}/10 课 · ${data.vocab.length} 词 · 练习 ${doneEx}/${totalEx}` : `Bài ${u.unit_no}/10 · ${data.vocab.length} từ · ${doneEx}/${totalEx} bài tập`}
               </div>
-              <h1 style="margin:6px 0 2px; font-size:23px">
+              <h1 style="margin:0 0 3px; font-size:21px; line-height:1.3">
                 <span style="font-family:var(--font-zh)">${Components.esc(u.title_zh)}</span>
-                ${!isZh ? `<span style="font-size:17px; font-weight:600; color:var(--text-muted); margin-left:8px">${Components.esc(u.title_vi)}</span>` : `<span style="font-size:15px; font-weight:500; color:var(--text-muted); margin-left:8px">${Components.esc(u.pinyin)}</span>`}
+                ${!isZh ? `<span style="font-size:16px; font-weight:600; color:var(--text-muted); margin-left:8px">${Components.esc(u.title_vi)}</span>` : `<span style="font-size:14.5px; font-weight:500; color:var(--text-muted); margin-left:8px">${Components.esc(u.pinyin)}</span>`}
               </h1>
-              <div style="font-size:13.5px; color:var(--text-muted)">${Components.esc(isZh ? u.summary_zh : u.summary_vi)}</div>
-              <div class="unit-meme-bubble">
-                <span>🎭 ${Components.esc(isZh ? media.meme_zh : media.meme_vi)}</span>
-                <button type="button" class="btn btn-soft btn-icon" style="width:32px;height:32px;min-height:32px;flex-shrink:0" data-speak-text="${Components.esc(media.meme_zh.replace(/[“”]/g, ""))}" title="${Components.esc(I18N.t("listen_btn"))}">${Icons.speaker}</button>
-              </div>
+              <div style="font-size:13.5px; color:var(--text-muted); line-height:1.45">${Components.esc(isZh ? u.summary_zh : u.summary_vi)}</div>
             </div>
           </section>
 
-          <div class="subtabs" role="tablist">
-            <button type="button" class="subtab ${HSK4State.unitTab === "texts" ? "active" : ""}" data-utab="texts">📖 ${Components.esc(I18N.t("unit_tab_texts"))} (${textsCount})</button>
-            <button type="button" class="subtab ${HSK4State.unitTab === "practice" ? "active" : ""}" data-utab="practice">🎯 ${Components.esc(I18N.t("unit_tab_practice"))} (${totalEx})</button>
-            <button type="button" class="subtab ${HSK4State.unitTab === "vocab" ? "active" : ""}" data-utab="vocab">📚 ${Components.esc(I18N.t("unit_tab_vocab"))}</button>
-            <button type="button" class="subtab ${HSK4State.unitTab === "notes" ? "active" : ""}" data-utab="notes">📝 ${Components.esc(I18N.t("unit_tab_notes"))} (${data.notes.length})</button>
+          <div class="unit-tabs-underline" role="tablist">
+            <button type="button" class="unit-tab-btn ${HSK4State.unitTab === "texts" ? "active" : ""}" data-utab="texts">${Components.esc(I18N.t("unit_tab_texts"))} (${textsCount})</button>
+            <button type="button" class="unit-tab-btn ${HSK4State.unitTab === "practice" ? "active" : ""}" data-utab="practice">${Components.esc(I18N.t("unit_tab_practice"))} (${totalEx})</button>
+            <button type="button" class="unit-tab-btn ${HSK4State.unitTab === "vocab" ? "active" : ""}" data-utab="vocab">${Components.esc(I18N.t("unit_tab_vocab"))}</button>
+            <button type="button" class="unit-tab-btn ${HSK4State.unitTab === "notes" ? "active" : ""}" data-utab="notes">${Components.esc(I18N.t("unit_tab_notes"))} (${data.notes.length})</button>
           </div>
 
           <section id="unit-tab-body"></section>
@@ -293,38 +289,149 @@ const HSK4Views = {
 
   renderUnitTextsTab(body, data) {
     const isZh = I18N.isZh();
-    const texts = data.texts || {};
-    const dialogues = texts.dialogues || [];
-    const passages = texts.passages || [];
-    const sub = HSK4State.textsSubTab || "dialogues";
+    const allTexts = this._buildUnitTextDrills(data);
+    if (!allTexts.length) {
+      body.innerHTML = `<div class="card"><p style="color:var(--text-muted)">${isZh ? "暂无课文内容" : "Chưa có bài khóa cho bài này."}</p></div>`;
+      return;
+    }
+
+    if (HSK4State.textsSubTab === "monologue") {
+      body.innerHTML = `
+        <div class="stack-md">
+          <div class="reader-toolbar">
+            <button type="button" class="link-quiet" id="btn-back-reader">← ${isZh ? "返回课文阅读" : "Quay lại bài khóa"}</button>
+          </div>
+          <div id="unit-texts-stage"></div>
+        </div>
+      `;
+      document.getElementById("btn-back-reader")?.addEventListener("click", () => {
+        AudioEngine.stop();
+        HSK4State.textsSubTab = "dialogues";
+        this.renderUnitTextsTab(body, data);
+      });
+      this.renderMonologueStudio(document.getElementById("unit-texts-stage"), allTexts, data.unit.unit_no);
+      return;
+    }
+
+    const idx = ((HSK4State.activeTextIdx || 0) % allTexts.length + allTexts.length) % allTexts.length;
+    const cur = allTexts[idx];
+    const isDialogue = cur.kind === "dialogue";
     const showPy = HSK4State.textsShowPy;
     const showVi = !isZh && HSK4State.textsShowVi;
 
+    let dlCount = 0;
+    let psCount = 0;
+    const labelOf = (item) => {
+      if (item.kind === "dialogue") {
+        dlCount++;
+        return isZh ? `对话 ${dlCount}` : `Hội thoại ${dlCount}`;
+      }
+      psCount++;
+      return isZh ? `短文 ${psCount}` : `Đoạn văn ${psCount}`;
+    };
+
+    const metaParts = [];
+    if (isDialogue) {
+      const ctx = isZh ? cur.setting_zh : cur.setting_vi;
+      if (ctx) metaParts.push(ctx);
+    } else if ((cur.keywords || []).length) {
+      metaParts.push(`${isZh ? "关键词" : "Từ khóa"}: ${(cur.keywords || []).map((k) => I18N.stripParenVi(k)).join(", ")}`);
+    }
+    if ((cur.grammar_tags || []).length) {
+      metaParts.push(`${isZh ? "重点" : "Trọng tâm"}: ${(cur.grammar_tags || []).join(", ")}`);
+    }
+
+    const turns = cur.turns || [];
+    const sents = cur.sentences || [];
+    const bodyLinesHtml = isDialogue
+      ? `<div class="dialogue-list">
+           ${turns
+             .map((t, ti) => {
+               const spk = isZh ? (t.speaker_zh || t.speaker) : (t.speaker || t.speaker_zh);
+               return `
+                 <div class="dialogue-turn" data-tx-line="${ti}">
+                   <span class="speaker-badge">${Components.esc(spk)}</span>
+                   <div style="flex:1; min-width:0">
+                     <div class="zh-sentence" style="font-size:21px; line-height:1.7">${this.makeClickableZh(t.zh)}</div>
+                     ${showPy && t.py ? `<div class="py-text" style="font-size:13.5px; margin-top:3px">${Components.esc(t.py)}</div>` : ""}
+                     ${showVi && t.vi ? `<div style="font-size:13.5px; color:var(--text-muted); margin-top:3px; line-height:1.5">${Components.esc(t.vi)}</div>` : ""}
+                   </div>
+                   <button type="button" class="btn-ghost-audio" data-speak-text="${Components.esc(t.zh)}" title="${Components.esc(I18N.t("listen_btn"))}">${Icons.speaker}</button>
+                 </div>`;
+             })
+             .join("")}
+         </div>`
+      : `<div>
+           ${sents
+             .map(
+               (s, si) => `
+               <div class="passage-sentence" data-tx-line="${si}">
+                 <div class="row-between" style="align-items:flex-start; gap:10px">
+                   <div style="flex:1; min-width:0">
+                     <div class="zh-sentence" style="font-size:21px; line-height:1.75">${this.makeClickableZh(s.zh)}</div>
+                     ${showPy && s.py ? `<div class="py-text" style="font-size:13.5px; margin-top:3px">${Components.esc(s.py)}</div>` : ""}
+                     ${showVi && s.vi ? `<div style="font-size:13.5px; color:var(--text-muted); margin-top:3px; line-height:1.5">${Components.esc(s.vi)}</div>` : ""}
+                   </div>
+                   <button type="button" class="btn-ghost-audio" data-speak-text="${Components.esc(s.zh)}" title="${Components.esc(I18N.t("listen_btn"))}">${Icons.speaker}</button>
+                 </div>
+               </div>`
+             )
+             .join("")}
+           ${
+             (isZh ? cur.summary_zh : cur.summary_vi)
+               ? `<div style="margin-top:14px; padding:12px 14px; border-radius:10px; background:var(--bg-canvas); font-size:13.5px; color:var(--text-muted); line-height:1.5">
+                    <strong style="color:var(--text-main)">${isZh ? "段落大意：" : "Ý chính:"}</strong> ${Components.esc(isZh ? cur.summary_zh : cur.summary_vi)}
+                  </div>`
+               : ""
+           }
+         </div>`;
+
     body.innerHTML = `
       <div class="stack-md">
-        <div class="row-between" style="flex-wrap:wrap; gap:10px">
-          <div class="subtabs" role="tablist">
-            <button type="button" class="subtab ${sub === "dialogues" ? "active" : ""}" data-tx-tab="dialogues">💬 ${isZh ? `课文对话 (${dialogues.length})` : `Hội thoại giáo trình (${dialogues.length})`}</button>
-            <button type="button" class="subtab ${sub === "passages" ? "active" : ""}" data-tx-tab="passages">📰 ${isZh ? `课文短文 (${passages.length})` : `Bài đọc đoạn văn (${passages.length})`}</button>
-            <button type="button" class="subtab ${sub === "monologue" ? "active" : ""}" data-tx-tab="monologue">🎙️ ${Components.esc(I18N.t("mode_monologue_speak"))}</button>
+        <div class="reader-toolbar">
+          <div class="reader-seg" role="tablist">
+            ${allTexts
+              .map((item, k) => `<button type="button" class="reader-seg-btn ${k === idx ? "active" : ""}" data-tx-idx="${k}">${Components.esc(labelOf(item))}</button>`)
+              .join("")}
           </div>
-          ${
-            sub !== "monologue"
-              ? `<div class="row" style="gap:6px">
-                   <button type="button" class="btn btn-sm ${showPy ? "btn-primary" : "btn-soft"}" id="btn-tx-py">${isZh ? "拼音" : "Pinyin"}: ${showPy ? "ON" : "OFF"}</button>
-                   ${!isZh ? `<button type="button" class="btn btn-sm ${showVi ? "btn-primary" : "btn-soft"}" id="btn-tx-vi">Nghĩa Việt: ${showVi ? "ON" : "OFF"}</button>` : ""}
-                 </div>`
-              : ""
-          }
+          <div class="reader-toggles">
+            <button type="button" class="reader-toggle ${showPy ? "on" : ""}" id="btn-tx-py">${isZh ? "拼音" : "Pinyin"}</button>
+            ${!isZh ? `<button type="button" class="reader-toggle ${showVi ? "on" : ""}" id="btn-tx-vi">Dịch Việt</button>` : ""}
+          </div>
         </div>
-        <div id="unit-texts-stage" class="stack-lg"></div>
+
+        <article class="textbook-card">
+          <div class="reader-sheet-head">
+            <div style="min-width:0; flex:1">
+              <h3 style="margin:0; font-size:20px; line-height:1.35">
+                <span style="font-family:var(--font-zh)">${Components.esc(cur.title_zh)}</span>
+              </h3>
+              ${!isZh && cur.title_vi ? `<div style="font-size:14.5px; font-weight:600; color:var(--text-muted); margin-top:2px">${Components.esc(cur.title_vi)}</div>` : ""}
+              ${metaParts.length ? `<div style="font-size:13px; color:var(--text-soft); margin-top:5px">${Components.esc(metaParts.join(" · "))}</div>` : ""}
+            </div>
+            <div class="row" style="gap:8px; flex-shrink:0">
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-tx-playall">▶ ${isZh ? "朗读全文" : "Nghe cả bài"}</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-tx-practice">🎙️ ${isZh ? "跟读练习" : "Luyện đọc"}</button>
+            </div>
+          </div>
+
+          ${bodyLinesHtml}
+
+          <div class="reader-sheet-foot">
+            <span>${isZh ? "点击任意汉字即可查词翻译" : "Chạm chữ Hán bất kỳ để tra nghĩa"}</span>
+            <div class="row" style="gap:4px">
+              <button type="button" class="link-quiet" id="btn-tx-prev">${Components.esc(I18N.t("prev_btn"))}</button>
+              <button type="button" class="link-quiet" id="btn-tx-next">${Components.esc(I18N.t("next_btn"))}</button>
+            </div>
+          </div>
+        </article>
       </div>
     `;
 
-    body.querySelectorAll("[data-tx-tab]").forEach((b) => {
+    body.querySelectorAll("[data-tx-idx]").forEach((b) => {
       b.addEventListener("click", () => {
         AudioEngine.stop();
-        HSK4State.textsSubTab = b.dataset.txTab;
+        HSK4State.activeTextIdx = Number(b.dataset.txIdx);
         this.renderUnitTextsTab(body, data);
       });
     });
@@ -338,171 +445,42 @@ const HSK4Views = {
       this.renderUnitTextsTab(body, data);
     });
 
-    const stage = document.getElementById("unit-texts-stage");
-    if (sub === "monologue") {
-      this.renderMonologueStudio(stage, this._buildUnitTextDrills(data), data.unit.unit_no);
-      return;
-    }
+    document.getElementById("btn-tx-playall")?.addEventListener("click", () => {
+      const list = isDialogue ? turns : sents;
+      body.querySelectorAll("[data-tx-line].active-read").forEach((el) => el.classList.remove("active-read"));
+      AudioEngine.speakChunks(
+        list.map((x) => ({ text: x.zh })),
+        0.9,
+        (activeIdx) => {
+          body.querySelectorAll("[data-tx-line]").forEach((el, k) => el.classList.toggle("active-read", k === activeIdx));
+        },
+        () => body.querySelectorAll("[data-tx-line]").forEach((el) => el.classList.remove("active-read"))
+      );
+    });
 
-    if (sub === "dialogues") {
-      stage.innerHTML = dialogues.length
-        ? dialogues
-            .map((dl, di) => {
-              const turns = dl.turns || [];
-              const speakers = [...new Set(turns.map((t) => (isZh ? t.speaker_zh || t.speaker : t.speaker || t.speaker_zh)).filter(Boolean))];
-              return `
-                <article class="textbook-card stack-md" id="dl-card-${di}">
-                  <div class="row-between" style="flex-wrap:wrap; gap:8px">
-                    <div>
-                      <div class="row" style="gap:6px; margin-bottom:4px">
-                        <span class="pill pill-primary">💬 ${isZh ? `对话 ${di + 1}` : `Hội thoại ${di + 1}`}</span>
-                        ${(dl.grammar_tags || []).map((g) => `<span class="pill pill-sage">${Components.esc(g)}</span>`).join("")}
-                      </div>
-                      <h3 style="margin:0; font-size:19px">
-                        <span style="font-family:var(--font-zh)">${Components.esc(dl.title_zh)}</span>
-                        ${!isZh && dl.title_vi ? `<span style="font-size:15px; font-weight:600; color:var(--text-muted); margin-left:8px">— ${Components.esc(dl.title_vi)}</span>` : ""}
-                      </h3>
-                      <div style="font-size:13px; color:var(--text-muted); margin-top:2px">📍 ${Components.esc(isZh ? dl.setting_zh : dl.setting_vi)}</div>
-                    </div>
-                    <div class="row" style="gap:6px; flex-wrap:wrap">
-                      <button type="button" class="btn btn-secondary btn-sm" data-play-dl="${di}">▶ ${isZh ? "整段朗读" : "Nghe cả bài"}</button>
-                      <button type="button" class="btn btn-primary btn-sm" data-launch-mono="${Components.esc(dl.id)}" data-launch-role="">🎙️ ${isZh ? "独白朗读" : "Đọc độc thoại"}</button>
-                      ${
-                        speakers.length >= 2
-                          ? `<button type="button" class="btn btn-soft btn-sm" data-launch-mono="${Components.esc(dl.id)}" data-launch-role="${Components.esc(speakers[0])}">🎭 ${isZh ? "角色扮演" : "Đóng vai A/B"}</button>`
-                          : ""
-                      }
-                    </div>
-                  </div>
-                  <div style="font-size:12px; color:var(--primary); font-weight:700">💡 ${isZh ? "点击任意汉字可即时查词翻译" : "Chạm bất kỳ chữ Hán nào trong bài để tra Pinyin & nghĩa ngay"}</div>
-                  <div class="stack-sm">
-                    ${turns
-                      .map((t, ti) => {
-                        const spk = isZh ? (t.speaker_zh || t.speaker) : (t.speaker || t.speaker_zh);
-                        return `
-                          <div class="dialogue-turn" data-dl-turn="${di}-${ti}">
-                            <span class="speaker-badge">${Components.esc(spk)}</span>
-                            <div style="flex:1; min-width:0">
-                              <div class="zh-sentence" style="font-size:20px; line-height:1.55">${this.makeClickableZh(t.zh)}</div>
-                              ${showPy && t.py ? `<div class="py-text" style="font-size:13.5px; margin-top:2px">${Components.esc(t.py)}</div>` : ""}
-                              ${showVi && t.vi ? `<div style="font-size:13.5px; color:var(--text-muted); margin-top:2px">${Components.esc(t.vi)}</div>` : ""}
-                            </div>
-                            <button type="button" class="btn btn-soft btn-icon" style="width:34px;height:34px;min-height:34px;flex-shrink:0" data-speak-text="${Components.esc(t.zh)}" title="${Components.esc(I18N.t("listen_btn"))}">${Icons.speaker}</button>
-                          </div>`;
-                      })
-                      .join("")}
-                  </div>
-                </article>`;
-            })
-            .join("")
-        : `<div class="card"><p style="color:var(--text-muted)">${isZh ? "暂无对话课文" : "Chưa có hội thoại cho bài này."}</p></div>`;
+    document.getElementById("btn-tx-practice")?.addEventListener("click", () => {
+      AudioEngine.stop();
+      HSK4State.monologueTextId = cur.id || null;
+      HSK4State.roleplayRole = null;
+      HSK4State.textsSubTab = "monologue";
+      this.renderUnitTextsTab(body, data);
+    });
 
-      stage.querySelectorAll("[data-play-dl]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const di = Number(btn.dataset.playDl);
-          const dl = dialogues[di];
-          if (!dl) return;
-          const turns = dl.turns || [];
-          stage.querySelectorAll(".dialogue-turn.active-read").forEach((el) => el.classList.remove("active-read"));
-          AudioEngine.speakChunks(
-            turns.map((t) => ({ text: t.zh })),
-            0.9,
-            (activeIdx) => {
-              stage.querySelectorAll(`[data-dl-turn^="${di}-"]`).forEach((el, k) => el.classList.toggle("active-read", k === activeIdx));
-            },
-            () => stage.querySelectorAll(`[data-dl-turn^="${di}-"]`).forEach((el) => el.classList.remove("active-read"))
-          );
-        });
-      });
-    } else {
-      stage.innerHTML = passages.length
-        ? passages
-            .map((ps, pi) => {
-              const sents = ps.sentences || [];
-              return `
-                <article class="textbook-card stack-md" id="ps-card-${pi}">
-                  <div class="row-between" style="flex-wrap:wrap; gap:8px">
-                    <div>
-                      <div class="row" style="gap:6px; margin-bottom:4px">
-                        <span class="pill pill-primary">📰 ${isZh ? `课文短文 ${pi + 1}` : `Bài đọc ${pi + 1}`}</span>
-                        ${(ps.grammar_tags || []).map((g) => `<span class="pill pill-sage">${Components.esc(g)}</span>`).join("")}
-                      </div>
-                      <h3 style="margin:0; font-size:19px">
-                        <span style="font-family:var(--font-zh)">${Components.esc(ps.title_zh)}</span>
-                        ${!isZh && ps.title_vi ? `<span style="font-size:15px; font-weight:600; color:var(--text-muted); margin-left:8px">— ${Components.esc(ps.title_vi)}</span>` : ""}
-                      </h3>
-                    </div>
-                    <div class="row" style="gap:6px; flex-wrap:wrap">
-                      <button type="button" class="btn btn-secondary btn-sm" data-play-ps="${pi}">▶ ${isZh ? "整篇朗读" : "Nghe toàn đoạn"}</button>
-                      <button type="button" class="btn btn-primary btn-sm" data-launch-mono="${Components.esc(ps.id)}" data-launch-role="">🎙️ ${isZh ? "朗读评分" : "Đọc độc thoại & Chấm điểm"}</button>
-                    </div>
-                  </div>
-                  ${
-                    (ps.keywords || []).length
-                      ? `<div class="row" style="gap:6px">
-                           <span style="font-size:12px; font-weight:700; color:var(--text-muted)">${isZh ? "关键词：" : "Từ khóa:"}</span>
-                           ${(ps.keywords || []).map((kw) => `<span class="pill">${Components.esc(I18N.stripParenVi(kw))}</span>`).join("")}
-                         </div>`
-                      : ""
-                  }
-                  <div class="stack-sm">
-                    ${sents
-                      .map(
-                        (s, si) => `
-                        <div class="passage-sentence" data-ps-sent="${pi}-${si}">
-                          <div class="row-between" style="align-items:flex-start; gap:8px">
-                            <div style="flex:1; min-width:0">
-                              <div class="zh-sentence" style="font-size:20.5px; line-height:1.65">${this.makeClickableZh(s.zh)}</div>
-                              ${showPy && s.py ? `<div class="py-text" style="font-size:13.5px">${Components.esc(s.py)}</div>` : ""}
-                              ${showVi && s.vi ? `<div style="font-size:13.5px; color:var(--text-muted)">${Components.esc(s.vi)}</div>` : ""}
-                            </div>
-                            <button type="button" class="btn btn-soft btn-icon" style="width:32px;height:32px;min-height:32px;flex-shrink:0" data-speak-text="${Components.esc(s.zh)}" title="${Components.esc(I18N.t("listen_btn"))}">${Icons.speaker}</button>
-                          </div>
-                        </div>`
-                      )
-                      .join("")}
-                  </div>
-                  <div class="card-soft" style="font-size:13.5px; color:var(--text-muted)">
-                    <strong>📌 ${isZh ? "段落大意：" : "Ý chính bài đọc:"}</strong> ${Components.esc(isZh ? (ps.summary_zh || "") : (ps.summary_vi || ""))}
-                  </div>
-                </article>`;
-            })
-            .join("")
-        : `<div class="card"><p style="color:var(--text-muted)">${isZh ? "暂无短文课文" : "Chưa có bài đọc đoạn văn cho bài này."}</p></div>`;
+    document.getElementById("btn-tx-prev")?.addEventListener("click", () => {
+      AudioEngine.stop();
+      HSK4State.activeTextIdx = (idx - 1 + allTexts.length) % allTexts.length;
+      this.renderUnitTextsTab(body, data);
+    });
+    document.getElementById("btn-tx-next")?.addEventListener("click", () => {
+      AudioEngine.stop();
+      HSK4State.activeTextIdx = (idx + 1) % allTexts.length;
+      this.renderUnitTextsTab(body, data);
+    });
 
-      stage.querySelectorAll("[data-play-ps]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const pi = Number(btn.dataset.playPs);
-          const ps = passages[pi];
-          if (!ps) return;
-          const sents = ps.sentences || [];
-          stage.querySelectorAll(".passage-sentence.active-read").forEach((el) => el.classList.remove("active-read"));
-          AudioEngine.speakChunks(
-            sents.map((s) => ({ text: s.zh })),
-            0.9,
-            (activeIdx) => {
-              stage.querySelectorAll(`[data-ps-sent^="${pi}-"]`).forEach((el, k) => el.classList.toggle("active-read", k === activeIdx));
-            },
-            () => stage.querySelectorAll(`[data-ps-sent^="${pi}-"]`).forEach((el) => el.classList.remove("active-read"))
-          );
-        });
-      });
-    }
-
-    stage.querySelectorAll("[data-lookup-zh]").forEach((el) => {
+    body.querySelectorAll("[data-lookup-zh]").forEach((el) => {
       el.addEventListener("click", (e) => {
         e.stopPropagation();
         Components.openDictPopover(el.dataset.lookupZh, el);
-      });
-    });
-
-    stage.querySelectorAll("[data-launch-mono]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        AudioEngine.stop();
-        HSK4State.monologueTextId = btn.dataset.launchMono || null;
-        HSK4State.roleplayRole = btn.dataset.launchRole || null;
-        HSK4State.textsSubTab = "monologue";
-        this.renderUnitTextsTab(body, data);
       });
     });
   },
