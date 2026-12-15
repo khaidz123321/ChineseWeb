@@ -5,43 +5,266 @@ const AudioEngine = {
   rate: 1.0,
   soundEffectsEnabled: true,
   _zhVoice: null,
+  _fallbackZhVoice: null,
   _chunkAbort: 0,
+  _audioEl: null,
+  _activeUtterance: null,
+  _pendingTimers: [],
+  _lastToastAt: 0,
+
+  _pickVoice() {
+    if (!("speechSynthesis" in window)) return null;
+    const voices = window.speechSynthesis.getVoices() || [];
+    const isMandarin = (v) =>
+      /zh[-_](CN|SG|TW|HK)/i.test(v.lang || "") ||
+      /普通话|Chinese|Xiaoxiao|Xiaoyi|Yunjian|Yunxi|Yunyang|Ting|Yaoyao|Huihui|Kangkang/i.test(v.name || "");
+    const zhVoices = voices.filter(isMandarin);
+    const localZh = zhVoices.filter((v) => v.localService);
+    this._zhVoice =
+      localZh.find((v) => /zh[-_]CN/i.test(v.lang)) ||
+      localZh[0] ||
+      null;
+    this._fallbackZhVoice =
+      zhVoices.find((v) => /zh[-_]CN/i.test(v.lang)) ||
+      zhVoices[0] ||
+      null;
+    return this._zhVoice;
+  },
 
   initVoices() {
     if (!("speechSynthesis" in window)) return;
-    const pick = () => {
-      const voices = window.speechSynthesis.getVoices() || [];
-      this._zhVoice =
-        voices.find((v) => /zh[-_]CN/i.test(v.lang) && /Xiaoxiao|Ting|Yaoyao|Google/i.test(v.name)) ||
-        voices.find((v) => /zh[-_]CN/i.test(v.lang)) ||
-        voices.find((v) => /^zh/i.test(v.lang)) ||
-        null;
-    };
-    pick();
-    window.speechSynthesis.onvoiceschanged = pick;
+    this._pickVoice();
+    window.speechSynthesis.onvoiceschanged = () => this._pickVoice();
+  },
+
+  _clearTimers() {
+    while (this._pendingTimers.length) {
+      clearTimeout(this._pendingTimers.pop());
+    }
   },
 
   stop() {
     this._chunkAbort++;
+    this._clearTimers();
+    this._activeUtterance = null;
+    if (this._audioEl) {
+      try {
+        this._audioEl.onended = null;
+        this._audioEl.onerror = null;
+        this._audioEl.onloadedmetadata = null;
+        this._audioEl.onplaying = null;
+        this._audioEl.pause();
+        this._audioEl.removeAttribute("src");
+        this._audioEl.load();
+      } catch (_) {}
+    }
     if ("speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
+      try {
+        window.speechSynthesis.cancel();
+      } catch (_) {}
     }
   },
 
+  _splitText(text, maxLen = 135) {
+    const clean = String(text || "").replace(/\s+/g, " ").trim();
+    if (!clean) return [];
+    if (clean.length <= maxLen) return [clean];
+    const parts = clean.split(/(?<=[。！？!?;；\n])/);
+    const out = [];
+    let cur = "";
+    const pushPiece = (piece) => {
+      if (!piece) return;
+      if (piece.length <= maxLen) {
+        if ((cur + piece).length <= maxLen) cur += piece;
+        else {
+          if (cur) out.push(cur.trim());
+          cur = piece;
+        }
+        return;
+      }
+      const subParts = piece.split(/(?<=[，,、])/);
+      for (const sp of subParts) {
+        if ((cur + sp).length <= maxLen) cur += sp;
+        else {
+          if (cur) out.push(cur.trim());
+          cur = sp;
+        }
+      }
+    };
+    for (const p of parts) pushPiece(p);
+    if (cur.trim()) out.push(cur.trim());
+    return out.length ? out : [clean.slice(0, maxLen)];
+  },
+
+  _playOnlineUrl(url, spd, token) {
+    return new Promise((resolve) => {
+      if (token !== this._chunkAbort) { resolve(true); return; }
+      if (!this._audioEl) {
+        this._audioEl = new Audio();
+        this._audioEl.preload = "auto";
+      }
+      const el = this._audioEl;
+      let settled = false;
+      let started = false;
+      const clampedRate = Math.max(0.55, Math.min(1.8, spd || 1.0));
+      const finish = (ok) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(watchdog);
+        el.onended = null;
+        el.onerror = null;
+        el.onloadedmetadata = null;
+        el.onplaying = null;
+        resolve(ok);
+      };
+      const watchdog = setTimeout(() => {
+        if (!started) finish(false);
+      }, 6000);
+      this._pendingTimers.push(watchdog);
+
+      el.onloadedmetadata = () => {
+        try { el.playbackRate = clampedRate; } catch (_) {}
+      };
+      el.onplaying = () => {
+        started = true;
+        clearTimeout(watchdog);
+        try { el.playbackRate = clampedRate; } catch (_) {}
+      };
+      el.onended = () => finish(true);
+      el.onerror = () => finish(false);
+
+      try {
+        el.src = url;
+        el.playbackRate = clampedRate;
+        const p = el.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(() => finish(false));
+        }
+      } catch (_) {
+        finish(false);
+      }
+    });
+  },
+
+  async _playOnlineChunk(text, spd, token) {
+    const q = encodeURIComponent(text);
+    const urls = [
+      `https://translate.google.com/translate_tts?ie=UTF-8&tl=zh-CN&client=tw-ob&q=${q}`,
+      `https://fanyi.baidu.com/gettts?lan=zh&spd=4&source=web&text=${q}`,
+    ];
+    for (const u of urls) {
+      if (token !== this._chunkAbort) return true;
+      const ok = await this._playOnlineUrl(u, spd, token);
+      if (token !== this._chunkAbort) return true;
+      if (ok) return true;
+    }
+    return false;
+  },
+
+  _playNativeChunk(text, spd, token, overrideVoice = null) {
+    return new Promise((resolve) => {
+      if (token !== this._chunkAbort) { resolve(true); return; }
+      const voice = overrideVoice || this._zhVoice;
+      if (!("speechSynthesis" in window) || !voice) { resolve(false); return; }
+
+      const doSpeak = () => {
+        if (token !== this._chunkAbort) { resolve(true); return; }
+        let settled = false;
+        let started = false;
+        const finish = (ok) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(startGuard);
+          if (this._activeUtterance === u) this._activeUtterance = null;
+          resolve(ok);
+        };
+        const u = new SpeechSynthesisUtterance(text);
+        this._activeUtterance = u;
+        u.lang = "zh-CN";
+        u.voice = voice;
+        u.rate = Math.max(0.55, Math.min(1.8, spd || 1.0));
+        u.onstart = () => { started = true; clearTimeout(startGuard); };
+        u.onend = () => finish(true);
+        u.onerror = () => {
+          try { window.speechSynthesis.cancel(); } catch (_) {}
+          finish(false);
+        };
+        const startGuard = setTimeout(() => {
+          if (!started) {
+            try { window.speechSynthesis.cancel(); } catch (_) {}
+            finish(false);
+          }
+        }, 1000);
+        this._pendingTimers.push(startGuard);
+
+        try {
+          if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+          window.speechSynthesis.speak(u);
+        } catch (_) {
+          finish(false);
+        }
+      };
+
+      if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+        const t = setTimeout(doSpeak, 55);
+        this._pendingTimers.push(t);
+      } else {
+        doSpeak();
+      }
+    });
+  },
+
+  _notifyAudioUnavailable() {
+    const now = Date.now();
+    if (now - this._lastToastAt < 4000) return;
+    this._lastToastAt = now;
+    if (typeof toast === "function") {
+      const isZh = typeof I18N !== "undefined" && I18N.isZh && I18N.isZh();
+      toast(
+        isZh
+          ? "无法播放中文语音：请检查网络连接或浏览器声音权限。"
+          : "Không phát được giọng tiếng Trung: hãy kiểm tra kết nối mạng hoặc bật loa trình duyệt."
+      );
+    }
+  },
+
+  async _playOneSegment(text, spd, token) {
+    const parts = this._splitText(text, 135);
+    if (!parts.length) return true;
+    this._pickVoice();
+    for (const part of parts) {
+      if (token !== this._chunkAbort) return true;
+      let ok = false;
+      if (this._zhVoice) {
+        ok = await this._playNativeChunk(part, spd, token, this._zhVoice);
+      }
+      if (token !== this._chunkAbort) return true;
+      if (!ok) {
+        ok = await this._playOnlineChunk(part, spd, token);
+      }
+      if (token !== this._chunkAbort) return true;
+      if (!ok && this._fallbackZhVoice) {
+        ok = await this._playNativeChunk(part, spd, token, this._fallbackZhVoice);
+      }
+      if (token !== this._chunkAbort) return true;
+      if (!ok) return false;
+    }
+    return true;
+  },
+
   speak(text, rate = null, onEnd = null) {
-    if (!text) return;
-    if (!("speechSynthesis" in window)) {
+    if (!text) {
       if (onEnd) onEnd();
       return;
     }
     this.stop();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = "zh-CN";
-    if (this._zhVoice) u.voice = this._zhVoice;
-    u.rate = rate || this.rate || 1.0;
-    u.onend = () => { if (onEnd) onEnd(); };
-    u.onerror = () => { if (onEnd) onEnd(); };
-    window.speechSynthesis.speak(u);
+    const token = ++this._chunkAbort;
+    const spd = rate || this.rate || 1.0;
+    this._playOneSegment(text, spd, token).then((ok) => {
+      if (!ok && token === this._chunkAbort) this._notifyAudioUnavailable();
+      if (onEnd) onEnd();
+    });
   },
 
   speakChunks(chunks, rate = null, onActiveIdx = () => {}, onDone = () => {}) {
@@ -49,40 +272,30 @@ const AudioEngine = {
       onDone();
       return;
     }
-    if (!("speechSynthesis" in window)) {
-      onDone();
-      return;
-    }
     this.stop();
     const token = ++this._chunkAbort;
     const spd = rate || this.rate || 1.0;
 
-    let idx = 0;
-    const playNext = () => {
-      if (token !== this._chunkAbort) return;
-      if (idx >= chunks.length) {
+    (async () => {
+      for (let idx = 0; idx < chunks.length; idx++) {
+        if (token !== this._chunkAbort) return;
+        onActiveIdx(idx);
+        const ok = await this._playOneSegment(chunks[idx].text, spd, token);
+        if (token !== this._chunkAbort) return;
+        if (!ok) {
+          this._notifyAudioUnavailable();
+          break;
+        }
+        await new Promise((r) => {
+          const t = setTimeout(r, 110);
+          this._pendingTimers.push(t);
+        });
+      }
+      if (token === this._chunkAbort) {
         onActiveIdx(-1);
         onDone();
-        return;
       }
-      onActiveIdx(idx);
-      const u = new SpeechSynthesisUtterance(chunks[idx].text);
-      u.lang = "zh-CN";
-      if (this._zhVoice) u.voice = this._zhVoice;
-      u.rate = spd;
-      u.onend = () => {
-        if (token !== this._chunkAbort) return;
-        idx++;
-        setTimeout(playNext, 110);
-      };
-      u.onerror = () => {
-        if (token !== this._chunkAbort) return;
-        idx++;
-        playNext();
-      };
-      window.speechSynthesis.speak(u);
-    };
-    playNext();
+    })();
   },
 
   chime(kind = "ok") {
