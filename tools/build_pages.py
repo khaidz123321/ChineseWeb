@@ -1,0 +1,145 @@
+"""
+Build a 100% self-contained static GitHub Pages bundle in `dist/` directly from SQLite (`hanxuoi.db`).
+Local `python app.py` remains unchanged; GitHub Pages serves `dist/` with full interactivity!
+"""
+import json
+import os
+import shutil
+import sys
+
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, BASE_DIR)
+
+import app as hanxuoi_app  # noqa: E402
+from db import get_conn  # noqa: E402
+from hsk4_ingest import ingest_hsk4_curriculum  # noqa: E402
+from seed_data import PLACEMENT_QUESTIONS, seed_all  # noqa: E402
+
+DIST_DIR = os.path.join(BASE_DIR, "dist")
+
+
+def build_pages():
+    seed_all()
+    ingest_hsk4_curriculum()
+
+    if os.path.exists(DIST_DIR):
+        shutil.rmtree(DIST_DIR)
+    os.makedirs(DIST_DIR, exist_ok=True)
+
+    # 1. Copy static assets -> dist/static/
+    shutil.copytree(os.path.join(BASE_DIR, "static"), os.path.join(DIST_DIR, "static"))
+
+    # 2. Rewrite /static/img/ -> ./static/img/ in dist/static/js/illustrations.js for GitHub Pages subpath
+    illus_path = os.path.join(DIST_DIR, "static", "js", "illustrations.js")
+    with open(illus_path, encoding="utf-8") as f:
+        illus_js = f.read()
+    with open(illus_path, "w", encoding="utf-8") as f:
+        f.write(illus_js.replace('"/static/img/', '"./static/img/'))
+
+    # 3. Create dist/index.html with static meta flag + relative ./static/ paths + static_adapter.js
+    with open(os.path.join(BASE_DIR, "static", "index.html"), encoding="utf-8") as f:
+        html = f.read()
+    html = html.replace('href="/static/', 'href="./static/').replace('src="/static/', 'src="./static/')
+    html = html.replace(
+        '<meta name="viewport" content="width=device-width, initial-scale=1.0" />',
+        '<meta name="viewport" content="width=device-width, initial-scale=1.0" />\n  <meta name="hanxuoi-static" content="1" />',
+    )
+    html = html.replace(
+        '<script src="./static/js/api.js',
+        '<script src="./static/js/static_adapter.js?v=13"></script>\n  <script src="./static/js/api.js',
+    )
+    with open(os.path.join(DIST_DIR, "index.html"), "w", encoding="utf-8") as f:
+        f.write(html)
+
+    # Add .nojekyll for clean GitHub Pages asset serving
+    with open(os.path.join(DIST_DIR, ".nojekyll"), "w", encoding="utf-8") as f:
+        f.write("")
+
+    # 4. Export full SQLite curriculum & dictionary into dist/static/data/bundle.json
+    conn = get_conn()
+    try:
+        # Use app handlers directly so bundle schema matches live REST API 1-to-1!
+        dashboard = hanxuoi_app.api_dashboard()
+        hsk4_overview = hanxuoi_app.api_hsk4_overview()
+        particles = hanxuoi_app.api_particles()["particles"]
+        sources = hanxuoi_app.api_sources()["sources"]
+        hsk4_grammar = hanxuoi_app.api_hsk4_grammar()["grammar"]
+
+        units = {}
+        for u in hsk4_overview["units"]:
+            uno = u["unit_no"]
+            units[str(uno)] = hanxuoi_app.api_book_unit_detail(uno)
+
+        lessons_by_id = {}
+        for r in conn.execute("SELECT id FROM lessons ORDER BY id").fetchall():
+            lessons_by_id[str(r["id"])] = hanxuoi_app.api_get_lesson(r["id"])
+
+        hsk4_vocab = [
+            {
+                "id": r["id"],
+                "hanzi": r["hanzi"],
+                "pinyin": r["pinyin"],
+                "tone_numbers": r["tone_numbers"],
+                "han_viet": r["han_viet"],
+                "meaning_vi": r["meaning_vi"],
+                "pos": r["pos"],
+                "radical": r["radical"],
+                "hsk2_level": r["hsk2_level"],
+                "hsk3_level": r["hsk3_level"],
+                "unit_no": r["unit_no"],
+                "unit_title": r["unit_title"],
+            }
+            for r in conn.execute("SELECT * FROM hsk_vocab ORDER BY frequency ASC").fetchall()
+        ]
+
+        # Build compact Highlight-to-Translate + Pinyin dictionary (all HSK 1-4 + single chars from 119k dict)
+        full_dict, char_hv = hanxuoi_app._load_full_dict()
+        dict_map = {}
+        for v in hsk4_vocab:
+            dict_map[v["hanzi"]] = {"p": v["pinyin"], "hv": v["han_viet"], "vi": v["meaning_vi"]}
+        # Add single-char readings & common 2-char words from full_dict for highlight-to-translate coverage
+        for hz, entry in full_dict.items():
+            if hz not in dict_map and len(hz) == 1 and entry.get("vi"):
+                dict_map[hz] = {"p": entry.get("pinyin", ""), "hv": char_hv.get(hz, entry.get("sv", "")), "vi": entry["vi"]}
+        # Also include all words appearing in the 120 chapter exercises so highlighting any text in any exercise translates cleanly!
+        ex_text_blob = json.dumps(units, ensure_ascii=False)
+        for hz, entry in full_dict.items():
+            if hz not in dict_map and 2 <= len(hz) <= 4 and hz in ex_text_blob and entry.get("vi"):
+                hv = " ".join(char_hv.get(c, "") for c in hz).strip() or entry.get("sv", "")
+                dict_map[hz] = {"p": entry.get("pinyin", ""), "hv": hv, "vi": entry["vi"]}
+
+        bundle = {
+            "dashboard": dashboard,
+            "hsk4_overview": hsk4_overview,
+            "units": units,
+            "lessons_by_id": lessons_by_id,
+            "particles": particles,
+            "placement": PLACEMENT_QUESTIONS,
+            "sources": sources,
+            "hsk4_vocab": hsk4_vocab,
+            "hsk4_grammar": hsk4_grammar,
+            "dict_map": dict_map,
+        }
+    finally:
+        conn.close()
+
+    data_dir = os.path.join(DIST_DIR, "static", "data")
+    os.makedirs(data_dir, exist_ok=True)
+    out_json = os.path.join(data_dir, "bundle.json")
+    with open(out_json, "w", encoding="utf-8") as f:
+        json.dump(bundle, f, ensure_ascii=False, separators=(",", ":"))
+
+    kb = os.path.getsize(out_json) / 1024.0
+    print(f"Built GitHub Pages dist/ successfully! bundle.json = {kb:.1f} KB, dict entries = {len(dict_map)}")
+
+    # Integrity checks
+    assert os.path.exists(os.path.join(DIST_DIR, "index.html"))
+    assert len(units) == 10
+    assert len(hsk4_vocab) >= 3300
+    assert os.path.exists(os.path.join(DIST_DIR, "static", "img", "units", "u1_love.jpg"))
+    assert os.path.exists(os.path.join(DIST_DIR, "static", "img", "memes", "meme_victory.jpg"))
+    assert os.path.exists(os.path.join(DIST_DIR, "static", "img", "stickers", "cat_high.png"))
+
+
+if __name__ == "__main__":
+    build_pages()
