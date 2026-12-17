@@ -326,13 +326,15 @@ html, body {
   display: block;
   transition: opacity 0.16s ease;
 }
-.tz-svg {
+.tz-svg,
+.tz-anim-canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   z-index: 2;
   pointer-events: none;
+  display: block;
 }
 
 .abc-card {

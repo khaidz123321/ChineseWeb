@@ -2133,17 +2133,21 @@ const HSK4Views = {
       </details>
     `;
 
-    const buildIdleSvg = () => {
-      if (!hasStrokeData) return "";
-      if (!showGuide) return "";
-      const bgPaths = sd.s.map((d) => `<path d="${d}" fill="rgba(148,163,184,0.26)" />`).join("");
-      return `<g transform="translate(0, ${TOP_PX}) scale(${S}, -${S})">${bgPaths}</g>`;
+    const buildIdleGuide = (actx, pathObjs) => {
+      actx.setTransform(1, 0, 0, 1, 0, 0);
+      actx.clearRect(0, 0, PAD_SZ, PAD_SZ);
+      if (!hasStrokeData || !showGuide) return;
+      actx.save();
+      actx.setTransform(S, 0, 0, -S, 0, TOP_PX);
+      actx.fillStyle = "rgba(148, 163, 184, 0.20)";
+      for (const p2d of pathObjs) actx.fill(p2d);
+      actx.restore();
     };
 
     const defaultHint = hasStrokeData
       ? (isZh
-          ? `自由书写区：请按正确笔顺自己写满 ${totalStrokes} 笔（可先点击“看笔顺动画”看一笔一画演示）`
-          : `Viết tự do: tự tay viết đủ ${totalStrokes} nét theo đúng thứ tự & hướng (hoặc bấm “Xem mẫu bút thuận” để xem chạy từng nét)`)
+          ? `自由手写模式：请自己一笔一画写完 ${totalStrokes} 笔（不会自动补全笔画；点“看笔顺动画”可慢速看书写过程）`
+          : `Chế độ Viết tự do (không tự điền nét): hãy tự tay viết đủ ${totalStrokes} nét, hoặc bấm “Xem mẫu viết từng nét”`)
       : (isZh ? "请在田字格内自由写完整个汉字，再点击评分。" : "Hãy viết hoàn chỉnh chữ Hán vào khung 田字格 rồi bấm Chấm điểm.");
 
     stage.innerHTML = `
@@ -2151,12 +2155,13 @@ const HSK4Views = {
         <div class="row-between" style="width:100%; flex-wrap:wrap; gap:6px">
           <div class="row" style="gap:6px">
             <span class="pill pill-primary">${Components.esc(I18N.t("mode_stroke_write"))} (${this._extraRuleChar ? (isZh ? "规则示例" : "Mẫu quy tắc") : `${(HSK4State.strokeIdx % chars.length) + 1}/${chars.length}`})</span>
-            ${hasStrokeData ? `<span class="pill pill-sage" id="tz-stroke-counter">0 / ${totalStrokes} ${isZh ? "笔" : "nét"}</span>` : ""}
+            ${hasStrokeData ? `<span class="pill pill-sage" id="tz-stroke-counter">0 / ${totalStrokes} ${isZh ? "笔" : "nét đã viết"}</span>` : ""}
           </div>
           ${ch.radical ? `<span class="pill">${!isZh && ch.han_viet ? `${Components.esc(ch.han_viet)} · ` : ""}部首 ${Components.esc(ch.radical)}</span>` : ""}
         </div>
 
-        <div class="row center">
+        <div class="row center" style="gap:10px">
+          <span style="display:inline-grid; place-items:center; width:40px; height:40px; border-radius:10px; border:1px solid var(--border); background:var(--bg-canvas); font-family:var(--font-zh); font-size:25px; font-weight:700">${Components.esc(ch.hanzi)}</span>
           <strong style="font-size:21px">${Components.renderTonePinyin(ch.pinyin || "", ch.tone_numbers)}</strong>
           ${!isZh && ch.meaning_vi ? `<span style="color:var(--text-muted)">· ${Components.esc(ch.meaning_vi)}</span>` : ""}
           <button type="button" class="btn btn-soft btn-sm" data-speak-text="${Components.esc(ch.hanzi)}">${Icons.speaker}</button>
@@ -2168,15 +2173,15 @@ const HSK4Views = {
           <div class="tianzige-grid"></div>
           ${
             hasStrokeData
-              ? `<svg id="tz-svg" class="tz-svg" viewBox="0 0 ${PAD_SZ} ${PAD_SZ}" aria-hidden="true">${buildIdleSvg()}</svg>`
+              ? `<canvas id="tz-anim-canvas" class="tz-anim-canvas" width="${PAD_SZ}" height="${PAD_SZ}" aria-hidden="true"></canvas>`
               : `<div class="tianzige-guide" id="tz-fallback-guide">${Components.esc(ch.hanzi)}</div>`
           }
           <canvas id="tianzige-canvas" class="tianzige-canvas" width="${PAD_SZ}" height="${PAD_SZ}"></canvas>
         </div>
 
         <div class="row center" style="flex-wrap:wrap; gap:8px">
-          ${hasStrokeData ? `<button type="button" class="btn btn-secondary btn-sm" id="btn-tz-anim">▶ ${isZh ? "看笔顺动画" : "Xem mẫu bút thuận"}</button>` : ""}
-          <button type="button" class="btn btn-soft btn-sm" id="btn-tz-guide">${isZh ? "隐藏描红" : "Ẩn nét mờ"}</button>
+          ${hasStrokeData ? `<button type="button" class="btn btn-secondary btn-sm" id="btn-tz-anim">▶ ${isZh ? "慢速看书写示范" : "Xem mẫu viết từng nét"}</button>` : ""}
+          <button type="button" class="btn btn-soft btn-sm" id="btn-tz-guide">${isZh ? "隐藏底字" : "Ẩn bóng chữ mờ"}</button>
           <button type="button" class="btn btn-soft btn-sm" id="btn-tz-undo">↩ ${isZh ? "撤销一笔" : "Hoàn tác"}</button>
           <button type="button" class="btn btn-soft btn-sm" id="btn-tz-clear">↺ ${Components.esc(I18N.t("reset_btn"))}</button>
           <button type="button" class="btn btn-primary btn-sm" id="btn-tz-score">✨ ${isZh ? "给书写评分" : "Chấm điểm chữ viết"}</button>
@@ -2191,9 +2196,9 @@ const HSK4Views = {
             ${
               isZh
                 ? `<div>• <strong>四大维度：</strong>笔顺准确 (35%) · 运笔方向 (30%) · 字形贴合与到位 (20%) · 完整写完所有笔画 (15%)。</div>
-                   <div>• <strong>严格判定：</strong>系统保留您全部手写笔迹，若少写笔画、只画短头、写错顺序或反向运笔，都会严格扣分并提示具体错误。</div>`
+                   <div>• <strong>100% 自由手写：</strong>绝不自动帮您补全笔画；少写笔画、只画短头、写错顺序或反向运笔都会严格扣分。</div>`
                 : `<div>• <strong>4 tiêu chí:</strong> Đúng thứ tự nét (35%) · Đúng hướng viết (30%) · Khớp hình & kéo hết nét (20%) · Viết đủ cả chữ (15%).</div>
-                   <div>• <strong>Chấm chặt chất lượng:</strong> Bạn viết tự do 100% — hệ thống giữ nguyên nét bạn vẽ và bắt lỗi thiếu nét, gạch ngắn ở đầu, sai thứ tự hoặc viết ngược hướng!</div>`
+                   <div>• <strong>100% Viết tay tự do:</strong> Không tự điền nét thay bạn — gạch thiếu nét, gạch ngắn ở đầu, sai thứ tự hay viết ngược hướng đều bị trừ điểm chặt!</div>`
             }
           </div>
         </details>
@@ -2206,12 +2211,16 @@ const HSK4Views = {
 
     const canvas = document.getElementById("tianzige-canvas");
     const ctx = canvas.getContext("2d");
-    const svgEl = document.getElementById("tz-svg");
+    const animCanvas = document.getElementById("tz-anim-canvas");
+    const actx = animCanvas ? animCanvas.getContext("2d") : null;
+    const pathObjs = hasStrokeData ? sd.s.map((d) => new Path2D(d)) : [];
     const guideFallbackEl = document.getElementById("tz-fallback-guide");
     const hintEl = document.getElementById("tz-live-hint");
     const counterEl = document.getElementById("tz-stroke-counter");
     const animBtn = document.getElementById("btn-tz-anim");
     const guideBtn = document.getElementById("btn-tz-guide");
+
+    if (actx) buildIdleGuide(actx, pathObjs);
 
     const initCtxStyle = () => {
       ctx.strokeStyle = "#1C1B19";
@@ -2223,7 +2232,7 @@ const HSK4Views = {
 
     const updateCounter = () => {
       if (counterEl && hasStrokeData) {
-        counterEl.textContent = `${userStrokes.length} / ${totalStrokes} ${isZh ? "笔" : "nét"}`;
+        counterEl.textContent = `${userStrokes.length} / ${totalStrokes} ${isZh ? "笔" : "nét đã viết"}`;
       }
     };
 
@@ -2247,81 +2256,154 @@ const HSK4Views = {
       updateCounter();
     };
 
+    // Build dense median polyline extended slightly past both brush tips so progressive butt-cap sweep goes cleanly 0% -> 100%
+    const buildDenseMedian = (mRaw) => {
+      if (!mRaw || mRaw.length < 2) return [{ x: 460, y: 460 }, { x: 540, y: 420 }];
+      const pts = mRaw.map((p) => ({ x: p[0], y: p[1] }));
+      const v0x = pts[1].x - pts[0].x, v0y = pts[1].y - pts[0].y;
+      const L0 = Math.hypot(v0x, v0y) || 1;
+      const vn = pts.length - 1;
+      const v1x = pts[vn].x - pts[vn - 1].x, v1y = pts[vn].y - pts[vn - 1].y;
+      const L1 = Math.hypot(v1x, v1y) || 1;
+
+      const ext = [
+        { x: pts[0].x - (v0x / L0) * 42, y: pts[0].y - (v0y / L0) * 42 },
+        ...pts,
+        { x: pts[vn].x + (v1x / L1) * 48, y: pts[vn].y + (v1y / L1) * 48 },
+      ];
+      const dense = [ext[0]];
+      const STEP_G = 6; // 6 glyph units (~1.8px) per sample -> ultra-smooth progressive motion
+      for (let i = 1; i < ext.length; i++) {
+        const dx = ext[i].x - ext[i - 1].x, dy = ext[i].y - ext[i - 1].y;
+        const segLen = Math.hypot(dx, dy);
+        const steps = Math.max(1, Math.ceil(segLen / STEP_G));
+        for (let s = 1; s <= steps; s++) {
+          const f = s / steps;
+          dense.push({ x: ext[i - 1].x + dx * f, y: ext[i - 1].y + dy * f });
+        }
+      }
+      return dense;
+    };
+
     const stopBrushAnimation = () => {
       isAnimating = false;
       if (animRaf) { cancelAnimationFrame(animRaf); animRaf = null; }
       if (animPauseTimer) { clearTimeout(animPauseTimer); animPauseTimer = null; }
       canvas.style.opacity = "1";
-      if (svgEl) svgEl.innerHTML = buildIdleSvg();
-      if (animBtn) animBtn.textContent = `▶ ${isZh ? "看笔顺动画" : "Xem mẫu bút thuận"}`;
+      if (actx) buildIdleGuide(actx, pathObjs);
+      if (animBtn) animBtn.textContent = `▶ ${isZh ? "慢速看书写示范" : "Xem mẫu viết từng nét"}`;
       setHint(defaultHint, false);
     };
 
+    const drawAnimationFrame = (stepIdx, progress, densePts) => {
+      if (!actx) return;
+      actx.setTransform(1, 0, 0, 1, 0, 0);
+      actx.clearRect(0, 0, PAD_SZ, PAD_SZ);
+
+      actx.save();
+      actx.setTransform(S, 0, 0, -S, 0, TOP_PX);
+
+      // 1. Faint background silhouette of full character
+      actx.fillStyle = "rgba(148, 163, 184, 0.18)";
+      for (const p2d of pathObjs) actx.fill(p2d);
+
+      // 2. Previously finished strokes in rich calligraphy ink
+      actx.fillStyle = "#1C1B19";
+      for (let j = 0; j < stepIdx; j++) actx.fill(pathObjs[j]);
+
+      // 3. Active stroke progressively revealed from 0% -> 100% strictly inside its brush silhouette!
+      let penPt = densePts[0];
+      if (stepIdx < totalStrokes && progress > 0) {
+        if (progress >= 0.995) {
+          actx.fillStyle = "#1C1B19";
+          actx.fill(pathObjs[stepIdx]);
+          penPt = densePts[densePts.length - 1];
+        } else {
+          const maxK = Math.max(1, Math.min(densePts.length - 1, Math.round(progress * (densePts.length - 1))));
+          penPt = densePts[maxK];
+          actx.save();
+          actx.clip(pathObjs[stepIdx]);
+          actx.beginPath();
+          actx.moveTo(densePts[0].x, densePts[0].y);
+          for (let k = 1; k <= maxK; k++) actx.lineTo(densePts[k].x, densePts[k].y);
+          actx.strokeStyle = "#1C1B19";
+          actx.lineWidth = 118;
+          actx.lineCap = "butt";
+          actx.lineJoin = "round";
+          actx.stroke();
+          actx.restore();
+        }
+      }
+      actx.restore();
+
+      // 4. Visible moving pen/brush tip nib gliding along the stroke in screen coordinates
+      if (stepIdx < totalStrokes && progress > 0 && progress < 0.995 && penPt) {
+        const sx = penPt.x * S;
+        const sy = TOP_PX - penPt.y * S;
+        actx.save();
+        actx.setTransform(1, 0, 0, 1, 0, 0);
+        actx.beginPath();
+        actx.arc(sx, sy, 6.5, 0, Math.PI * 2);
+        actx.fillStyle = "#C94A2E";
+        actx.shadowColor = "rgba(201, 74, 46, 0.45)";
+        actx.shadowBlur = 6;
+        actx.fill();
+        actx.beginPath();
+        actx.arc(sx, sy, 2.3, 0, Math.PI * 2);
+        actx.fillStyle = "#FFFFFF";
+        actx.fill();
+        actx.restore();
+      }
+    };
+
     const runBrushAnimation = () => {
-      if (!hasStrokeData || !svgEl) return;
+      if (!hasStrokeData || !actx) return;
       if (isAnimating) { stopBrushAnimation(); return; }
       if (userStrokes.length > 0 && userStrokes.length < totalStrokes) hintUses++;
       isAnimating = true;
-      canvas.style.opacity = "0.12";
+      canvas.style.opacity = "0.10";
       if (animBtn) animBtn.textContent = `⏸ ${isZh ? "停止演示" : "Dừng mẫu"}`;
 
       let step = 0;
       const playStep = () => {
         if (!isAnimating) return;
         if (step >= totalStrokes) {
-          animPauseTimer = setTimeout(() => { stopBrushAnimation(); }, 650);
+          drawAnimationFrame(totalStrokes, 1, [{ x: 0, y: 0 }]);
+          animPauseTimer = setTimeout(() => { stopBrushAnimation(); }, 800);
           return;
         }
-        const info = this._describeMedianStroke(sd.m[step]);
+        const mRaw = sd.m[step] || [];
+        const info = this._describeMedianStroke(mRaw);
         setHint(
           isZh
-            ? `演示第 ${step + 1}/${totalStrokes} 笔：${info.zh} · ${info.dirZh}`
+            ? `正在书写第 ${step + 1}/${totalStrokes} 笔：${info.zh} · ${info.dirZh}`
             : `Đang viết mẫu nét ${step + 1}/${totalStrokes}: ${info.vi} — ${info.dirVi}`,
           false
         );
 
-        const bg = sd.s.map((d) => `<path d="${d}" fill="rgba(148,163,184,0.22)" />`).join("");
-        const done = sd.s.slice(0, step).map((d) => `<path d="${d}" fill="#1C1B19" />`).join("");
-        const m = (sd.m && sd.m[step]) || [];
-        const medD = m.length >= 2
-          ? `M ${m.map((p) => `${p[0]} ${p[1]}`).join(" L ")}`
-          : `M 400 500 L 600 500`;
+        const dense = buildDenseMedian(mRaw);
+        let arcLen = 0;
+        for (let i = 1; i < dense.length; i++) arcLen += Math.hypot(dense[i].x - dense[i - 1].x, dense[i].y - dense[i - 1].y);
+        // Calm, realistic human handwriting speed (~700ms for short dots, ~1050-1450ms for normal/long strokes)
+        const dur = Math.max(700, Math.min(1480, Math.round(arcLen * 1.45)));
 
-        svgEl.innerHTML = `
-          <defs>
-            <clipPath id="tz-anim-clip"><path d="${sd.s[step]}" /></clipPath>
-          </defs>
-          <g transform="translate(0, ${TOP_PX}) scale(${S}, -${S})">
-            ${bg}${done}
-            <path d="${sd.s[step]}" fill="rgba(201, 74, 46, 0.14)" />
-            <path id="tz-anim-path" d="${medD}" fill="none" stroke="#C94A2E" stroke-width="155" stroke-linecap="round" stroke-linejoin="round" clip-path="url(#tz-anim-clip)" />
-          </g>
-        `;
-
-        const animPath = document.getElementById("tz-anim-path");
-        if (!animPath || typeof animPath.getTotalLength !== "function") {
-          step++;
-          animPauseTimer = setTimeout(playStep, 480);
-          return;
-        }
-        const len = Math.max(40, animPath.getTotalLength());
-        animPath.style.strokeDasharray = `${len}`;
-        animPath.style.strokeDashoffset = `${len}`;
-
-        const dur = Math.max(460, Math.min(780, Math.round(len * 0.72)));
+        drawAnimationFrame(step, 0.001, dense);
         let t0 = null;
         const tick = (ts) => {
           if (!isAnimating) return;
           if (!t0) t0 = ts;
           const p = Math.min(1, (ts - t0) / dur);
-          // Smooth ease-in-out brush motion from start to end
-          const eased = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-          animPath.style.strokeDashoffset = `${len * (1 - eased)}`;
+          // Natural human pen acceleration & gentle deceleration at end of stroke
+          const eased = 1 - Math.pow(1 - p, 1.45);
+          drawAnimationFrame(step, eased, dense);
+          // Expose live progress attribute on animCanvas for deterministic inspection
+          animCanvas.dataset.animStep = String(step + 1);
+          animCanvas.dataset.animProgress = eased.toFixed(2);
           if (p < 1) {
             animRaf = requestAnimationFrame(tick);
           } else {
             step++;
-            animPauseTimer = setTimeout(playStep, 200);
+            animPauseTimer = setTimeout(playStep, 280);
           }
         };
         animRaf = requestAnimationFrame(tick);
@@ -2536,8 +2618,8 @@ const HSK4Views = {
 
     guideBtn?.addEventListener("click", () => {
       showGuide = !showGuide;
-      guideBtn.textContent = showGuide ? (isZh ? "隐藏描红" : "Ẩn nét mờ") : (isZh ? "显示描红" : "Hiện nét mờ");
-      if (svgEl && !isAnimating) svgEl.innerHTML = buildIdleSvg();
+      guideBtn.textContent = showGuide ? (isZh ? "隐藏底字" : "Ẩn bóng chữ mờ") : (isZh ? "显示底字" : "Hiện bóng chữ mờ");
+      if (actx && !isAnimating) buildIdleGuide(actx, pathObjs);
       if (guideFallbackEl) guideFallbackEl.style.opacity = showGuide ? "1" : "0";
     });
 
