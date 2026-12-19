@@ -423,29 +423,34 @@ BOOK_UNIT_TEXTS = {
         "dialogues": [
             {
                 "id": "u7_d1",
-                "title_zh": "课文一 · 养成早睡锻炼的好习惯",
-                "title_vi": "Bài khóa 1 · Tạo thói quen ngủ sớm và tập thể dục",
-                "setting_zh": "小夏最近经常觉得累，小雨建议他多运动少熬夜。",
-                "setting_vi": "Tiểu Hạ dạo này hay mệt mỏi, Tiểu Vũ khuyên nên vận động và ngủ sớm.",
-                "grammar_tags": ["与其……不如……", "养成习惯", "散步"],
+                "title_zh": "课文一 · 小李和小林聊天气和身体情况",
+                "title_vi": "Bài khóa 1 · Tiểu Lý và Tiểu Lâm nói chuyện thời tiết và sức khỏe",
+                "setting_zh": "小李和小林聊天气和身体情况。",
+                "setting_vi": "Tiểu Lâm bị chảy máu cam do khí hậu phương Bắc khô, Tiểu Lý bị cảm nhẹ.",
+                "grammar_tags": ["估计", "适应", "注意"],
                 "turns": [
-                    {"speaker": "Tiểu Hạ", "speaker_zh": "小夏", "zh": "最近总是觉得头晕、没精神，晚上还睡不好，不知道怎么回事。", "py": "Zuìjìn zǒngshì juéde tóuyūn, méi jīngshén, wǎnshang hái shuì bu hǎo, bù zhīdào zěnme huíshì.", "vi": "Dạo này mình cứ thấy chóng mặt, thiếu sức sống, tối còn ngủ không ngon chẳng hiểu sao."},
-                    {"speaker": "Tiểu Vũ", "speaker_zh": "小雨", "zh": "你天天晚上看手机看到凌晨两点，能不累吗？与其生病了再去吃药，不如现在就早睡早起。", "py": "Nǐ tiāntiān wǎnshang kàn shǒujī kàn dào língchén liǎng diǎn, néng bú lèi ma? Yǔqí shēngbìng le zài qù chīyào, bùrú xiànzài jiù zǎoshuì zǎoqǐ.", "vi": "Ngày nào cậu cũng lướt điện thoại tới 2 giờ sáng sao mà không mệt? Thay vì ốm rồi mới uống thuốc, chi bằng giờ ngủ sớm dậy sớm đi."},
-                    {"speaker": "Tiểu Hạ", "speaker_zh": "小夏", "zh": "也是，但我工作完都九点了，哪有时间去健身房啊？", "py": "Yěshì, dàn wǒ gōngzuò wán dōu jiǔ diǎn le, nǎ yǒu shíjiān qù jiànshēnfáng a?", "vi": "Cũng phải, nhưng mình làm xong đã 9 giờ rồi, làm gì có thời gian ra phòng tập?"},
-                    {"speaker": "Tiểu Vũ", "speaker_zh": "小雨", "zh": "不需要去健身房。每天吃完晚饭下楼散步半小时，周末去公园跑跑步，很快就会舒服很多！", "py": "Bù xūyào qù jiànshēnfáng. Měitiān chīwán wǎnfàn xiàlóu sànbù bàn xiǎoshí, zhōumò qù gōngyuán pǎopǎobù, hěn kuài jiù huì shūfu hěn duō!", "vi": "Đâu cần ra phòng tập. Mỗi ngày ăn tối xong xuống đi bộ nửa tiếng, cuối tuần ra công viên chạy bộ là khỏe khoắn ngay!"}
+                    {"speaker": "Tiểu Lý", "speaker_zh": "小李", "zh": "你的鼻子怎么流血了？快用纸擦擦。", "py": "Nǐ de bízi zěnme liúxiě le? Kuài yòng zhǐ cāca.", "vi": "Sao mũi cậu chảy máu thế? Mau lấy giấy lau đi."},
+                    {"speaker": "Tiểu Lâm", "speaker_zh": "小林", "zh": "我还不习惯北方的气候，估计是天气太干。今天天气不是很冷，你怎么穿这么多？", "py": "Wǒ hái bù xíguàn běifāng de qìhòu, gūjì shì tiānqì tài gān. Jīntiān tiānqì bú shì hěn lěng, nǐ zěnme chuān zhème duō?", "vi": "Mình vẫn chưa quen khí hậu phương Bắc, đoán là do trời khô quá. Hôm nay trời đâu lạnh lắm, sao cậu mặc nhiều thế?"},
+                    {"speaker": "Tiểu Lý", "speaker_zh": "小李", "zh": "就是因为昨天穿得太少，我都感冒了。最近感冒的人特别多。", "py": "Jiùshì yīnwèi zuótiān chuān de tài shǎo, wǒ dōu gǎnmào le. Zuìjìn gǎnmào de rén tèbié duō.", "vi": "Cũng tại hôm qua mặc ít quá nên mình bị cảm rồi. Dạo này người bị cảm đông lắm."},
+                    {"speaker": "Tiểu Lâm", "speaker_zh": "小林", "zh": "你去看医生了吗？", "py": "Nǐ qù kàn yīshēng le ma?", "vi": "Cậu đi khám bác sĩ chưa?"},
+                    {"speaker": "Tiểu Lý", "speaker_zh": "小李", "zh": "没有，我只是咳嗽，有点儿头疼，不严重，多喝点儿水就好了。", "py": "Méiyǒu, wǒ zhǐshì késou, yǒudiǎnr tóuténg, bù yánzhòng, duō hē diǎnr shuǐ jiù hǎo le.", "vi": "Chưa, mình chỉ ho với hơi đau đầu chút, không nặng đâu, uống thêm nước là khỏi."},
+                    {"speaker": "Tiểu Lâm", "speaker_zh": "小林", "zh": "春天天气时冷时热，特别容易感冒。这时候一定要多注意保暖，另外，最好经常打开窗户换换空气。", "py": "Chūntiān tiānqì shí lěng shí rè, tèbié róngyì gǎnmào. Zhè shíhou yīdìng yào duō zhùyì bǎonuǎn, lìngwài, zuìhǎo jīngcháng dǎkāi chuānghu huànhuan kōngqì.", "vi": "Mùa xuân thời tiết lúc lạnh lúc nóng rất dễ cảm. Lúc này nhất định phải chú ý giữ ấm, ngoài ra tốt nhất thường xuyên mở cửa sổ thay đổi không khí."}
                 ]
             },
             {
                 "id": "u7_d2",
-                "title_zh": "课文三 · 北方气候与生活调节",
-                "title_vi": "Bài khóa 3 · Chăm sóc sức khỏe khi đổi thời tiết",
-                "setting_zh": "同事提醒刚来北方的小李多喝水、注意气候干燥。",
-                "setting_vi": "Đồng nghiệp nhắc nhở Tiểu Lý mới tới phương Bắc chú ý giữ ẩm cơ thể.",
-                "grammar_tags": ["估计", "适应", "适当"],
+                "title_zh": "课文三 · 小李和小林聊电脑对身体的影响",
+                "title_vi": "Bài khóa 3 · Tiểu Lý và Tiểu Lâm nói về ảnh hưởng của máy tính với sức khỏe",
+                "setting_zh": "小李和小林聊电脑对身体的影响。",
+                "setting_vi": "Hai đồng nghiệp bàn cách nghỉ ngơi cho mắt và vận động khi ngồi văn phòng lâu.",
+                "grammar_tags": ["不仅……而且……", "超过", "散步"],
                 "turns": [
-                    {"speaker": "Đồng nghiệp", "speaker_zh": "同事", "zh": "你桌子上怎么那么多纸巾？感冒了吗？", "py": "Nǐ zhuōzi shàng zěnme nàme duō zhǐjīn? Gǎnmào le ma?", "vi": "Sao trên bàn cậu nhiều khăn giấy thế? Bị cảm rồi à?"},
-                    {"speaker": "Tiểu Lý", "speaker_zh": "小李", "zh": "没有，可能是不太习惯这里的气候，天气太干燥，刚才鼻子流血了。", "py": "Méiyǒu, kěnéng shì bú tài xíguàn zhèlǐ de qìhòu, tiānqì tài gānzào, gāngcái bízi liúxiě le.", "vi": "Không, chắc tại chưa quen khí hậu ở đây, trời khô quá nên vừa nãy chảy máu cam chút."},
-                    {"speaker": "Đồng nghiệp", "speaker_zh": "同事", "zh": "刚来都会这样，平时多喝点温水、多吃水果，房间里放个加湿器会舒服很多。", "py": "Gāng lái dōu huì zhèyàng, píngshí duō hē diǎn wēnshuǐ, duō chī shuǐguǒ, fángjiān lǐ fàng gè jiāshīqì huì shūfu hěn duō.", "vi": "Mới tới hay thế lắm, ngày thường chịu khó uống nước ấm, ăn trái cây và để máy tạo ẩm trong phòng sẽ dễ chịu hơn nhiều."}
+                    {"speaker": "Tiểu Lý", "speaker_zh": "小李", "zh": "我最近眼睛总是跳，大夫说是因为我长时间看电脑，眼睛太累。", "py": "Wǒ zuìjìn yǎnjing zǒngshì tiào, dàifu shuō shì yīnwèi wǒ cháng shíjiān kàn diànnǎo, yǎnjing tài lèi.", "vi": "Dạo này mắt mình cứ giật hoài, bác sĩ bảo do nhìn máy tính lâu quá nên mắt mỏi."},
+                    {"speaker": "Tiểu Lâm", "speaker_zh": "小林", "zh": "长时间坐在电脑前面工作，眼睛很容易累。最好是每过一小时就休息休息，然后再开始工作。", "py": "Cháng shíjiān zuò zài diànnǎo qiánmiàn gōngzuò, yǎnjing hěn róngyì lèi. Zuìhǎo shì měi guò yī xiǎoshí jiù xiūxi xiūxi, ránhòu zài kāishǐ gōngzuò.", "vi": "Ngồi làm việc trước máy tính lâu mắt rất dễ mỏi. Tốt nhất cứ mỗi tiếng nghỉ một lát rồi hãy làm tiếp."},
+                    {"speaker": "Tiểu Lý", "speaker_zh": "小李", "zh": "医生也这么说，他还告诉我要多向远处看看，尤其是多看看绿色的植物。", "py": "Yīshēng yě zhème shuō, tā hái gàosu wǒ yào duō xiàng yuǎnchù kànkan, yóuqí shì duō kànkan lǜsè de zhíwù.", "vi": "Bác sĩ cũng nói thế, còn dặn mình nhìn ra xa nhiều hơn, đặc biệt là cây xanh."},
+                    {"speaker": "Tiểu Lâm", "speaker_zh": "小林", "zh": "长时间对着电脑不仅对眼睛不好，身体也会不舒服。研究发现，如果人一天静坐超过6小时，就会影响身体健康。", "py": "Cháng shíjiān duìzhe diànnǎo bùjǐn duì yǎnjing bù hǎo, shēntǐ yě huì bù shūfu. Yánjiū fāxiàn, rúguǒ rén yī tiān jìngzuò chāoguò liù xiǎoshí, jiù huì yǐngxiǎng shēntǐ jiànkāng.", "vi": "Ngồi trước máy tính lâu không chỉ hại mắt mà cơ thể cũng khó chịu. Nghiên cứu thấy mỗi ngày ngồi yên quá 6 tiếng sẽ ảnh hưởng sức khỏe."},
+                    {"speaker": "Tiểu Lý", "speaker_zh": "小李", "zh": "是啊！像咱们这些久坐办公室的人要注意，有时间应该多站起来活动活动。", "py": "Shì a! Xiàng zánmen zhèxiē jiǔzuò bàngōngshì de rén yào zhùyì, yǒu shíjiān yīnggāi duō zhàn qǐlái huódòng huódòng.", "vi": "Đúng vậy! Dân văn phòng ngồi lâu như tụi mình phải chú ý, rảnh nên đứng dậy vận động."},
+                    {"speaker": "Tiểu Lâm", "speaker_zh": "小林", "zh": "好，咱们午饭后就去附近的公园散散步吧。", "py": "Hǎo, zánmen wǔfàn hòu jiù qù fùjìn de gōngyuán sànsanbù ba.", "vi": "Ừ, ăn trưa xong tụi mình ra công viên gần đây đi dạo nhé."}
                 ]
             }
         ],
@@ -453,31 +458,32 @@ BOOK_UNIT_TEXTS = {
             {
                 "id": "u7_p1",
                 "title_zh": "课文四 · 什么是真正的健康",
-                "title_vi": "Bài đọc 1 · Thế nào là sức khỏe thật sự?",
-                "grammar_tags": ["不仅……而且……", "最好", "减轻压力"],
-                "keywords": ["健康", "精神", "锻炼", "睡眠"],
+                "title_vi": "Bài khóa 4 · Thế nào là sức khỏe thật sự",
+                "grammar_tags": ["只有……才……", "不管……也……", "精神"],
+                "keywords": ["健康", "精神", "数字", "锻炼"],
                 "sentences": [
-                    {"zh": "每个人都希望自己能够健康地生活，但到底什么才算真正的健康呢？", "py": "Měi gè rén dōu xīwàng zìjǐ nénggòu jiànkāng de shēnghuó, dàn dàodǐ shénme cái suàn zhēnzhèng de jiànkāng ne?", "vi": "Ai cũng mong mình sống khỏe mạnh, nhưng rốt cuộc thế nào mới được tính là khỏe mạnh thật sự?"},
-                    {"zh": "过去人们常常以为，只要身体不生病，不去看医生吃药，就算是健康。", "py": "Guòqù rénmen chángcháng yǐwéi, zhǐyào shēntǐ bù shēngbìng, bú qù kàn yīshēng chīyào, jiù suàn shì jiànkāng.", "vi": "Trước kia mọi người thường nghĩ chỉ cần cơ thể không ốm đau, không phải uống thuốc khám bác sĩ đã là khỏe."},
-                    {"zh": "现在科学家和医生都认识到，真正的健康不仅是指身体没有病，而且还包括精神上的健康。", "py": "Xiànzài kēxuéjiā hé yīshēng dōu rènshi dào, zhēnzhèng de jiànkāng bùjǐn shì zhǐ shēntǐ méiyǒu bìng, érqiě hái bāokuò jīngshén shàng de jiànkāng.", "vi": "Ngày nay các nhà khoa học và bác sĩ đều nhận ra sức khỏe đích thực không chỉ là cơ thể không bệnh mà còn gồm cả sức khỏe tinh thần."},
-                    {"zh": "如果平时注意规律睡眠、适当运动、学会放松来减轻压力，你就是自己最好的医生。", "py": "Rúguǒ píngshí zhùyì guīlǜ shuìmián, shìdàng yùndòng, xuéhuì fàngsōng lái jiǎnqīng yālì, nǐ jiùshì zìjǐ zuì hǎo de yīshēng.", "vi": "Nếu biết ngủ nghỉ điều độ, vận động vừa phải và thư giãn giảm áp lực, chính bạn là bác sĩ tốt nhất của bản thân."}
+                    {"zh": "每个人都希望自己健康，那么什么才是健康呢？", "py": "Měi gè rén dōu xīwàng zìjǐ jiànkāng, nàme shénme cái shì jiànkāng ne?", "vi": "Ai cũng mong mình khỏe mạnh, vậy thế nào mới là khỏe mạnh?"},
+                    {"zh": "过去，人们认为健康就是指身体不生病。但是，现在人们认识到，健康还指精神上的健康。只有身体和精神都健康，才算是真正的健康。", "py": "Guòqù, rénmen rènwéi jiànkāng jiùshì zhǐ shēntǐ bù shēngbìng. Dànshì, xiànzài rénmen rènshi dào, jiànkāng hái zhǐ jīngshén shàng de jiànkāng. Zhǐyǒu shēntǐ hé jīngshén dōu jiànkāng, cái suànshì zhēnzhèng de jiànkāng.", "vi": "Trước đây người ta cho rằng khỏe mạnh là cơ thể không bệnh. Nhưng nay nhận ra còn gồm cả tinh thần; chỉ khi cả hai đều khỏe mới là khỏe mạnh thật sự."},
+                    {"zh": "有一位教授用数字来说明健康有多么重要：要是健康是1，其他都是1后面的0；如果没有1，不管有多少0也没用。", "py": "Yǒu yī wèi jiàoshòu yòng shùzì lái shuōmíng jiànkāng yǒu duōme zhòngyào: yàoshi jiànkāng shì yī, qítā dōu shì yī hòumiàn de líng; rúguǒ méiyǒu yī, bùguǎn yǒu duōshao líng yě méiyòng.", "vi": "Có vị giáo sư dùng con số để ví: nếu sức khỏe là số 1, các thứ khác là số 0 phía sau; không có số 1 thì bao nhiêu số 0 cũng vô ích."},
+                    {"zh": "所以我们平时一定要注意锻炼，别等健康出问题了才后悔。", "py": "Suǒyǐ wǒmen píngshí yīdìng yào zhùyì duànliàn, bié děng jiànkāng chū wèntí le cái hòuhuǐ.", "vi": "Vì vậy bình thường nhất định phải chú ý rèn luyện, đừng đợi sức khỏe gặp vấn đề mới hối hận."}
                 ],
-                "summary_vi": "Sức khỏe toàn diện gồm cả thể chất lẫn tinh thần — thói quen sinh hoạt khoa học quan trọng hơn thuốc thang.",
-                "summary_zh": "真正的健康是身心两方面的平衡，规律作息、适量运动与好心情才是最好的良药。"
+                "summary_vi": "Sức khỏe thật sự gồm cả thể chất lẫn tinh thần; ví von sức khỏe là số 1 trước mọi số 0 khác.",
+                "summary_zh": "真正的健康包括身体和精神两方面，健康是1，其余都是0，平时须注意锻炼。"
             },
             {
                 "id": "u7_p2",
-                "title_zh": "课文五 · 科学减肥，拒绝焦虑",
-                "title_vi": "Bài đọc 2 · Giảm cân khoa học, đừng cực đoan",
-                "grammar_tags": ["千万不要", "适当", "习惯"],
-                "keywords": ["减肥", "饮食", "散步", "健康"],
+                "title_zh": "课文五 · 最好的医生是自己",
+                "title_vi": "Bài khóa 5 · Bác sĩ tốt nhất là chính mình",
+                "grammar_tags": ["既……又……", "散步", "交流"],
+                "keywords": ["医生", "散步", "减肥", "感情"],
                 "sentences": [
-                    {"zh": "到了夏天，身边不少朋友又把“减肥”挂在了嘴边，甚至为了瘦下来干脆不吃晚饭。", "py": "Dào le xiàtiān, shēnbiān bùshǎo péngyou yòu bǎ “jiǎnféi” guà zài le zuǐbiān, shènzhì wèile shòu xiàlái gāncuì bù chī wǎnfàn.", "vi": "Đến mùa hè, nhiều bạn bè lại nhắc chuyện giảm cân, thậm chí nhịn luôn bữa tối để gầy nhanh."},
-                    {"zh": "其实，不吃东西不但容易肚子疼，而且一旦恢复正常饮食，体重马上又会升回来。", "py": "Qíshí, bù chī dōngxi búdàn róngyì dùzi téng, érqiě yīdàn huīfù zhèngcháng yǐnshí, tǐzhòng mǎshàng yòu huì shēng huílái.", "vi": "Thật ra nhịn ăn không chỉ dễ đau dạ dày mà hễ ăn lại bình thường là cân nặng tăng vọt lại ngay."},
-                    {"zh": "科学的办法是少喝高糖奶茶、少抽烟熬夜，每天坚持适量运动，慢慢养成健康的好习惯。", "py": "Kēxué de bànfǎ shì shǎo hē gāotáng nǎichá, shǎo chōuyān áoyè, měitiān jiānchí shìliàng yùndòng, mànmàn yǎngchéng jiànkāng de hǎo xíguàn.", "vi": "Cách khoa học là giảm trà sữa nhiều đường, bớt thức khuya, tập thể dục vừa sức mỗi ngày để hình thành nếp sống lành mạnh."}
+                    {"zh": "我听一位医生说过一句话：“最好的医生是自己，最好的药是时间，最好的运动是散步。”前两条我理解得不深，最后一条我完全同意。", "py": "Wǒ tīng yī wèi yīshēng shuōguò yī jù huà: “Zuì hǎo de yīshēng shì zìjǐ, zuì hǎo de yào shì shíjiān, zuì hǎo de yùndòng shì sànbù.” Qián liǎng tiáo wǒ lǐjiě de bù shēn, zuìhòu yī tiáo wǒ wánquán tóngyì.", "vi": "Tôi từng nghe một bác sĩ nói: “Bác sĩ tốt nhất là chính mình, thuốc tốt nhất là thời gian, vận động tốt nhất là đi bộ.” Hai câu đầu tôi chưa hiểu sâu, câu cuối thì đồng ý hoàn toàn."},
+                    {"zh": "散步是生活中最简单的锻炼方法，既可以活动身体，又可以减肥，而且不会像跑步那样辛苦。", "py": "Sànbù shì shēnghuó zhōng zuì jiǎndān de duànliàn fāngfǎ, jì kěyǐ huódòng shēntǐ, yòu kěyǐ jiǎnféi, érqiě búhuì xiàng pǎobù nàyàng xīnkǔ.", "vi": "Đi bộ là cách rèn luyện đơn giản nhất, vừa vận động cơ thể vừa giảm cân lại không mệt như chạy."},
+                    {"zh": "晚饭后，一家人一起出去散散步，是一件很幸福的事情。", "py": "Wǎnfàn hòu, yī jiā rén yīqǐ chūqù sànsanbù, shì yī jiàn hěn xìngfú de shìqing.", "vi": "Sau bữa tối cả nhà cùng ra ngoài đi dạo là điều rất hạnh phúc."},
+                    {"zh": "肚子吃饱了需要活动，家人忙了一天需要交流，夫妻说说一天的工作能加深感情，听孩子谈谈学校里有意思的事，一天的烦恼就都跑掉了。", "py": "Dùzi chībǎo le xūyào huódòng, jiārén máng le yī tiān xūyào jiāoliú, fūqī shuōshuo yī tiān de gōngzuò néng jiāshēn gǎnqíng, tīng háizi tántan xuéxiào lǐ yǒu yìsi de shì, yī tiān de fánnǎo jiù dōu pǎodiào le.", "vi": "Ăn no cần vận động, cả nhà bận cả ngày cần trò chuyện: vợ chồng kể chuyện làm việc để gắn bó hơn, nghe con kể chuyện ở trường, bao phiền muộn tan biến hết."}
                 ],
-                "summary_vi": "Nhịn ăn phản khoa học dễ gây hại sức khỏe; cắt giảm đồ ngọt và vận động đều đặn mới bền vững.",
-                "summary_zh": "科学减肥需要管住嘴、迈开腿并保持规律作息，切忌盲目节食。"
+                "summary_vi": "Đi bộ sau bữa tối vừa dễ tập, giúp tiêu hóa giảm cân, vừa gắn kết tình cảm gia đình.",
+                "summary_zh": "散步是最简单的锻炼方式，晚饭后一家人一起散步能活动身体、加深感情、消除烦恼。"
             }
         ]
     },
@@ -485,26 +491,34 @@ BOOK_UNIT_TEXTS = {
         "dialogues": [
             {
                 "id": "u8_d1",
-                "title_zh": "课文一 · 吃巧克力能让心情变好",
-                "title_vi": "Bài khóa 1 · Ăn sô-cô-la giúp tâm trạng vui vẻ",
-                "setting_zh": "李老师和高老师在办公室一边品尝巧克力一边聊心情调节。",
-                "setting_vi": "Cô Lý và thầy Cao nói chuyện về cách cải thiện tâm trạng khi làm việc căng thẳng.",
-                "grammar_tags": ["使", "心情", "愉快"],
+                "title_zh": "课文一 · 李老师和高老师聊关于巧克力的事情",
+                "title_vi": "Bài khóa 1 · Cô Lý và thầy Cao nói chuyện về sô-cô-la",
+                "setting_zh": "李老师和高老师聊关于巧克力的事情。",
+                "setting_vi": "Thầy Cao mời cô Lý ăn sô-cô-la con gái mang từ nước ngoài về.",
+                "grammar_tags": ["使", "愉快", "亲戚"],
                 "turns": [
-                    {"speaker": "Thầy Cao", "speaker_zh": "高老师", "zh": "李老师，这盒巧克力看着很不错，是我亲戚从国外带回来的，您尝一块儿？", "py": "Lǐ lǎoshī, zhè hé qiǎokèlì kànzhe hěn búcuò, shì wǒ qīnqì cóng guówài dài huílái de, nín cháng yī kuàir?", "vi": "Cô Lý ơi, hộp sô-cô-la này người thân tôi mang từ nước ngoài về ngon lắm, cô thử một miếng nhé?"},
-                    {"speaker": "Cô Lý", "speaker_zh": "李老师", "zh": "谢谢！我特别喜欢吃巧克力，听说心情不太好或者工作压力大的时候，吃块巧克力还能使人的心情变得愉快呢。", "py": "Xièxie! Wǒ tèbié xǐhuan chī qiǎokèlì, tīngshuō xīnqíng bú tài hǎo huòzhě gōngzuò yālì dà de shíhou, chī kuài qiǎokèlì hái néng shǐ rén de xīnqíng biànde yúkuài ne.", "vi": "Cảm ơn thầy! Tôi cực thích ăn sô-cô-la, nghe nói lúc tâm trạng không vui hay áp lực công việc, ăn một miếng còn giúp vui vẻ hơn nữa đấy."}
+                    {"speaker": "Cô Lý", "speaker_zh": "李老师", "zh": "这种巧克力味道不错，你在哪儿买的？", "py": "Zhè zhǒng qiǎokèlì wèidào búcuò, nǐ zài nǎr mǎi de?", "vi": "Loại sô-cô-la này vị ngon đấy, thầy mua ở đâu vậy?"},
+                    {"speaker": "Thầy Cao", "speaker_zh": "高老师", "zh": "不是我买的，是我女儿给我从国外带回来的礼物。", "py": "Búshì wǒ mǎi de, shì wǒ nǚ'ér gěi wǒ cóng guówài dài huílái de lǐwù.", "vi": "Không phải tôi mua đâu, là quà con gái tôi mang từ nước ngoài về cho đấy."},
+                    {"speaker": "Cô Lý", "speaker_zh": "李老师", "zh": "很多人出国后常常会买外国的巧克力，回来送给亲戚朋友。", "py": "Hěn duō rén chūguó hòu chángcháng huì mǎi wàiguó de qiǎokèlì, huílái sònggěi qīnqì péngyou.", "vi": "Nhiều người ra nước ngoài hay mua sô-cô-la ngoại về tặng người thân bạn bè."},
+                    {"speaker": "Thầy Cao", "speaker_zh": "高老师", "zh": "是啊，因为很多人都爱吃巧克力。尤其是女性。", "py": "Shì a, yīnwèi hěn duō rén dōu ài chī qiǎokèlì. Yóuqí shì nǚxìng.", "vi": "Đúng vậy, vì nhiều người thích ăn sô-cô-la, đặc biệt là phụ nữ."},
+                    {"speaker": "Cô Lý", "speaker_zh": "李老师", "zh": "这是为什么呢？", "py": "Zhè shì wèishénme ne?", "vi": "Vì sao thế ạ?"},
+                    {"speaker": "Thầy Cao", "speaker_zh": "高老师", "zh": "巧克力大多是甜的，而很多女性都喜欢吃甜的。而且，听说伤心难过的时候，吃块巧克力，还能使人的心情变得愉快。", "py": "Qiǎokèlì dàduō shì tián de, ér hěn duō nǚxìng dōu xǐhuan chī tián de. Érqiě, tīngshuō shāngxīn nánguò de shíhou, chī kuài qiǎokèlì, hái néng shǐ rén de xīnqíng biànde yúkuài.", "vi": "Sô-cô-la phần lớn có vị ngọt, nhiều phụ nữ thích đồ ngọt. Lại nghe nói lúc buồn ăn một miếng còn giúp tâm trạng vui vẻ hơn."}
                 ]
             },
             {
                 "id": "u8_d2",
-                "title_zh": "课文三 · 周末去郊区欣赏风景",
-                "title_vi": "Bài khóa 3 · Cuối tuần ngắm cảnh thư giãn",
-                "setting_zh": "小雨邀请孙月周末放慢脚步，去郊外走走看看。",
-                "setting_vi": "Tiểu Vũ rủ Tôn Nguyệt cuối tuần ra ngoại ô hít thở không khí trong lành.",
-                "grammar_tags": ["往往", "因此", "发现美"],
+                "title_zh": "课文三 · 马克和司机聊关于堵车的事情",
+                "title_vi": "Bài khóa 3 · Marco và tài xế nói chuyện về chuyện tắc đường",
+                "setting_zh": "马克坐出租车去大使馆，路上遇到堵车。",
+                "setting_vi": "Marco thắc mắc sao tài xế vẫn giữ được tâm trạng tốt dù gặp tắc đường.",
+                "grammar_tags": ["可不是", "甚至", "耐心"],
                 "turns": [
-                    {"speaker": "Tiểu Vũ", "speaker_zh": "小雨", "zh": "最近大家工作节奏太快，每天低头看手机，很少抬头看看天空和树叶的变化。", "py": "Zuìjìn dàjiā gōngzuò jiézòu tài kuài, měitiān dītóu kàn shǒujī, hěn shǎo táitóu kànkan tiānkōng hé shùyè de biànhuà.", "vi": "Dạo này nhịp làm việc nhanh quá, suốt ngày cúi đầu xem điện thoại, ít khi ngẩng lên ngắm bầu trời và lá cây."},
-                    {"speaker": "Tôn Nguyệt", "speaker_zh": "孙月", "zh": "可不是嘛！因此这周末我们别待在房间里了，带上相机去老街和公园散散步、放松一下心情吧！", "py": "Kě búshì ma! Yīncǐ zhè zhōumò wǒmen bié dāi zài fángjiān lǐ le, dài shàng xiàngjī qù lǎojiē hé gōngyuán sànsanbù, fàngsōng yīxià xīnqíng ba!", "vi": "Chứ còn gì nữa! Vì thế cuối tuần này tụi mình đừng ở lì trong phòng nữa, mang máy ảnh dạo phố cổ và công viên cho thư thái nhé!"}
+                    {"speaker": "Marco", "speaker_zh": "马克", "zh": "师傅，我去大使馆，你是不是走错了？", "py": "Shīfu, wǒ qù dàshǐguǎn, nǐ shìbushì zǒucuò le?", "vi": "Bác tài ơi, tôi đi đại sứ quán, bác có đi nhầm đường không ạ?"},
+                    {"speaker": "Tài xế", "speaker_zh": "师傅", "zh": "现在是上班时间，前面有点儿堵车，我们走另外一条路，距离差不多。", "py": "Xiànzài shì shàngbān shíjiān, qiánmiàn yǒudiǎnr dǔchē, wǒmen zǒu lìngwài yī tiáo lù, jùlí chàbuduō.", "vi": "Giờ đang giờ đi làm, phía trước hơi tắc đường nên mình đi đường khác, khoảng cách gần như nhau."},
+                    {"speaker": "Marco", "speaker_zh": "马克", "zh": "那就好，堵车浪费时间，遇到堵车，心情也“堵”。", "py": "Nà jiù hǎo, dǔchē làngfèi shíjiān, yùdào dǔchē, xīnqíng yě “dǔ”.", "vi": "Thế thì tốt, tắc đường tốn thời gian, gặp tắc đường tâm trạng cũng “tắc” theo."},
+                    {"speaker": "Tài xế", "speaker_zh": "师傅", "zh": "可不是！上班堵车怕迟到，下班堵车怕回家晚。每天在马路上开车，要想不遇到堵车，还真难。", "py": "Kě búshì! Shàngbān dǔchē pà chídào, xiàbān dǔchē pà huíjiā wǎn. Měitiān zài mǎlù shàng kāichē, yào xiǎng bù yùdào dǔchē, hái zhēn nán.", "vi": "Chứ còn gì! Đi làm tắc sợ muộn, tan làm tắc sợ về trễ. Ngày nào cũng lái xe trên đường, muốn không gặp tắc đường thật khó."},
+                    {"speaker": "Marco", "speaker_zh": "马克", "zh": "一遇到堵车，人们就容易变得没有耐心。长期这样，还会影响脾气甚至性格。但是您的心情为什么这么好呢？", "py": "Yī yùdào dǔchē, rénmen jiù róngyì biànde méiyǒu nàixīn. Chángqī zhèyàng, hái huì yǐngxiǎng píqi shènzhì xìnggé. Dànshì nín de xīnqíng wèishénme zhème hǎo ne?", "vi": "Hễ gặp tắc đường là người ta dễ mất kiên nhẫn, lâu dần còn ảnh hưởng tính khí. Nhưng sao tâm trạng bác vẫn tốt thế ạ?"},
+                    {"speaker": "Tài xế", "speaker_zh": "师傅", "zh": "我们改变不了堵车，但是可以试着改变自己的心情。堵车时正好可以休息一下，还可以听听自己喜欢的音乐。", "py": "Wǒmen gǎibiàn bù liǎo dǔchē, dànshì kěyǐ shìzhe gǎibiàn zìjǐ de xīnqíng. Dǔchē shí zhènghǎo kěyǐ xiūxi yīxià, hái kěyǐ tīngting zìjǐ xǐhuan de yīnyuè.", "vi": "Ta không đổi được chuyện tắc đường nhưng có thể thử đổi tâm trạng mình. Lúc tắc vừa hay nghỉ ngơi chút, nghe bản nhạc mình thích."}
                 ]
             }
         ],
@@ -512,31 +526,32 @@ BOOK_UNIT_TEXTS = {
             {
                 "id": "u8_p1",
                 "title_zh": "课文四 · 生活中不缺少美",
-                "title_vi": "Bài đọc 1 · Cuộc sống không thiếu cái đẹp",
-                "grammar_tags": ["并不是……而是……", "只要……就……", "换个角度"],
-                "keywords": ["缺少", "角度", "风景", "乐观"],
+                "title_vi": "Bài khóa 4 · Cuộc sống không thiếu cái đẹp",
+                "grammar_tags": ["只要……就……", "因此", "态度"],
+                "keywords": ["缺少", "态度", "烦恼", "窗户"],
                 "sentences": [
-                    {"zh": "法国著名艺术家罗丹曾经说过：“生活中并不是缺少美，而是缺少发现美的眼睛。”", "py": "Fǎguó zhùmíng yìshùjiā Luódān céngjīng shuōguò: “Shēnghuó zhōng bìng búshì quēshǎo měi, érshì quēshǎo fāxiàn měi de yǎnjing.”", "vi": "Nghệ sĩ nổi tiếng người Pháp Rodin từng nói: “Cuộc sống vốn không thiếu cái đẹp, chỉ thiếu đôi mắt biết phát hiện cái đẹp.”"},
-                    {"zh": "很多时候我们觉得日子又忙又无聊，往往是因为心里只想着赶时间，忘了停下来看看身边的景色。", "py": "Hěn duō shíhou wǒmen juéde rìzi yòu máng yòu wúliáo, wǎngwǎng shì yīnwèi xīn lǐ zhǐ xiǎngzhe gǎn shíjiān, wàng le tíng xiàlái kànkan shēnbiān de jǐngsè.", "vi": "Nhiều lúc ta thấy ngày tháng bận rộn tẻ nhạt là vì chỉ mải chạy đua thời gian mà quên dừng lại ngắm cảnh vật quanh mình."},
-                    {"zh": "其实，早晨街道上温暖的阳光、雨后干净的空气、陌生人温柔的微笑，到处都是值得欣赏的美好。", "py": "Qíshí, zǎochen jiēdào shàng wēnnuǎn de yángguāng, yǔ hòu gānjìng de kōngqì, mòshēngrén wēnróu de wēixiào, dàochù dōu shì zhídé xīnshǎng de měihǎo.", "vi": "Thật ra ánh nắng sớm ấm áp trên phố, không khí trong lành sau mưa hay nụ cười hiền hòa của người lạ đều là những vẻ đẹp đáng trân trọng."},
-                    {"zh": "只要学会换一个积极乐观的角度看世界，每一天都会充满阳光。", "py": "Zhǐyào xuéhuì huàn yī gè jījí lèguān de jiǎodù kàn shìjiè, měi yī tiān dōu huì chōngmǎn yángguāng.", "vi": "Chỉ cần học cách đổi một góc nhìn tích cực lạc quan, mỗi ngày đều ngập tràn ánh nắng."}
+                    {"zh": "生活中不缺少美，缺少的是发现美的眼睛。", "py": "Shēnghuó zhōng bù quēshǎo měi, quēshǎo de shì fāxiàn měi de yǎnjing.", "vi": "Cuộc sống không thiếu cái đẹp, điều thiếu là đôi mắt phát hiện ra cái đẹp."},
+                    {"zh": "只要有心，生活中的美到处都是。", "py": "Zhǐyào yǒuxīn, shēnghuó zhōng de měi dàochù dōu shì.", "vi": "Chỉ cần có lòng, cái đẹp trong cuộc sống ở khắp mọi nơi."},
+                    {"zh": "生活的态度要自己选择，因此，遇到烦恼时，你应该想一些办法让自己从不高兴的心情中走出来。", "py": "Shēnghuó de tàidù yào zìjǐ xuǎnzé, yīncǐ, yùdào fánnǎo shí, nǐ yīnggāi xiǎng yīxiē bànfǎ ràng zìjǐ cóng bù gāoxìng de xīnqíng zhōng zǒu chūlái.", "vi": "Thái độ sống phải tự mình chọn, vì vậy khi gặp phiền muộn nên tìm cách thoát khỏi tâm trạng không vui."},
+                    {"zh": "窗外是什么样子，我们无法改变，但我们可以选择站在哪个窗户前。选择一个能够带给我们快乐的窗户，这样才能选对心情，选对生活的态度。", "py": "Chuāngwài shì shénme yàngzi, wǒmen wúfǎ gǎibiàn, dàn wǒmen kěyǐ xuǎnzé zhàn zài nǎge chuānghu qián. Xuǎnzé yī gè nénggòu dài gěi wǒmen kuàilè de chuānghu, zhèyàng cái néng xuǎn duì xīnqíng, xuǎn duì shēnghuó de tàidù.", "vi": "Ngoài cửa sổ thế nào ta không đổi được, nhưng có thể chọn đứng trước khung cửa nào. Chọn khung cửa mang lại niềm vui thì mới chọn đúng tâm trạng và thái độ sống."}
                 ],
-                "summary_vi": "Cái đẹp nằm ngay trong từng khoảnh khắc bình dị — chậm lại và giữ góc nhìn lạc quan sẽ thấy cuộc đời rất đáng yêu.",
-                "summary_zh": "放慢脚步、用积极乐观的态度去感受日常细节，处处都能发现生活的美好。"
+                "summary_vi": "Cuộc sống không thiếu cái đẹp; ta có thể chọn thái độ sống tích cực như chọn đứng trước khung cửa sổ mang lại niềm vui.",
+                "summary_zh": "生活中处处有美，选择快乐的“窗户”就能选对好心情与积极的生活态度。"
             },
             {
                 "id": "u8_p2",
-                "title_zh": "课文五 · 好心情是可以创造的",
-                "title_vi": "Bài đọc 2 · Tâm trạng tốt là thứ có thể tự tạo ra",
-                "grammar_tags": ["使", "充满", "耐心"],
-                "keywords": ["心情", "音乐", "颜色", "积极"],
+                "title_zh": "课文五 · 颜色与性格、心情",
+                "title_vi": "Bài khóa 5 · Màu sắc với tính cách và tâm trạng",
+                "grammar_tags": ["往往", "阳光", "积极"],
+                "keywords": ["科学", "证明", "特点", "颜色"],
                 "sentences": [
-                    {"zh": "每个人都会遇到不开心或者觉得枯燥的时候，关键是怎么调节自己的心情。", "py": "Měi gè rén dōu huì yùdào bù kāixīn huòzhě juéde kūzào de shíhou, guānjiàn shì zěnme tiáojié zìjǐ de xīnqíng.", "vi": "Ai cũng có lúc buồn bã hay thấy nhàm chán, điều cốt lõi là biết cách điều chỉnh tâm trạng của mình."},
-                    {"zh": "在桌子上摆一束新鲜的花、听一首温柔的轻音乐，都能使整个空间充满生气。", "py": "Zài zhuōzi shàng bǎi yī shù xīnxiān de huā, tīng yī shǒu wēnróu de qīngyīnyuè, dōu néng shǐ zhěnggè kōngjiān chōngmǎn shēngqì.", "vi": "Đặt một bó hoa tươi trên bàn, nghe một bản nhạc nhẹ êm dịu đều khiến cả căn phòng tràn đầy sức sống."},
-                    {"zh": "当你对生活多一点耐心和热情，生活也会回馈你更多惊喜。", "py": "Dāng nǐ duì shēnghuó duō yīdiǎn nàixīn hé rèqíng, shēnghuó yě huì huíkuì nǐ gèng duō jīngxǐ.", "vi": "Khi bạn dành nhiều kiên nhẫn và nhiệt huyết hơn cho cuộc sống, cuộc sống cũng đáp lại bạn thật nhiều điều bất ngờ."}
+                    {"zh": "科学研究证明，女孩子对衣服颜色的选择往往与她们的性格有关。", "py": "Kēxué yánjiū zhèngmíng, nǚháizi duì yīfu yánsè de xuǎnzé wǎngwǎng yǔ tāmen de xìnggé yǒuguān.", "vi": "Nghiên cứu khoa học chứng minh lựa chọn màu sắc quần áo của các bạn gái thường liên quan tới tính cách."},
+                    {"zh": "喜欢穿白色衣服的女孩子性格比较阳光，生活态度积极向上是她们的共同特点；而喜欢穿红色衣服的女孩子性格比较浪漫。", "py": "Xǐhuan chuān báisè yīfu de nǚháizi xìnggé bǐjiào yángguāng, shēnghuó tàidù jījí xiàngshàng shì tāmen de gòngtóng tèdiǎn; ér xǐhuan chuān hóngsè yīfu de nǚháizi xìnggé bǐjiào làngmàn.", "vi": "Bạn gái thích mặc đồ trắng tính cách khá tươi vui, sống tích cực; bạn thích mặc đồ đỏ tính cách khá lãng mạn."},
+                    {"zh": "颜色也会影响人的心情，不同的颜色会给我们带来不同的感情变化。", "py": "Yánsè yě huì yǐngxiǎng rén de xīnqíng, bùtóng de yánsè huì gěi wǒmen dài lái bùtóng de gǎnqíng biànhuà.", "vi": "Màu sắc cũng ảnh hưởng tâm trạng con người, mỗi màu mang lại cảm xúc khác nhau."},
+                    {"zh": "红色让人变得热情；黄色和白色让人心情愉快；黑色却容易让人感到伤心；人们在看到蓝色时会觉得很舒服，变得安静下来；绿色让我们的眼睛得到休息。", "py": "Hóngsè ràng rén biànde rèqíng; huángsè hé báisè ràng rén xīnqíng yúkuài; hēisè què róngyì ràng rén gǎndào shāngxīn; rénmen zài kàndào lánsè shí huì juéde hěn shūfu, biànde ānjìng xiàlái; lǜsè ràng wǒmen de yǎnjing dédào xiūxi.", "vi": "Màu đỏ giúp nhiệt tình; vàng và trắng giúp vui vẻ; đen dễ khiến buồn; xanh dương tạo cảm giác dễ chịu, yên tĩnh; xanh lá giúp mắt được nghỉ ngơi."}
                 ],
-                "summary_vi": "Thay đổi nhỏ như hoa tươi hay âm nhạc nhẹ nhàng giúp làm mới tâm trạng mỗi ngày.",
-                "summary_zh": "用心布置生活的小角落，能让我们在忙碌中依然保持愉快积极的心境。"
+                "summary_vi": "Màu quần áo phản ánh phần nào tính cách và từng gam màu tác động khác nhau đến cảm xúc con người.",
+                "summary_zh": "研究证明颜色的选择往往反映性格，不同颜色也会带给人不同的心情变化。"
             }
         ]
     },
@@ -544,59 +559,66 @@ BOOK_UNIT_TEXTS = {
         "dialogues": [
             {
                 "id": "u9_d1",
-                "title_zh": "课文一 · 减肥一个月差点放弃",
-                "title_vi": "Bài khóa 1 · Giảm cân 1 tháng suýt bỏ cuộc",
-                "setting_zh": "王静看到孙月买了好多饼干，问她是不是不打算继续减肥了。",
-                "setting_vi": "Vương Tĩnh thấy Tôn Nguyệt mua nhiều bánh quy nên hỏi thăm chuyện giảm cân.",
-                "grammar_tags": ["难道", "坚持", "放弃"],
+                "title_zh": "课文一 · 王静和孙月聊孙月减肥的事情",
+                "title_vi": "Bài khóa 1 · Vương Tĩnh và Tôn Nguyệt nói chuyện giảm cân",
+                "setting_zh": "王静和孙月聊孙月减肥的事情。",
+                "setting_vi": "Vương Tĩnh thấy Tôn Nguyệt mua nhiều bánh quy và sô-cô-la nên hỏi thăm.",
+                "grammar_tags": ["难道", "得", "坚持"],
                 "turns": [
                     {"speaker": "Vương Tĩnh", "speaker_zh": "王静", "zh": "怎么又买了这么多饼干和巧克力？难道你不减肥了？", "py": "Zěnme yòu mǎi le zhème duō bǐnggān hé qiǎokèlì? Nándào nǐ bù jiǎnféi le?", "vi": "Sao lại mua nhiều bánh quy với sô-cô-la thế? Chẳng lẽ cậu không giảm cân nữa à?"},
-                    {"speaker": "Tôn Nguyệt", "speaker_zh": "孙月", "zh": "唉，别提了！我每天少吃多运动，坚持了一个月却只轻了一公斤，真想放弃了。", "py": "Ài, bié tí le! Wǒ měitiān shǎo chī duō yùndòng, jiānchí le yī gè yuè què zhǐ qīng le yī gōngjīn, zhēn xiǎng fàngqì le.", "vi": "Ôi, đừng nhắc nữa! Mình ăn ít tập nhiều kiên trì cả tháng mà chỉ giảm được 1 ký, muốn bỏ cuộc quá rồi."},
-                    {"speaker": "Vương Tĩnh", "speaker_zh": "王静", "zh": "才一个月就轻了一公斤已经很不错了！要想真的成功，现在千万不能放弃，得继续坚持下去！", "py": "Cái yī gè yuè jiù qīng le yī gōngjīn yǐjīng hěn búcuò le! Yào xiǎng zhēnde chénggōng, xiànzài qiānwàn bù néng fàngqì, děi jìxù jiānchí xiàqù!", "vi": "Mới một tháng đã nhẹ đi 1 ký là giỏi lắm rồi! Muốn thành công thật sự thì tuyệt đối không được bỏ lúc này, phải kiên trì tiếp đi!"}
+                    {"speaker": "Tôn Nguyệt", "speaker_zh": "孙月", "zh": "减了一个月都没瘦下来，我实在没有信心了。", "py": "Jiǎn le yī gè yuè dōu méi shòu xiàlái, wǒ shízài méiyǒu xìnxīn le.", "vi": "Giảm cả tháng rồi mà chẳng gầy đi, mình thật sự hết tự tin rồi."},
+                    {"speaker": "Vương Tĩnh", "speaker_zh": "王静", "zh": "如果你想减肥，就得少吃东西，而且要多运动。", "py": "Rúguǒ nǐ xiǎng jiǎnféi, jiù děi shǎo chī dōngxi, érqiě yào duō yùndòng.", "vi": "Muốn giảm cân thì phải ăn ít đi và tập thể dục nhiều lên."},
+                    {"speaker": "Tôn Nguyệt", "speaker_zh": "孙月", "zh": "我就是这么做的，但这一个月下来，我只轻了一公斤。", "py": "Wǒ jiùshì zhème zuò de, dàn zhè yī gè yuè xiàlái, wǒ zhǐ qīng le yī gōngjīn.", "vi": "Mình cũng làm thế đấy, nhưng cả tháng nay chỉ nhẹ đi có 1 ký."},
+                    {"speaker": "Vương Tĩnh", "speaker_zh": "王静", "zh": "一个月太短了。要想减肥成功，只能坚持，才会慢慢有效果。", "py": "Yī gè yuè tài duǎn le. Yào xiǎng jiǎnféi chénggōng, zhǐ néng jiānchí, cái huì mànmàn yǒu xiàoguǒ.", "vi": "Một tháng ngắn quá. Muốn giảm cân thành công chỉ có cách kiên trì thì mới từ từ có hiệu quả."},
+                    {"speaker": "Tôn Nguyệt", "speaker_zh": "孙月", "zh": "我本来已经打算放弃了，但是你刚才的话让我改变了主意。这些饼干和巧克力送给你了。", "py": "Wǒ běnlái yǐjīng dǎsuàn fàngqì le, dànshì nǐ gāngcái de huà ràng wǒ gǎibiàn le zhǔyi. Zhèxiē bǐnggān hé qiǎokèlì sònggěi nǐ le.", "vi": "Mình vốn định bỏ cuộc rồi, nhưng lời cậu nói khiến mình đổi ý. Mấy bánh quy và sô-cô-la này tặng cậu hết đấy."}
                 ]
             },
             {
                 "id": "u9_d2",
-                "title_zh": "课文三 · 通过努力克服困难",
-                "title_vi": "Bài khóa 3 · Vượt qua thử thách nhờ nỗ lực",
-                "setting_zh": "教练鼓励刚学打网球遇到瓶颈的学员不要气馁。",
-                "setting_vi": "Huấn luyện viên động viên học viên mới tập quần vợt đừng nản lòng.",
-                "grammar_tags": ["通过", "勇敢面对", "鼓励"],
+                "title_zh": "课文三 · 小林和小夏聊作家王红",
+                "title_vi": "Bài khóa 3 · Tiểu Lâm và Tiểu Hạ nói chuyện về nhà văn Vương Hồng",
+                "setting_zh": "小林和小夏聊作家王红放弃律师改写小说的经历。",
+                "setting_vi": "Hai người rút ra bài học: hiểu rõ mình hợp gì và biết chọn đúng phương pháp.",
+                "grammar_tags": ["竟然", "往往", "适合"],
                 "turns": [
-                    {"speaker": "Học viên", "speaker_zh": "学员", "zh": "教练，我练了这么久还是经常接不到球，是不是我太笨了？", "py": "Jiàoliàn, wǒ liàn le zhème jiǔ háishì jīngcháng jiē bu dào qiú, shìbushì wǒ tài bèn le?", "vi": "Thầy ơi, em tập mãi vẫn hay đánh hụt bóng, có phải em vụng quá không ạ?"},
-                    {"speaker": "Huấn luyện viên", "speaker_zh": "教练", "zh": "别灰心！谁刚开始学都有一个慢慢熟悉的过程。只要勇敢面对失误，通过反复练习，水平一定能上去！", "py": "Bié huīxīn! Shéi gāng kāishǐ xué dōu yǒu yī gè mànmàn shúxī de guòchéng. Zhǐyào yǒnggǎn miànduì shīwù, tōngguò fǎnfù liànxí, shuǐpíng yīdìng néng shàngqù!", "vi": "Đừng nản! Ai mới học cũng phải có quá trình làm quen. Chỉ cần dũng cảm đối diện sai sót và luyện đều đặn thì trình độ chắc chắn lên!"}
+                    {"speaker": "Tiểu Lâm", "speaker_zh": "小林", "zh": "你还记得王红吗？我在报纸上看到一篇关于她的新闻，她现在已经是一个有名的作家了。", "py": "Nǐ hái jìde Wáng Hóng ma? Wǒ zài bàozhǐ shàng kàndào yī piān guānyú tā de xīnwén, tā xiànzài yǐjīng shì yī gè yǒumíng de zuòjiā le.", "vi": "Cậu còn nhớ Vương Hồng không? Mình đọc trên báo thấy bài về cô ấy, giờ đã thành nhà văn nổi tiếng rồi."},
+                    {"speaker": "Tiểu Hạ", "speaker_zh": "小夏", "zh": "听说她毕业后放弃了律师的工作，开始专门写小说，没想到她竟然成功了。", "py": "Tīngshuō tā bìyè hòu fàngqì le lǜshī de gōngzuò, kāishǐ zhuānmén xiě xiǎoshuō, méi xiǎngdào tā jìngrán chénggōng le.", "vi": "Nghe nói tốt nghiệp xong cô ấy bỏ nghề luật sư, chuyển hẳn sang viết tiểu thuyết, không ngờ lại thành công thật."},
+                    {"speaker": "Tiểu Lâm", "speaker_zh": "小林", "zh": "是啊，只有学会放弃，才能把自己的能力用到最该做的事情上，最后获得成功。", "py": "Shì a, zhǐyǒu xuéhuì fàngqì, cái néng bǎ zìjǐ de nénglì yòngdào zuì gāi zuò de shìqing shàng, zuìhòu huòdé chénggōng.", "vi": "Đúng thế, chỉ khi học được cách từ bỏ mới dồn năng lực vào việc nên làm nhất và thành công."},
+                    {"speaker": "Tiểu Hạ", "speaker_zh": "小夏", "zh": "每个人都有自己的特点，应该多了解自己，知道自己适合做什么，不适合做什么。", "py": "Měi gè rén dōu yǒu zìjǐ de tèdiǎn, yīnggāi duō liǎojiě zìjǐ, zhīdào zìjǐ shìhé zuò shénme, bú shìhé zuò shénme.", "vi": "Mỗi người có đặc điểm riêng, nên hiểu rõ bản thân để biết mình hợp làm gì và không hợp làm gì."},
+                    {"speaker": "Tiểu Lâm", "speaker_zh": "小林", "zh": "如果找到了正确的方法，再加上自己的努力，人们往往就能更容易地取得成功。", "py": "Rúguǒ zhǎodào le zhèngquè de fāngfǎ, zài jiāshàng zìjǐ de nǔlì, rénmen wǎngwǎng jiù néng gèng róngyì de qǔdé chénggōng.", "vi": "Nếu tìm đúng phương pháp cộng thêm nỗ lực của bản thân, người ta thường dễ thành công hơn."}
                 ]
             }
         ],
         "passages": [
             {
                 "id": "u9_p1",
-                "title_zh": "课文四 · 阳光总在风雨后",
-                "title_vi": "Bài đọc 1 · Sau cơn mưa trời lại sáng",
-                "grammar_tags": ["无论……都……", "即使……也……", "宝贵"],
-                "keywords": ["失败", "经历", "梦想", "彩虹"],
+                "title_zh": "课文四 · 想做什么就勇敢地去做",
+                "title_vi": "Bài khóa 4 · Muốn làm gì thì dũng cảm làm",
+                "grammar_tags": ["不管……还是……", "过程", "失败"],
+                "keywords": ["勇敢", "结果", "过程", "压力"],
                 "sentences": [
-                    {"zh": "没有人能够随随便便成功，通往梦想的路上总会遇到这样或那样的困难。", "py": "Méiyǒu rén nénggòu suísuíbiànbiàn chénggōng, tōngwǎng mèngxiǎng de lùshàng zǒng huì yùdào zhèyàng huò nàyàng de kùnnan.", "vi": "Không ai có thể thành công một cách tùy tiện, trên con đường đến ước mơ luôn gặp khó khăn này nọ."},
-                    {"zh": "当失败突然出现的时候，很多人容易怀疑自己，甚至选择在离成功只有一步时放弃。", "py": "Dāng shībài tūrán chūxiàn de shíhou, hěn duō rén róngyì huáiyí zìjǐ, shènzhì xuǎnzé zài lí chénggōng zhǐ yǒu yī bù shí fàngqì.", "vi": "Khi thất bại bất ngờ ập tới, nhiều người dễ nghi ngờ bản thân rồi chọn bỏ cuộc ngay khi chỉ cách thành công đúng một bước."},
-                    {"zh": "其实，每一次失败都是一次宝贵的经历，它能帮我们看清自己的不足，变得更加成熟。", "py": "Qíshí, měi yī cì shībài dōu shì yī cì bǎoguì de jīnglì, tā néng bāng wǒmen kànqīng zìjǐ de bùzú, biànde gèngjiā chéngshú.", "vi": "Thật ra mỗi lần thất bại đều là một trải nghiệm quý giá giúp ta nhìn rõ thiếu sót và trưởng thành hơn."},
-                    {"zh": "无论遇到多大的风雨，只要不放弃、一步一步坚持下去，最后总能看到美丽的阳光和彩虹。", "py": "Wúlùn yùdào duō dà de fēngyǔ, zhǐyào bù fàngqì, yī bù yī bù jiānchí xiàqù, zuìhòu zǒng néng kàndào měilì de yángguāng hé cǎihóng.", "vi": "Bất kể gặp mưa gió lớn đến đâu, chỉ cần không bỏ cuộc và kiên trì từng bước, cuối cùng chắc chắn sẽ thấy nắng ấm và cầu vồng."}
+                    {"zh": "如果你想做什么事情，那就勇敢地去做，不要担心结果，不要考虑会不会失败。", "py": "Rúguǒ nǐ xiǎng zuò shénme shìqing, nà jiù yǒnggǎn de qù zuò, búyào dānxīn jiéguǒ, búyào kǎolǜ huì bu huì shībài.", "vi": "Nếu bạn muốn làm điều gì thì hãy dũng cảm làm, đừng lo kết quả hay nghĩ xem có thất bại không."},
+                    {"zh": "要是太看重结果，往往就会给自己带来很多压力。", "py": "Yàoshi tài kànzhòng jiéguǒ, wǎngwǎng jiù huì gěi zìjǐ dài lái hěn duō yālì.", "vi": "Nếu quá đặt nặng kết quả thường sẽ tự tạo cho mình nhiều áp lực."},
+                    {"zh": "其实，只要我们真正努力过了，就不需要太关心结果。", "py": "Qíshí, zhǐyào wǒmen zhēnzhèng nǔlì guò le, jiù bù xūyào tài guānxīn jiéguǒ.", "vi": "Thật ra chỉ cần ta đã thực sự cố gắng rồi thì không cần quá bận tâm kết quả."},
+                    {"zh": "因为不管最后是成功还是失败，在努力的过程中，我们已经学到了很多东西。", "py": "Yīnwèi bùguǎn zuìhòu shì chénggōng háishì shībài, zài nǔlì de guòchéng zhōng, wǒmen yǐjīng xuédào le hěn duō dōngxi.", "vi": "Bởi dù cuối cùng thành hay bại, trong quá trình nỗ lực ta cũng đã học được rất nhiều điều."}
                 ],
-                "summary_vi": "Thất bại là trải nghiệm quý giá rèn bản lĩnh — kiên trì vượt qua thử thách sẽ gặt hái thành công xứng đáng.",
-                "summary_zh": "失败并不可怕，把挫折当作成长的经验，坚持到底就一定能迎来彩虹。"
+                "summary_vi": "Đừng quá lo kết quả hay thất bại; trong quá trình nỗ lực ta đã thu được nhiều kinh nghiệm quý.",
+                "summary_zh": "勇敢去做、别太看重结果；无论成败，努力的过程本身已让人收获满满。"
             },
             {
                 "id": "u9_p2",
-                "title_zh": "课文五 · 过程往往比结果更重要",
-                "title_vi": "Bài đọc 2 · Quá trình nhiều khi quý hơn kết quả",
-                "grammar_tags": ["通过", "终于", "收获"],
-                "keywords": ["过程", "结果", "自信", "鼓励"],
+                "title_zh": "课文五 · 阳光总在风雨后",
+                "title_vi": "Bài khóa 5 · Nắng luôn đến sau mưa gió",
+                "grammar_tags": ["通过", "面对", "积累"],
+                "keywords": ["困难", "态度", "经验", "彩虹"],
                 "sentences": [
-                    {"zh": "准备 HSK 考试的过程就像一次长跑，刚开始可能觉得生词很多、语法很难。", "py": "Zhǔnbèi HSK kǎoshì de guòchéng jiù xiàng yī cì chángpǎo, gāng kāishǐ kěnéng juéde shēngcí hěn duō, yǔfǎ hěn nán.", "vi": "Quá trình ôn thi HSK giống như một cuộc chạy đường dài, ban đầu có thể thấy nhiều từ mới và ngữ pháp khó."},
-                    {"zh": "但当你每天坚持听录音、写汉字、跟朋友用汉语聊天，你会发现自己一天比一天更有自信。", "py": "Dàn dāng nǐ měitiān jiānchí tīng lùyīn, xiě hànzì, gēn péngyou yòng Hànyǔ liáotiān, nǐ huì fāxiàn zìjǐ yī tiān bǐ yī tiān gèng yǒu zìxìn.", "vi": "Nhưng khi mỗi ngày bạn kiên trì nghe bài, luyện viết chữ Hán và trò chuyện bằng tiếng Trung, bạn sẽ thấy mình tự tin lên từng ngày."},
-                    {"zh": "等终于拿到好成绩那天，你就会明白：认真努力过的过程本身就是最大的收获。", "py": "Děng zhōngyú nádào hǎo chéngjì nà tiān, nǐ jiù huì míngbai: rènzhēn nǔlì guò de guòchéng běnshēn jiùshì zuì dà de shōuhuò.", "vi": "Đến ngày đạt điểm cao, bạn sẽ hiểu chính quá trình nỗ lực nghiêm túc đã là thu hoạch lớn nhất rồi."}
+                    {"zh": "每个人都希望成功，可是很多时候，在成功之前，我们会遇到许多困难。", "py": "Měi gè rén dōu xīwàng chénggōng, kěshì hěn duō shíhou, zài chénggōng zhīqián, wǒmen huì yùdào xǔduō kùnnan.", "vi": "Ai cũng mong thành công, nhưng nhiều lúc trước khi thành công ta sẽ gặp rất nhiều khó khăn."},
+                    {"zh": "面对困难，不同的人有不同的态度。普通人遇到困难时，经常选择放弃；而成功的人会想办法解决它。", "py": "Miànduì kùnnan, bùtóng de rén yǒu bùtóng de tàidù. Pǔtōngrén yùdào kùnnan shí, jīngcháng xuǎnzé fàngqì; ér chénggōng de rén huì xiǎng bànfǎ jiějué tā.", "vi": "Đối mặt khó khăn, mỗi người một thái độ: người thường hay chọn bỏ cuộc, người thành công tìm cách giải quyết."},
+                    {"zh": "他们知道，暂时的困难并不代表什么。只要勇敢地面对，认真总结失败的经验，从失败中不断积累，成功就会离我们越来越近。", "py": "Tāmen zhīdào, zànshí de kùnnan bìng bù dàibiǎo shénme. Zhǐyào yǒnggǎn de miànduì, rènzhēn zǒngjié shībài de jīngyàn, cóng shībài zhōng bùduàn jīlěi, chénggōng jiù huì lí wǒmen yuèláiyuè jìn.", "vi": "Họ biết khó khăn tạm thời không quyết định gì. Chỉ cần dũng cảm đối diện, đúc kết kinh nghiệm từ thất bại thì thành công sẽ ngày càng gần."},
+                    {"zh": "正所谓“阳光总在风雨后”，没有经历过风雨，又怎么能见到美丽的彩虹呢？", "py": "Zhèng suǒwèi “yángguāng zǒng zài fēngyǔ hòu”, méiyǒu jīnglì guò fēngyǔ, yòu zěnme néng jiàndào měilì de cǎihóng ne?", "vi": "Đúng như câu “Nắng luôn đến sau mưa gió”, chưa từng trải mưa gió sao thấy được cầu vồng tươi đẹp?"}
                 ],
-                "summary_vi": "Ôn HSK 4 như chạy bền: chính sự tiến bộ từng chút mỗi ngày là thành quả đáng tự hào nhất.",
-                "summary_zh": "学习语言的每一步坚持都在悄悄累积力量，过程本身就是最宝贵的收获。"
+                "summary_vi": "Khó khăn chỉ là tạm thời; biết giải quyết vấn đề và rút kinh nghiệm từ thất bại thì chắc chắn sẽ gặp thành công.",
+                "summary_zh": "阳光总在风雨后：勇敢面对暂时困难并总结失败经验，才能迎来彩虹与成功。"
             }
         ]
     },
@@ -604,60 +626,67 @@ BOOK_UNIT_TEXTS = {
         "dialogues": [
             {
                 "id": "u10_d1",
-                "title_zh": "课文一 · 周末对幸福的感受",
-                "title_vi": "Bài khóa 1 · Cảm nhận hạnh phúc ngày cuối tuần",
-                "setting_zh": "孙月在礼拜天抽空陪母亲散步聊天，感受平凡的快乐。",
-                "setting_vi": "Tôn Nguyệt dành ngày Chủ nhật đi dạo trò chuyện cùng mẹ.",
-                "grammar_tags": ["不过", "永远", "礼拜天"],
+                "title_zh": "课文一 · 孙月和王静聊生活情况",
+                "title_vi": "Bài khóa 1 · Tôn Nguyệt và Vương Tĩnh trò chuyện về cuộc sống",
+                "setting_zh": "孙月和王静聊周末逛街与照顾家人的生活情况。",
+                "setting_vi": "Tuy vất vả chăm sóc mẹ già và con nhỏ, Vương Tĩnh vẫn thấy rất hạnh phúc.",
+                "grammar_tags": ["不过", "永远", "方向"],
                 "turns": [
-                    {"speaker": "Mẹ", "speaker_zh": "母亲", "zh": "孙月，你平时工作这么忙，今天礼拜天好不容易有点儿空儿，怎么不多睡一会儿？", "py": "Sūn Yuè, nǐ píngshí gōngzuò zhème máng, jīntiān lǐbàitiān hǎobùróngyì yǒudiǎnr kòngr, zěnme bù duō shuì yīhuìr?", "vi": "Tôn Nguyệt, ngày thường con làm bận thế, hôm nay Chủ nhật mãi mới có chút thời gian rảnh sao không ngủ thêm lát nữa?"},
-                    {"speaker": "Tôn Nguyệt", "speaker_zh": "孙月", "zh": "平时我虽然挺忙的，不过我特别享受陪您买菜做饭、一起在阳台上喝茶聊天的时间。", "py": "Píngshí wǒ suīrán tǐng máng de, búguò wǒ tèbié xiǎngshòu péi nín mǎi cài zuòfàn, yīqǐ zài yángtái shàng hēchá liáotiān de shíjiān.", "vi": "Ngày thường con tuy bận thật, nhưng con rất tận hưởng khoảng thời gian đi chợ nấu cơm rồi uống trà trò chuyện với mẹ ở ban công."},
-                    {"speaker": "Mẹ", "speaker_zh": "母亲", "zh": "一家人平平安安、有说有笑地在一起，比什么都幸福！", "py": "Yī jiā rén píngpíng'ān'ān, yǒushuōyǒuxiào de zài yīqǐ, bǐ shénme dōu xìngfú!", "vi": "Cả nhà bình an, vui vẻ sum vầy bên nhau hạnh phúc hơn bất cứ điều gì!"}
+                    {"speaker": "Tôn Nguyệt", "speaker_zh": "孙月", "zh": "礼拜天有空儿吗？陪我去逛街怎么样？我想去给丈夫买个生日礼物。", "py": "Lǐbàitiān yǒu kòngr ma? Péi wǒ qù guàngjiē zěnmeyàng? Wǒ xiǎng qù gěi zhàngfu mǎi gè shēngrì lǐwù.", "vi": "Chủ nhật có rảnh không? Đi dạo phố với mình nhé, mình muốn mua quà sinh nhật cho chồng."},
+                    {"speaker": "Vương Tĩnh", "speaker_zh": "王静", "zh": "我可能去不了，最近事情多。", "py": "Wǒ kěnéng qù bu liǎo, zuìjìn shìqing duō.", "vi": "Mình có thể không đi được rồi, dạo này nhiều việc quá."},
+                    {"speaker": "Tôn Nguyệt", "speaker_zh": "孙月", "zh": "你最近是不是工作特别忙？", "py": "Nǐ zuìjìn shìbushì gōngzuò tèbié máng?", "vi": "Dạo này công việc cậu bận lắm à?"},
+                    {"speaker": "Vương Tĩnh", "speaker_zh": "王静", "zh": "我现在上有老，下有小。除了工作以外，家里还有母亲和儿子需要照顾。", "py": "Wǒ xiànzài shàng yǒu lǎo, xià yǒu xiǎo. Chúle gōngzuò yǐwài, jiā lǐ hái yǒu mǔqīn hé érzi xūyào zhàogù.", "vi": "Mình giờ trên có mẹ già, dưới có con nhỏ. Ngoài công việc còn phải chăm sóc mẹ và con trai ở nhà."},
+                    {"speaker": "Tôn Nguyệt", "speaker_zh": "孙月", "zh": "真是辛苦啊！你最近脸色不太好，是不是哪儿不舒服？要注意身体啊。", "py": "Zhēn shì xīnkǔ a! Nǐ zuìjìn liǎnsè bú tài hǎo, shìbushì nǎr bù shūfu? Yào zhùyì shēntǐ a.", "vi": "Vất vả thật đấy! Dạo này sắc mặt cậu không tốt lắm, có chỗ nào khó chịu à? Chú ý giữ sức khỏe nhé."},
+                    {"speaker": "Vương Tĩnh", "speaker_zh": "王静", "zh": "没事儿，谢谢！不过现在我很幸福，因为在母亲面前我可以做一个永远长不大的孩子；在孩子面前我又是个能照顾他的母亲，这让我有了努力的方向。", "py": "Méishìr, xièxie! Búguò xiànzài wǒ hěn xìngfú, yīnwèi zài mǔqīn miànqián wǒ kěyǐ zuò yī gè yǒngyuǎn zhǎng bu dà de háizi; zài háizi miànqián wǒ yòu shì gè néng zhàogù tā de mǔqīn, zhè ràng wǒ yǒu le nǔlì de fāngxiàng.", "vi": "Không sao đâu, cảm ơn cậu! Nhưng giờ mình thấy rất hạnh phúc, vì trước mặt mẹ mình mãi là đứa trẻ không lớn, còn trước con mình là người mẹ che chở cho nó — điều đó cho mình phương hướng cố gắng."}
                 ]
             },
             {
                 "id": "u10_d2",
-                "title_zh": "课文三 · 对未来方向的兴奋计划",
-                "title_vi": "Bài khóa 3 · Kế hoạch tương lai đầy hứng khởi",
-                "setting_zh": "王静和小林聊通过 HSK 4 级后读硕士或做翻译的理想。",
-                "setting_vi": "Vương Tĩnh và Tiểu Lâm chia sẻ dự định học thạc sĩ và làm biên phiên dịch.",
-                "grammar_tags": ["对……感兴趣", "不过", "兴奋"],
+                "title_zh": "课文三 · 小雨和小夏聊职业选择与幸福",
+                "title_vi": "Bài khóa 3 · Tiểu Vũ và Tiểu Hạ bàn chuyện chọn nghề và hạnh phúc",
+                "setting_zh": "小雨和小夏聊毕业后的职业选择。",
+                "setting_vi": "Hai người thảo luận giữa tiền lương và niềm vui trong công việc.",
+                "grammar_tags": ["在……看来", "关键", "躺"],
                 "turns": [
-                    {"speaker": "Tiểu Lâm", "speaker_zh": "小林", "zh": "你最近看着特别兴奋，是不是有什么好消息呀？", "py": "Nǐ zuìjìn kànzhe tèbié xīngfèn, shìbushì yǒu shénme hǎo xiāoxi ya?", "vi": "Dạo này trông cậu phấn khởi thế, có tin vui gì à?"},
-                    {"speaker": "Vương Tĩnh", "speaker_zh": "王静", "zh": "我申请的中文硕士项目被录取了！我对汉语和中国文化一直很感兴趣，以后想做一名优秀的翻译。", "py": "Wǒ shēnqǐng de Zhōngwén shuòshì xiàngmù bèi lùqǔ le! Wǒ duì Hànyǔ hé Zhōngguó wénhuà yīzhí hěn gǎn xìngqù, yǐhòu xiǎng zuò yī míng yōuxiù de fānyì.", "vi": "Chương trình thạc sĩ tiếng Trung mình nộp hồ sơ trúng tuyển rồi! Mình luôn thích tiếng Trung và văn hóa Trung Quốc, sau này muốn làm phiên dịch viên giỏi."},
-                    {"speaker": "Tiểu Lâm", "speaker_zh": "小林", "zh": "真为你高兴！只要选对了方向，做自己热爱的事业就是一种幸福。", "py": "Zhēn wèi nǐ gāoxìng! Zhǐyào xuǎn duì le fāngxiàng, zuò zìjǐ rè'ài de shìyè jiù shì yī zhǒng xìngfú.", "vi": "Mừng cho cậu thật sự! Chỉ cần chọn đúng hướng đi, làm công việc mình yêu thích chính là một niềm hạnh phúc."}
+                    {"speaker": "Tiểu Vũ", "speaker_zh": "小雨", "zh": "时间过得真快，马上就要毕业了。毕业后你打算做什么？", "py": "Shíjiān guò de zhēn kuài, mǎshàng jiù yào bìyè le. Bìyè hòu nǐ dǎsuàn zuò shénme?", "vi": "Thời gian trôi nhanh thật, sắp tốt nghiệp rồi. Ra trường cậu định làm gì?"},
+                    {"speaker": "Tiểu Hạ", "speaker_zh": "小夏", "zh": "我还没想好呢，正想听听你的建议。你觉得在选择职业时，收入重要吗？", "py": "Wǒ hái méi xiǎnghǎo ne, zhèng xiǎng tīngting nǐ de jiànyì. Nǐ juéde zài xuǎnzé zhíyè shí, shōurù zhòngyào ma?", "vi": "Mình chưa nghĩ xong, đang muốn nghe lời khuyên của cậu. Cậu thấy khi chọn nghề thu nhập có quan trọng không?"},
+                    {"speaker": "Tiểu Vũ", "speaker_zh": "小雨", "zh": "在我看来，赚钱多少不是最重要的，兴趣才是关键。只有做自己喜欢的事，才会觉得幸福，将来也会有更好的发展。", "py": "Zài wǒ kànlái, zhuànqián duōshao bú shì zuì zhòngyào de, xìngqù cái shì guānjiàn. Zhǐyǒu zuò zìjǐ xǐhuan de shì, cái huì juéde xìngfú, jiānglái yě huì yǒu gèng hǎo de fāzhǎn.", "vi": "Theo mình kiếm được bao nhiêu không phải quan trọng nhất, sở thích mới là then chốt. Chỉ làm việc mình thích mới thấy hạnh phúc và phát triển tốt."},
+                    {"speaker": "Tiểu Hạ", "speaker_zh": "小夏", "zh": "我也这么想。如果我带着热情去做自己喜欢的工作，就不会感到累。不过，现在什么东西都那么贵，生活压力太大了，没有钱也不会过得幸福啊！", "py": "Wǒ yě zhème xiǎng. Rúguǒ wǒ dàizhe rèqíng qù zuò zìjǐ xǐhuan de gōngzuò, jiù búhuì gǎndào lèi. Búguò, xiànzài shénme dōngxi dōu nàme guì, shēnghuó yālì tài dà le, méiyǒu qián yě búhuì guò de xìngfú a!", "vi": "Mình cũng nghĩ thế. Nhưng giờ thứ gì cũng đắt, áp lực cuộc sống lớn quá, không có tiền cũng chẳng hạnh phúc nổi đâu!"},
+                    {"speaker": "Tiểu Vũ", "speaker_zh": "小雨", "zh": "幸福其实很简单，它不是只要有钱就能买到的。我觉得工作结束回家后，洗个热水澡，然后躺在床上看看书，听听音乐，困了睡睡觉，就很幸福。", "py": "Xìngfú qíshí hěn jiǎndān, tā bú shì zhǐyào yǒu qián jiù néng mǎidào de. Wǒ juéde gōngzuò jiéshù huíjiā hòu, xǐ gè rèshuǐzǎo, ránhòu tǎng zài chuáng shàng kànkan shū, tīngting yīnyuè, kùn le shuì shuìjiào, jiù hěn xìngfú.", "vi": "Hạnh phúc thật ra đơn giản lắm, đâu phải có tiền là mua được. Tan làm về tắm nước nóng, nằm trên giường đọc sách nghe nhạc, buồn ngủ thì ngủ là hạnh phúc rồi."},
+                    {"speaker": "Tiểu Hạ", "speaker_zh": "小夏", "zh": "你说的也对。如果能找到一份自己既感兴趣，收入又不错的工作，那就最好了。", "py": "Nǐ shuō de yě duì. Rúguǒ néng zhǎodào yī fèn zìjǐ jì gǎn xìngqù, shōurù yòu búcuò de gōngzuò, nà jiù zuìhǎo le.", "vi": "Cậu nói cũng đúng. Nếu tìm được việc vừa hợp sở thích vừa thu nhập ổn thì tuyệt nhất."}
                 ]
             }
         ],
         "passages": [
             {
                 "id": "u10_p1",
-                "title_zh": "课文四 · 幸福的标准",
-                "title_vi": "Bài đọc 1 · Tiêu chuẩn của hạnh phúc",
-                "grammar_tags": ["不过", "与……有关", "往往"],
-                "keywords": ["幸福", "标准", "满足", "内心"],
+                "title_zh": "课文四 · 经济条件与幸福",
+                "title_vi": "Bài khóa 4 · Điều kiện kinh tế và hạnh phúc",
+                "grammar_tags": ["由于", "例如", "等"],
+                "keywords": ["经济", "条件", "富", "穷"],
                 "sentences": [
-                    {"zh": "到底什么是幸福？不同的人心里往往有不同的标准。", "py": "Dàodǐ shénme shì xìngfú? Bùtóng de rén xīn lǐ wǎngwǎng yǒu bùtóng de biāozhǔn.", "vi": "Rốt cuộc thế nào là hạnh phúc? Trong lòng mỗi người thường có một tiêu chuẩn khác nhau."},
-                    {"zh": "有的人觉得有花不完的钱、住大房子就是幸福；也有人觉得，身体健康、家人平安才最值得高兴。", "py": "Yǒude rén juéde yǒu huā bu wán de qián, zhù dà fángzi jiùshì xìngfú; yě yǒu rén juéde, shēntǐ jiànkāng, jiārén píng'ān cái zuì zhídé gāoxìng.", "vi": "Có người cho rằng có tiền tiêu không hết, ở nhà to là hạnh phúc; lại có người thấy cơ thể khỏe mạnh, gia đình bình an mới đáng quý nhất."},
-                    {"zh": "当然，生活离不开一定的经济条件，不过钱并不是衡量幸福的唯一标准。", "py": "Dāngrán, shēnghuó lí bu kāi yīdìng de jīngjì tiáojiàn, búguò qián bìng búshì héngliáng xìngfú de wéiyī biāozhǔn.", "vi": "Đương nhiên cuộc sống không thể thiếu điều kiện kinh tế nhất định, nhưng tiền không phải thước đo duy nhất của hạnh phúc."},
-                    {"zh": "只要学会知足、珍惜眼前拥有的一切，做自己喜欢的事，幸福其实一直就在我们身边。", "py": "Zhǐyào xuéhuì zhīzú, zhēnxī yǎnqián yōngyǒu de yīqiè, zuò zìjǐ xǐhuan de shì, xìngfú qíshí yīzhí jiù zài wǒmen shēnbiān.", "vi": "Chỉ cần biết đủ, trân trọng những gì mình đang có và làm điều mình yêu thích, hạnh phúc thật ra luôn ở ngay bên cạnh."}
+                    {"zh": "有的人希望穿得再好一些，房子再大一些，认为经济条件越好人就越幸福。", "py": "Yǒu de rén xīwàng chuān de zài hǎo yīxiē, fángzi zài dà yīxiē, rènwéi jīngjì tiáojiàn yuè hǎo rén jiù yuè xìngfú.", "vi": "Có người mong mặc đẹp hơn, nhà to hơn, cho rằng điều kiện kinh tế càng tốt càng hạnh phúc."},
+                    {"zh": "其实有很多富人过得并不愉快，而有些穷人却过得很快乐。", "py": "Qíshí yǒu hěn duō fùrén guò de bìng bù yúkuài, ér yǒuxiē qióngrén què guò de hěn kuàilè.", "vi": "Thật ra có nhiều người giàu sống chẳng vui vẻ, còn một số người nghèo lại sống rất hạnh phúc."},
+                    {"zh": "有钱不一定幸福，因为很多东西都是不能用钱买到的，例如时间、感情、生活经历等。", "py": "Yǒu qián bù yīdìng xìngfú, yīnwèi hěn duō dōngxi dōu shì bù néng yòng qián mǎidào de, lìrú shíjiān, gǎnqíng, shēnghuó jīnglì děng.", "vi": "Có tiền chưa chắc hạnh phúc vì nhiều thứ không mua được bằng tiền như thời gian, tình cảm, trải nghiệm sống..."},
+                    {"zh": "但是，从另外一个方面看，如果没钱，也很难过得幸福。当你生病了，如果由于缺钱而不能及时去看医生，你的健康都很难得到保证，就更别说幸福了。", "py": "Dànshì, cóng lìngwài yī gè fāngmiàn kàn, rúguǒ méi qián, yě hěn nán guò de xìngfú. Dāng nǐ shēngbìng le, rúguǒ yóuyú quē qián ér bù néng jíshí qù kàn yīshēng, nǐ de jiànkāng dōu hěn nán dédào bǎozhèng, jiù gèng bié shuō xìngfú le.", "vi": "Nhưng nhìn mặt khác, không có tiền cũng khó hạnh phúc: lúc ốm đau vì thiếu tiền mà không kịp đi khám thì sức khỏe còn khó đảm bảo, nói gì đến hạnh phúc."}
                 ],
-                "summary_vi": "Hạnh phúc không có khuôn mẫu cố định — vật chất cần thiết nhưng sự bình an, biết đủ và làm điều mình thích mới tạo nên hạnh phúc thật sự.",
-                "summary_zh": "幸福没有绝对的标准，金钱只是条件之一，知足、热爱生活与家人平安才是长久的快乐。"
+                "summary_vi": "Có tiền chưa chắc hạnh phúc vì nhiều thứ vô giá, nhưng thiếu tiền quá mức lại ảnh hưởng cả sức khỏe và hạnh phúc.",
+                "summary_zh": "有钱不一定幸福，因为时间感情无价；但没钱也难幸福，尤其是健康得不到保障时。"
             },
             {
                 "id": "u10_p2",
-                "title_zh": "课文五 · 把每天过得充实而温暖",
-                "title_vi": "Bài đọc 2 · Sống trọn vẹn và ấm áp mỗi ngày",
-                "grammar_tags": ["永远", "因此", "感谢"],
-                "keywords": ["充实", "感谢", "陪伴", "快乐"],
+                "title_zh": "课文五 · 什么是幸福",
+                "title_vi": "Bài khóa 5 · Thế nào là hạnh phúc",
+                "grammar_tags": ["只要……就……", "标准", "态度"],
+                "keywords": ["幸福", "答案", "理解", "态度"],
                 "sentences": [
-                    {"zh": "有时候幸福并不是等发生了惊天动地的大事才会到来，它就藏在平凡的每一天里。", "py": "Yǒushíhou xìngfú bìng búshì děng fāshēng le jīngtiāndòngdì de dàshì cái huì dàolái, tā jiù cáng zài píngfán de měi yī tiān lǐ.", "vi": "Đôi khi hạnh phúc không đợi chuyện gì thật lớn lao xảy ra mới tới, nó ẩn ngay trong từng ngày bình dị."},
-                    {"zh": "读完一本喜欢的书、学会了一句地道的汉语、跟朋友分享一块香甜的小饼干，都让人感到满足。", "py": "Dúwán yī běn xǐhuan de shū, xuéhuì le yī jù dìdào de Hànyǔ, gēn péngyou fēnxiǎng yī kuài xiāngtián de xiǎo bǐnggān, dōu ràng rén gǎndào mǎnzú.", "vi": "Đọc xong cuốn sách hay, học thêm được một câu tiếng Trung tự nhiên hay chia sẻ chiếc bánh ngọt với bạn bè đều khiến lòng thấy đủ đầy."},
-                    {"zh": "带着一颗感谢的心面对生活，幸福就会永远陪伴着你。", "py": "Dài zhe yī kē gǎnxiè de xīn miànduì shēnghuó, xìngfú jiù huì yǒngyuǎn péibàn zhe nǐ.", "vi": "Mang theo một trái tim biết ơn đối diện cuộc sống, hạnh phúc sẽ luôn đồng hành cùng bạn."}
+                    {"zh": "什么是幸福？有的人认为，工资高、能赚钱就是幸福；有的人认为，心情放松、身体健康才是幸福；也有人认为，能帮助别人就是一种幸福。", "py": "Shénme shì xìngfú? Yǒu de rén rènwéi, gōngzī gāo, néng zhuànqián jiùshì xìngfú; yǒu de rén rènwéi, xīnqíng fàngsōng, shēntǐ jiànkāng cái shì xìngfú; yě yǒu rén rènwéi, néng bāngzhù biérén jiùshì yī zhǒng xìngfú.", "vi": "Thế nào là hạnh phúc? Người nghĩ lương cao kiếm tiền giỏi; người nghĩ tâm trạng thoải mái, sức khỏe tốt; cũng có người thấy giúp đỡ được người khác là hạnh phúc."},
+                    {"zh": "还有人说，小时候幸福是一件东西，比如一块橡皮、一块糖，得到了就很幸福；长大后幸福是一种态度，生活的态度决定了我们幸福感的高低。", "py": "Hái yǒu rén shuō, xiǎoshíhou xìngfú shì yī jiàn dōngxi, bǐrú yī kuài xiàngpí, yī kuài táng, dédào le jiù hěn xìngfú; zhǎngdà hòu xìngfú shì yī zhǒng tàidù, shēnghuó de tàidù juédìng le wǒmen xìngfúgǎn de gāodī.", "vi": "Có người nói nhỏ hạnh phúc là một món đồ như cục tẩy, viên kẹo; lớn lên hạnh phúc là một thái độ sống."},
+                    {"zh": "那怎样才算是真正的幸福？其实，幸福并没有一个标准答案，每个人对幸福都有不同的理解。", "py": "Nà zěnyàng cái suànshì zhēnzhèng de xìngfú? Qíshí, xìngfú bìng méiyǒu yī gè biāozhǔn dá'àn, měi gè rén duì xìngfú dōu yǒu bùtóng de lǐjiě.", "vi": "Vậy thế nào mới là hạnh phúc thật sự? Thật ra hạnh phúc không có đáp án chuẩn, mỗi người có cách hiểu riêng."},
+                    {"zh": "不管你认为幸福是什么，只要你用心去找，就一定能发现它。", "py": "Bùguǎn nǐ rènwéi xìngfú shì shénme, zhǐyào nǐ yòngxīn qù zhǎo, jiù yīdìng néng fāxiàn tā.", "vi": "Dù bạn nghĩ hạnh phúc là gì, chỉ cần để tâm tìm kiếm nhất định sẽ thấy nó."}
                 ],
-                "summary_vi": "Hạnh phúc đến từ những niềm vui nhỏ mỗi ngày và lòng biết ơn với hành trình mình đang đi.",
-                "summary_zh": "学会在平凡的日常中感受满足与感恩，就能拥有永远陪伴自己的幸福。"
+                "summary_vi": "Hạnh phúc không có đáp án duy nhất; thuở nhỏ là món đồ nhận được, lớn lên là thái độ sống tích cực.",
+                "summary_zh": "幸福没有标准答案，小时候是件东西，长大后是种态度，用心就能发现。"
             }
         ]
     }
