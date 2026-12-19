@@ -524,18 +524,20 @@ body.focus-mode .main-canvas {
 .main-canvas {
   flex: 1;
   margin-left: var(--sidebar-w);
-  padding: 32px 36px 72px;
+  padding: 24px 28px 64px;
   min-width: 0;
 }
 
 .page-wrap {
-  max-width: 920px;
+  width: 100%;
+  max-width: 1280px;
   margin: 0 auto;
 }
 
 .focus-wrap {
-  max-width: 660px;
-  margin: 0 auto;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
 }
 
 .narrow-wrap {
@@ -1823,19 +1825,19 @@ details.clean-details summary::-webkit-details-marker { display: none; }
 }
 
 .textbook-card {
-  background: var(--bg-surface);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 24px 28px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 8px 4px 20px;
   display: flex;
   flex-direction: column;
   gap: 16px;
-  box-shadow: 0 1px 3px rgba(28, 27, 25, 0.04);
+  box-shadow: none;
 }
 
 .reader-sheet-head {
-  padding-bottom: 16px;
-  border-bottom: 1px solid #F0EDE7;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #E8E3D9;
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
@@ -2129,35 +2131,48 @@ details.clean-details summary::-webkit-details-marker { display: none; }
 }
 
 .wb-track-card {
-  background: var(--bg-surface);
-  border: 1px solid var(--border);
-  border-radius: 15px;
-  padding: 18px 20px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid #E8E3D9;
+  border-radius: 0;
+  padding: 18px 4px;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
+.wb-track-card:last-child { border-bottom: none; }
 
 .align-note-bar {
-  font-size: 13px;
+  font-size: 13.5px;
   line-height: 1.5;
   color: #5E5649;
-  background: #F6F3EC;
-  border: 1px solid #E5DFD3;
-  border-radius: 11px;
+  background: #F4F0E8;
+  border: none;
+  border-left: 3px solid #D4C8B4;
+  border-radius: 0 10px 10px 0;
   padding: 10px 14px;
 }
 
-/* Clean Minimal Speaking / Shadowing Studio (ELSA + Speechling + Du Chinese inspired) */
+/* Clean Minimal Open-Canvas Speaking / Shadowing Studio (Full Width, Borderless) */
 .speak-studio {
-  background: var(--bg-surface);
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  padding: 22px 26px;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 8px 4px 24px;
   display: flex;
   flex-direction: column;
   gap: 18px;
-  box-shadow: 0 1px 3px rgba(28, 27, 25, 0.04);
+  box-shadow: none;
+}
+
+/* Wide Reading & Writing cards inside #up-stage / #skill-stage */
+#up-stage > .card,
+#skill-stage > .card {
+  width: 100%;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: none;
 }
 
 .speak-topbar {
