@@ -1229,8 +1229,9 @@ def ingest_hsk4_curriculum(db_path: str | None = None, force: bool = False) -> d
         and u1_dls[0].get("audio_url")
         and len(u1_tx.get("workbook_audio") or []) == 3
         and bool((u1_tx.get("workbook_audio") or [{}])[0].get("questions"))
-        and len(u2_wb) >= 2
+        and len(u2_wb) >= 3
         and bool(u2_wb[1].get("questions"))
+        and bool(u2_wb[2].get("questions"))
     )
     if (
         existing_vocab > 0

@@ -1148,9 +1148,12 @@ const HSK4Views = {
                         }
                         return `
                           <div class="wb-q-item" data-qi="${qi}" data-type="mcq" data-ans="${q.answer}">
-                            <div class="wb-q-top">
-                              <span class="wb-q-num">${q.num}.</span>
-                              <div class="wb-mcq-grid">
+                            <div class="wb-q-top" style="align-items:flex-start; flex-direction:column; gap:8px">
+                              <div class="row-gap" style="gap:8px; width:100%">
+                                <span class="wb-q-num">${q.num}.</span>
+                                ${q.question ? `<span class="wb-q-stmt">${Components.esc(isZh ? `问：${q.question}` : `Câu hỏi: ${q.question}`)}</span>` : ""}
+                              </div>
+                              <div class="wb-mcq-grid" style="width:100%">
                                 ${(q.options || [])
                                   .map(
                                     (opt, oi) =>
@@ -1159,6 +1162,14 @@ const HSK4Views = {
                                   .join("")}
                               </div>
                             </div>
+                            ${
+                              q.explain_vi || q.explain_zh || q.transcript
+                                ? `<div class="wb-q-meta" hidden>
+                                     ${q.explain_vi || q.explain_zh ? `<div class="wb-q-exp">${Components.esc(isZh ? q.explain_zh || "" : q.explain_vi || "")}</div>` : ""}
+                                     ${q.transcript ? `<details class="wb-q-tr"><summary>${isZh ? "听力原文" : "Lời thoại gốc (transcript)"}</summary><p style="white-space:pre-line">${Components.esc(q.transcript)}</p></details>` : ""}
+                                   </div>`
+                                : ""
+                            }
                           </div>`;
                       })
                       .join("")}
