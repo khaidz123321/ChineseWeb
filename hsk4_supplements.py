@@ -8,44 +8,50 @@ Complete Textbook Supplements for 《HSK标准教程 4上》 (Giáo trình chu�
 MISSING_DIALOGUES = {
     1: (1, {
         "id": "u1_d_k2",
-        "title_zh": "课文二 · 幽默的丈夫与共同生活",
-        "title_vi": "Bài khóa 2 · Người chồng hài hước và cuộc sống chung",
-        "setting_zh": "王静和孙月聊丈夫性格幽默、结婚多年依然很幸福。",
-        "setting_vi": "Vương Tĩnh kể với Tôn Nguyệt về tính cách hài hước của chồng mình.",
-        "grammar_tags": ["即使……也……", "从来", "吸引"],
+        "title_zh": "课文二 · 王静跟李老师聊她要结婚的事情",
+        "title_vi": "Bài khóa 2 · Vương Tĩnh kể với thầy Lý chuyện cô sắp kết hôn",
+        "setting_zh": "王静跟李老师聊她要结婚的事情。",
+        "setting_vi": "Vương Tĩnh trò chuyện với thầy Lý về việc cô sắp kết hôn.",
+        "grammar_tags": ["从来", "最好", "共同"],
         "turns": [
-            {"speaker": "Tôn Nguyệt", "speaker_zh": "孙月", "zh": "你和李进结婚快十年了吧？看你们每天都这么开心，真让人羡慕！", "py": "Nǐ hé Lǐ Jìn jiéhūn kuài shí nián le ba? Kàn nǐmen měitiān dōu zhème kāixīn, zhēn ràng rén xiànmù!", "vi": "Cậu với Lý Tiến cưới nhau sắp 10 năm rồi nhỉ? Nhìn hai người ngày nào cũng vui vẻ thế, thật đáng ngưỡng mộ!"},
-            {"speaker": "Vương Tĩnh", "speaker_zh": "王静", "zh": "两个人共同生活，不仅需要浪漫的爱情，更需要性格上互相吸引。", "py": "Liǎng gè rén gòngtóng shēnghuó, bùjǐn xūyào làngmàn de àiqíng, gèng xūyào xìnggé shàng hùxiāng xīyǐn.", "vi": "Hai người sống chung với nhau không chỉ cần tình yêu lãng mạn mà càng cần thu hút nhau về tính cách."},
-            {"speaker": "Tôn Nguyệt", "speaker_zh": "孙月", "zh": "我记得李进平时挺爱开玩笑的，跟他在一起肯定不会觉得无聊。", "py": "Wǒ jìde Lǐ Jìn píngshí tǐng ài kāi wánxiào de, gēn tā zài yīqǐ kěndìng búhuì juéde wúliáo.", "vi": "Mình nhớ bình thường Lý Tiến rất hay nói đùa, ở cạnh anh ấy chắc chắn chẳng bao giờ thấy chán."},
-            {"speaker": "Vương Tĩnh", "speaker_zh": "王静", "zh": "是啊，我丈夫是个很幽默的人。即使是很普通的小事，从他嘴里说出来也会变得很有意思，在我难过的时候他总有办法让我高兴起来。", "py": "Shì a, wǒ zhàngfu shì gè hěn yōumò de rén. Jíshǐ shì hěn pǔtōng de xiǎoshì, cóng tā zuǐ lǐ shuō chūlái yě huì biànde hěn yǒu yìsi, zài wǒ nánguò de shíhou tā zǒng yǒu bànfǎ ràng wǒ gāoxìng qǐlái.", "vi": "Đúng thế, chồng mình rất hài hước. Cho dù là chuyện nhỏ rất bình thường, qua miệng anh ấy kể cũng thành thú vị, lúc mình buồn anh ấy luôn có cách làm mình vui lên."}
+            {"speaker": "Vương Tĩnh", "speaker_zh": "王静", "zh": "李老师，我下个月五号就要结婚了。", "py": "Lǐ lǎoshī, wǒ xià gè yuè wǔ hào jiù yào jiéhūn le.", "vi": "Thầy Lý ơi, mùng 5 tháng sau là em kết hôn rồi ạ."},
+            {"speaker": "Thầy Lý", "speaker_zh": "李老师", "zh": "你是在开玩笑吧？你们不是才认识一个月？", "py": "Nǐ shì zài kāi wánxiào ba? Nǐmen búshì cái rènshi yī gè yuè?", "vi": "Em đang đùa đấy à? Chẳng phải hai đứa mới quen nhau có một tháng sao?"},
+            {"speaker": "Vương Tĩnh", "speaker_zh": "王静", "zh": "虽然我们认识的时间不长，但我从来没这么快乐过。", "py": "Suīrán wǒmen rènshi de shíjiān bù cháng, dàn wǒ cónglái méi zhème kuàilè guò.", "vi": "Tuy thời gian tụi em quen nhau chưa lâu nhưng em chưa bao giờ vui đến thế ạ."},
+            {"speaker": "Thầy Lý", "speaker_zh": "李老师", "zh": "两个人在一起，最好能有共同的兴趣和爱好。", "py": "Liǎng gè rén zài yīqǐ, zuìhǎo néng yǒu gòngtóng de xìngqù hé àihào.", "vi": "Hai người ở bên nhau tốt nhất là có sở thích và đam mê chung."},
+            {"speaker": "Vương Tĩnh", "speaker_zh": "王静", "zh": "我们有很多共同的爱好，经常一起打球、唱歌、做菜。", "py": "Wǒmen yǒu hěn duō gòngtóng de àihào, jīngcháng yīqǐ dǎqiú, chànggē, zuòcài.", "vi": "Tụi em có rất nhiều sở thích chung, thường xuyên cùng nhau chơi bóng, hát hò, nấu ăn ạ."},
+            {"speaker": "Thầy Lý", "speaker_zh": "李老师", "zh": "看来你真的找到适合你的人了。祝你们幸福！", "py": "Kànlái nǐ zhēn de zhǎodào shìhé nǐ de rén le. Zhù nǐmen xìngfú!", "vi": "Xem ra em thực sự tìm đúng người hợp với mình rồi. Chúc hai đứa hạnh phúc!"}
         ]
     }),
     2: (1, {
         "id": "u2_d_k2",
-        "title_zh": "课文二 · 星期天的同学聚会",
-        "title_vi": "Bài khóa 2 · Buổi họp lớp ngày Chủ nhật",
-        "setting_zh": "小李跟小林在电话里聊周末老同学聚会的准备情况。",
-        "setting_vi": "Tiểu Lý và Tiểu Lâm bàn qua điện thoại về buổi họp lớp Chủ nhật.",
-        "grammar_tags": ["差不多", "专门", "几乎"],
+        "title_zh": "课文二 · 小李跟小林聊同学聚会的事情",
+        "title_vi": "Bài khóa 2 · Tiểu Lý và Tiểu Lâm nói chuyện về buổi họp lớp",
+        "setting_zh": "小李跟小林聊同学聚会的事情。",
+        "setting_vi": "Tiểu Lý và Tiểu Lâm trò chuyện về buổi họp lớp Chủ nhật.",
+        "grammar_tags": ["差不多", "专门", "麻烦"],
         "turns": [
-            {"speaker": "Tiểu Lâm", "speaker_zh": "小林", "zh": "星期天咱们班同学聚会，你联系得怎么样了？能来多少人？", "py": "Xīngqītiān zánmen bān tóngxué jùhuì, nǐ liánxì de zěnmeyàng le? Néng lái duōshao rén?", "vi": "Chủ nhật này lớp mình họp lớp, cậu liên hệ thế nào rồi? Đến được bao nhiêu người?"},
-            {"speaker": "Tiểu Lý", "speaker_zh": "小李", "zh": "差不多一半儿吧。张远听说大家聚会，还专门从国外飞回来呢！", "py": "Chàbuduō yībànr ba. Zhāng Yuǎn tīngshuō dàjiā jùhuì, hái zhuānmén cóng guówài fēi huílái ne!", "vi": "Khoảng một nửa đấy. Trương Viễn nghe tin họp lớp còn bay riêng từ nước ngoài về cơ!"},
-            {"speaker": "Tiểu Lâm", "speaker_zh": "小林", "zh": "真让人感动！算起来我们毕业几乎快十年了，好多同学一直没见过面。", "py": "Zhēn ràng rén gǎndòng! Suàn qǐlái wǒmen bìyè jīhū kuài shí nián le, hǎoduō tóngxué yīzhí méi jiànguò miàn.", "vi": "Thật cảm động! Tính ra tụi mình tốt nghiệp gần 10 năm rồi, bao nhiêu bạn suốt từ đó chưa gặp lại."},
-            {"speaker": "Tiểu Lý", "speaker_zh": "小李", "zh": "是啊，聚会地点就定在学校旁边那家老饭店，星期天下午五点准时见！", "py": "Shì a, jùhuì dìdiǎn jiù dìng zài xuéxiào pángbiān nà jiā lǎo fàndiàn, xīngqītiān xiàwǔ wǔ diǎn zhǔnshí jiàn!", "vi": "Ừ, địa điểm chốt ở nhà hàng quen cạnh trường nhé, 5 giờ chiều Chủ nhật gặp đúng giờ!"}
+            {"speaker": "Tiểu Lý", "speaker_zh": "小李", "zh": "星期天同学聚会，你能来吗？", "py": "Xīngqītiān tóngxué jùhuì, nǐ néng lái ma?", "vi": "Chủ nhật này họp lớp, cậu đến được không?"},
+            {"speaker": "Tiểu Lâm", "speaker_zh": "小林", "zh": "能来。班里同学你联系得怎么样了？来多少人？", "py": "Néng lái. Bān lǐ tóngxué nǐ liánxì de zěnmeyàng le? Lái duōshao rén?", "vi": "Đến được chứ. Các bạn trong lớp cậu liên hệ thế nào rồi? Bao nhiêu người tới?"},
+            {"speaker": "Tiểu Lý", "speaker_zh": "小李", "zh": "差不多一半儿吧，张远还专门从国外飞回来呢。", "py": "Chàbuduō yībànr ba, Zhāng Yuǎn hái zhuānmén cóng guówài fēi huílái ne.", "vi": "Khoảng một nửa đấy, Trương Viễn còn bay riêng từ nước ngoài về cơ."},
+            {"speaker": "Tiểu Lâm", "speaker_zh": "小林", "zh": "是吗？毕业都快十年了，真想大家啊！对了，今天早上，我在地铁站遇到了王静，她毕业后就去上海工作了，她这次是来旅游的。", "py": "Shì ma? Bìyè dōu kuài shí nián le, zhēn xiǎng dàjiā a! Duìle, jīntiān zǎoshang, wǒ zài dìtiězhàn yùdào le Wáng Jìng, tā bìyè hòu jiù qù Shànghǎi gōngzuò le, tā zhè cì shì lái lǚyóu de.", "vi": "Thế à? Tốt nghiệp gần 10 năm rồi, nhớ mọi người quá! À đúng rồi, sáng nay mình gặp Vương Tĩnh ở ga tàu điện ngầm, ra trường xong cậu ấy vào Thượng Hải làm, lần này ra đây du lịch."},
+            {"speaker": "Tiểu Lý", "speaker_zh": "小李", "zh": "那太好了！麻烦你跟她联系一下，请她一起来参加同学聚会。聚会就在学校门口那个饭店，六点半。别迟到啊！", "py": "Nà tài hǎo le! Máfan nǐ gēn tā liánxì yīxià, qǐng tā yīqǐ lái cānjiā tóngxué jùhuì. Jùhuì jiù zài xuéxiào ménkǒu nàge fàndiàn, liù diǎn bàn. Bié chídào a!", "vi": "Thế thì tuyệt quá! Phiền cậu liên hệ mời cậu ấy đi họp lớp cùng luôn nhé. Họp lớp ở nhà hàng ngay cổng trường, 6 giờ rưỡi. Đừng đến muộn đấy!"},
+            {"speaker": "Tiểu Lâm", "speaker_zh": "小林", "zh": "放心吧。星期天六点半见。", "py": "Fàngxīn ba. Xīngqītiān liù diǎn bàn jiàn.", "vi": "Yên tâm đi. 6 giờ rưỡi Chủ nhật gặp nhé."}
         ]
     }),
     3: (1, {
         "id": "u3_d_k2",
-        "title_zh": "课文二 · 负责公司这次招聘",
-        "title_vi": "Bài khóa 2 · Phụ trách đợt tuyển dụng của công ty",
-        "setting_zh": "马经理和小林聊这次公司招聘工作的安排与应聘材料。",
-        "setting_vi": "Giám đốc Mã trao đổi với Tiểu Lâm về việc phụ trách tuyển dụng.",
-        "grammar_tags": ["本来", "另外", "符合"],
+        "title_zh": "课文二 · 马经理和小林聊招聘的事情",
+        "title_vi": "Bài khóa 2 · Giám đốc Mã và Tiểu Lâm nói chuyện về việc tuyển dụng",
+        "setting_zh": "马经理和小林聊招聘的事情。",
+        "setting_vi": "Giám đốc Mã trao đổi với Tiểu Lâm về đợt tuyển dụng.",
+        "grammar_tags": ["本来", "应聘", "符合"],
         "turns": [
-            {"speaker": "Giám đốc Mã", "speaker_zh": "马经理", "zh": "小林，这次招聘不是小李负责的吗？怎么变成你在整理应聘材料了？", "py": "Xiǎo Lín, zhè cì zhāopìn búshì Xiǎo Lǐ fùzé de ma? Zěnme biànchéng nǐ zài zhěnglǐ yìngpìn cáiliào le?", "vi": "Tiểu Lâm, đợt tuyển dụng này chẳng phải Tiểu Lý phụ trách sao? Sao lại thành cậu đang sắp xếp hồ sơ ứng tuyển thế?"},
-            {"speaker": "Tiểu Lâm", "speaker_zh": "小林", "zh": "本来是小李负责的，但是他前天突然生病住院了，所以就交给我来做了。", "py": "Běnlái shì Xiǎo Lǐ fùzé de, dànshì tā qiántiān tūrán shēngbìng zhùyuàn le, suǒyǐ jiù jiāogěi wǒ lái zuò le.", "vi": "Vốn dĩ là Tiểu Lý phụ trách, nhưng hôm kia cậu ấy đột nhiên ốm nhập viện nên bàn giao lại cho em làm ạ."},
-            {"speaker": "Giám đốc Mã", "speaker_zh": "马经理", "zh": "原来是这样。这次来应聘的人多不多？有符合我们要求的吗？", "py": "Yuánlái shì zhèyàng. Zhè cì lái yìngpìn de rén duō bu duō? Yǒu fúhé wǒmen yāoqiú de ma?", "vi": "Thì ra là vậy. Đợt này người tới ứng tuyển có đông không? Có ai đáp ứng yêu cầu của mình không?"},
-            {"speaker": "Tiểu Lâm", "speaker_zh": "小林", "zh": "一共收到了三十多份简历。其中有两个学法律专业的毕业生能力挺强的，另外外语水平也不错，我已经通知他们明天上午来面试了。", "py": "Yīgòng shōudào le sānshí duō fèn jiǎnlì. Qízhōng yǒu liǎng gè xué fǎlǜ zhuānyè de bìyèshēng nénglì tǐng qiáng de, lìngwài wàiyǔ shuǐpíng yě búcuò, wǒ yǐjīng tōngzhī tāmen míngtiān shàngwǔ lái miànshì le.", "vi": "Tổng cộng nhận được hơn 30 hồ sơ ạ. Trong đó có 2 bạn tốt nghiệp ngành luật năng lực khá mạnh, ngoài ra ngoại ngữ cũng tốt, em đã báo họ sáng mai tới phỏng vấn rồi."}
+            {"speaker": "Giám đốc Mã", "speaker_zh": "马经理", "zh": "小林，这次招聘不是小李负责吗？", "py": "Xiǎo Lín, zhè cì zhāopìn búshì Xiǎo Lǐ fùzé ma?", "vi": "Tiểu Lâm, đợt tuyển dụng này chẳng phải Tiểu Lý phụ trách sao?"},
+            {"speaker": "Tiểu Lâm", "speaker_zh": "小林", "zh": "本来是小李负责的，但是他突然生病住院了，所以就交给我来做了。", "py": "Běnlái shì Xiǎo Lǐ fùzé de, dànshì tā tūrán shēngbìng zhùyuàn le, suǒyǐ jiù jiāogěi wǒ lái zuò le.", "vi": "Vốn dĩ là Tiểu Lý phụ trách, nhưng anh ấy đột nhiên ốm nhập viện nên bàn giao lại cho em làm ạ."},
+            {"speaker": "Giám đốc Mã", "speaker_zh": "马经理", "zh": "哦，这次应聘的人多吗？", "py": "Ó, zhè cì yìngpìn de rén duō ma?", "vi": "Ồ, đợt này người ứng tuyển có đông không?"},
+            {"speaker": "Tiểu Lâm", "speaker_zh": "小林", "zh": "经理，这次来应聘的一共有15人。经过笔试和面试，有两个不错，这是他们的材料，你看看。", "py": "Jīnglǐ, zhè cì lái yìngpìn de yīgòng yǒu shíwǔ rén. Jīngguò bǐshì hé miànshì, yǒu liǎng gè búcuò, zhè shì tāmen de cáiliào, nǐ kànkan.", "vi": "Thưa giám đốc, đợt này tổng cộng có 15 người ứng tuyển. Qua thi viết và phỏng vấn có 2 người khá ổn, đây là hồ sơ của họ, anh xem qua ạ."},
+            {"speaker": "Giám đốc Mã", "speaker_zh": "马经理", "zh": "这两个人的能力都比较符合我们的要求。你通知他们下周一上午九点来我办公室吧。", "py": "Zhè liǎng gè rén de nénglì dōu bǐjiào fúhé wǒmen de yāoqiú. Nǐ tōngzhī tāmen xià zhōuyī shàngwǔ jiǔ diǎn lái wǒ bàngōngshì ba.", "vi": "Năng lực cả hai người này đều khá đáp ứng yêu cầu của mình. Em báo họ 9 giờ sáng thứ Hai tuần sau tới văn phòng anh nhé."},
+            {"speaker": "Tiểu Lâm", "speaker_zh": "小林", "zh": "好的，那我马上跟他们联系。", "py": "Hǎo de, nà wǒ mǎshàng gēn tāmen liánxì.", "vi": "Vâng ạ, em sẽ liên hệ với họ ngay."}
         ]
     }),
     4: (2, {
@@ -151,54 +157,54 @@ MISSING_DIALOGUES = {
 
 # Interactive Comprehension Questions (根据课文内容回答问题) for all 50 texts (keyed by text id)
 TEXT_QUESTIONS = {
-    # Unit 1
+    # Unit 1 (Aligned verbatim to 《HSK标准教程 4上》 Lesson 1)
     "u1_d1": [
-        {"q_zh": "王静和男朋友李进是怎么认识的？", "q_vi": "Vương Tĩnh và bạn trai Lý Tiến quen nhau trong dịp nào?", "options_zh": ["在一场学校足球比赛上", "在同一个班上法律课", "在公司面试的时候"], "options_vi": ["Trong một trận bóng đá ở trường", "Học cùng lớp môn Luật", "Trong buổi phỏng vấn ở công ty"], "answer_idx": 0},
-        {"q_zh": "他们俩在一起为什么从来不吵架？", "q_vi": "Vì sao hai người họ ở bên nhau chưa từng cãi nhau?", "options_zh": ["性格很合适，有很多共同爱好", "平时很少见面说话", "两个人都非常害羞"], "options_vi": ["Tính cách hợp nhau và có nhiều sở thích chung", "Bình thường ít gặp mặt nói chuyện", "Cả hai đều rất nhút nhát"], "answer_idx": 0},
+        {"q_zh": "王静和男朋友李进是怎么认识的？", "q_vi": "Vương Tĩnh và bạn trai Lý Tiến quen nhau trong dịp nào?", "options_zh": ["在一次足球比赛中认识的", "在同一个法律班认识的", "在朋友家里认识的"], "options_vi": ["Trong một trận đấu bóng đá", "Trong cùng lớp học luật", "Ở nhà một người bạn"], "answer_idx": 0},
+        {"q_zh": "王静为什么喜欢李进？", "q_vi": "Vì sao Vương Tĩnh thích Lý Tiến?", "options_zh": ["他不仅足球踢得好，性格也不错", "他学的是法律专业", "他和王静是同班同学"], "options_vi": ["Anh ấy không những đá bóng giỏi mà tính cách cũng tốt", "Anh ấy học chuyên ngành luật", "Anh ấy là bạn cùng lớp với Vương Tĩnh"], "answer_idx": 0},
     ],
     "u1_d_k2": [
-        {"q_zh": "王静的丈夫是个什么样的人？", "q_vi": "Chồng của Vương Tĩnh là người có tính cách như thế nào?", "options_zh": ["非常幽默，总能让她开心", "脾气很急，不爱说话", "每天只顾着加班赚钱"], "options_vi": ["Rất hài hước, luôn biết làm cô vui lên", "Tính nóng nảy, ít nói", "Suốt ngày chỉ mải tăng ca kiếm tiền"], "answer_idx": 0},
+        {"q_zh": "王静和男朋友认识多久了？什么时候结婚？", "q_vi": "Vương Tĩnh và bạn trai quen nhau bao lâu và khi nào kết hôn?", "options_zh": ["才认识一个月，下个月五号结婚", "认识快十年了，今年六月结婚", "认识一年了，明年春节结婚"], "options_vi": ["Mới quen một tháng, mùng 5 tháng sau kết hôn", "Quen gần 10 năm, tháng 6 năm nay cưới", "Quen 1 năm, Tết năm sau cưới"], "answer_idx": 0},
     ],
     "u1_d2": [
-        {"q_zh": "李老师认为结婚多年后最重要的是什么？", "q_vi": "Cô Lý cho rằng sau nhiều năm kết hôn điều gì quan trọng nhất?", "options_zh": ["学会接受对方的缺点并互相理解", "每天都送昂贵的礼物", "永远保持刚认识时的新鲜感"], "options_vi": ["Học cách chấp nhận khuyết điểm và thấu hiểu nhau", "Ngày nào cũng tặng quà đắt tiền", "Luôn giữ cảm giác mới lạ như lúc mới quen"], "answer_idx": 0},
+        {"q_zh": "李老师认为两个人在一起时间长了，怎样才能更好地生活？", "q_vi": "Thầy Lý cho rằng khi ở cạnh nhau lâu, làm sao để chung sống tốt hơn?", "options_zh": ["只有接受了对方的缺点", "只要每天保持新鲜感", "尽量少见面聊天"], "options_vi": ["Phải chấp nhận khuyết điểm của đối phương", "Chỉ cần ngày nào cũng giữ cảm giác mới lạ", "Cố gắng ít gặp nhau trò chuyện"], "answer_idx": 0},
     ],
     "u1_p1": [
-        {"q_zh": "对于工作忙碌的中年人来说，什么是浪漫？", "q_vi": "Đối với người trung niên bận rộn, điều gì chính là sự lãng mạn?", "options_zh": ["加班晚归时家里亮着灯、桌上有热晚饭", "每天收到鲜花和情话", "经常去国外旅游"], "options_vi": ["Tăng ca về khuya nhà còn sáng đèn, trên bàn có cơm nóng", "Mỗi ngày nhận hoa tươi và lời ngọt ngào", "Thường xuyên đi du lịch nước ngoài"], "answer_idx": 0},
+        {"q_zh": "中年人觉得什么是浪漫？", "q_vi": "Người trung niên thấy điều gì là lãng mạn?", "options_zh": ["即使加班到零点，到家时家里也还亮着灯", "她想要月亮时不会给她星星", "每天一起唱歌做菜"], "options_vi": ["Dù tăng ca tới 12 giờ đêm về nhà vẫn còn đèn sáng", "Khi cô ấy muốn mặt trăng thì không đưa ngôi sao", "Ngày nào cũng cùng hát và nấu ăn"], "answer_idx": 0},
     ],
     "u1_p2": [
-        {"q_zh": "根据短文，找伴侣比外表更重要的是什么？", "q_vi": "Theo đoạn văn, khi tìm bạn đời điều gì quan trọng hơn ngoại hình?", "options_zh": ["双方性格合适，懂得站在对方角度想问题", "收入比自己高很多", "完全没有任何缺点"], "options_vi": ["Tính cách đôi bên hợp nhau, biết nghĩ từ góc độ đối phương", "Thu nhập cao hơn mình thật nhiều", "Hoàn toàn không có khuyết điểm nào"], "answer_idx": 0},
+        {"q_zh": "课文五里的“我丈夫”是个什么样的人？", "q_vi": "Người chồng trong Bài khóa 5 có tính cách thế nào?", "options_zh": ["很幽默，脾气也不错", "经常因为小事红脸", "性格非常严肃"], "options_vi": ["Rất hài hước và tính tình cũng tốt", "Thường đỏ mặt cãi nhau vì chuyện nhỏ", "Tính cách rất nghiêm nghị"], "answer_idx": 0},
     ],
-    # Unit 2
+    # Unit 2 (Aligned verbatim to 《HSK标准教程 4上》 Lesson 2)
     "u2_d1": [
-        {"q_zh": "小林和小夏毕业以后大概多久没见面了？", "q_vi": "Tiểu Lâm và Tiểu Hạ tốt nghiệp xong khoảng bao lâu chưa gặp mặt?", "options_zh": ["差不多五年", "刚刚半年", "二十多年"], "options_vi": ["Khoảng gần 5 năm", "Mới nửa năm", "Hơn 20 năm"], "answer_idx": 0},
+        {"q_zh": "马克和他新交的中国朋友是在哪儿认识的？", "q_vi": "Marco và người bạn Trung Quốc mới quen nhau ở đâu?", "options_zh": ["在图书馆认识的", "在足球场认识的", "在地铁站认识的"], "options_vi": ["Ở thư viện", "Ở sân bóng đá", "Ở ga tàu điện ngầm"], "answer_idx": 0},
     ],
     "u2_d_k2": [
-        {"q_zh": "为了参加星期天的同学聚会，张远做了什么？", "q_vi": "Để dự buổi họp lớp Chủ nhật, Trương Viễn đã làm gì?", "options_zh": ["专门从国外飞回来", "提前定了电影票", "在家里做了一桌菜"], "options_vi": ["Bay riêng từ nước ngoài về", "Đặt trước vé xem phim", "Nấu một bàn tiệc tại nhà"], "answer_idx": 0},
+        {"q_zh": "小林今天早上在地铁站遇到了谁？", "q_vi": "Sáng nay Tiểu Lâm tình cờ gặp ai ở ga tàu điện ngầm?", "options_zh": ["王静（从上海来旅游）", "张远（从国外飞回来）", "李老师"], "options_vi": ["Vương Tĩnh (từ Thượng Hải ra du lịch)", "Trương Viễn (từ nước ngoài bay về)", "Thầy Lý"], "answer_idx": 0},
     ],
     "u2_d2": [
-        {"q_zh": "王静和李小丽性格不同，为什么关系还这么好？", "q_vi": "Vương Tĩnh và Lý Tiểu Lệ khác tính cách nhưng sao vẫn thân nhau?", "options_zh": ["李小丽有耐心又幽默，两人互相理解帮助", "她们每天都在一起逛街", "她们从来没有不同意见"], "options_vi": ["Tiểu Lệ kiên nhẫn, hài hước và hai người hiểu, giúp đỡ nhau", "Họ đi dạo phố cùng nhau mỗi ngày", "Họ chưa bao giờ có ý kiến khác nhau"], "answer_idx": 0},
+        {"q_zh": "孙月看到照片后打算一会儿做什么？", "q_vi": "Sau khi xem ảnh, Tôn Nguyệt định lát nữa làm gì?", "options_zh": ["给去南方工作的大学好朋友打个电话", "买一张去南方的机票", "重新拍一张照片"], "options_vi": ["Gọi điện cho bạn thân thời đại học ở miền Nam", "Mua vé máy bay vào miền Nam", "Chụp lại một tấm ảnh mới"], "answer_idx": 0},
     ],
     "u2_p1": [
-        {"q_zh": "真正的朋友在你遇到困难时会怎么做？", "q_vi": "Người bạn chân chính sẽ làm gì khi bạn gặp khó khăn?", "options_zh": ["专门抽出时间来支持你，不怕麻烦", "等有空的时候再发短信", "只给出批评不提供帮助"], "options_vi": ["Dành riêng thời gian tới ủng hộ, không ngại phiền phức", "Đợi lúc nào rảnh mới nhắn tin", "Chỉ phê bình chứ không giúp"], "answer_idx": 0},
+        {"q_zh": "根据课文四，为什么脾气不好的人很难交朋友？", "q_vi": "Theo Bài khóa 4, vì sao người nóng tính khó kết bạn?", "options_zh": ["没有人喜欢跟总是容易生气的人在一起", "他们不愿意去图书馆", "他们说话太小声"], "options_vi": ["Không ai thích ở cạnh người lúc nào cũng dễ nổi giận", "Họ không chịu đi thư viện", "Họ nói quá nhỏ"], "answer_idx": 0},
     ],
     "u2_p2": [
-        {"q_zh": "去陌生城市工作时，怎样能更快适应新环境？", "q_vi": "Khi tới thành phố xa lạ làm việc, làm sao để thích nghi nhanh hơn?", "options_zh": ["主动交朋友，遇到误会多沟通原谅", "每天一个人待在家里", "每个月都换一家新公司"], "options_vi": ["Chủ động kết bạn, khi hiểu lầm thì trao đổi và bao dung", "Mỗi ngày ở một mình trong nhà", "Tháng nào cũng đổi công ty mới"], "answer_idx": 0},
+        {"q_zh": "作者认为“真正的朋友”在遇到困难时会怎么做？", "q_vi": "Tác giả cho rằng bạn chân chính sẽ làm gì khi ta gặp khó khăn?", "options_zh": ["站出来，及时给你帮助", "像陌生人一样不管不问", "只给你发幽默短信"], "options_vi": ["Đứng ra kịp thời giúp đỡ", "Lờ đi như người lạ", "Chỉ gửi tin nhắn hài hước"], "answer_idx": 0},
     ],
-    # Unit 3
+    # Unit 3 (Aligned verbatim to 《HSK标准教程 4上》 Lesson 3)
     "u3_d1": [
-        {"q_zh": "马可面试后觉得结果怎么样？", "q_vi": "Sau buổi phỏng vấn Marco cảm thấy kết quả thế nào?", "options_zh": ["回答得比较流利，经理对他印象不错", "因为太紧张没有回答出来", "迟到了半个小时"], "options_vi": ["Trả lời khá trôi chảy, giám đốc có ấn tượng tốt", "Quá căng thẳng nên không trả lời được", "Đến muộn mất nửa tiếng"], "answer_idx": 0},
+        {"q_zh": "小雨觉得上午面试的问题怎么样？", "q_vi": "Tiểu Vũ cảm thấy các câu hỏi phỏng vấn sáng nay thế nào?", "options_zh": ["都挺容易的，就是有点儿紧张", "太难了，完全不会回答", "只有一道专业题"], "options_vi": ["Đều khá dễ, chỉ hơi căng thẳng chút", "Khó quá, hoàn toàn không biết trả lời", "Chỉ có 1 câu chuyên môn"], "answer_idx": 0},
     ],
     "u3_d_k2": [
-        {"q_zh": "为什么这次招聘改由小林来负责了？", "q_vi": "Vì sao đợt tuyển dụng này chuyển sang cho Tiểu Lâm phụ trách?", "options_zh": ["本来负责的小李突然生病住院了", "小李辞职去了别的公司", "马经理对小李不满意"], "options_vi": ["Tiểu Lý vốn phụ trách nhưng đột nhiên ốm nhập viện", "Tiểu Lý nghỉ việc sang công ty khác", "Giám đốc Mã không hài lòng với Tiểu Lý"], "answer_idx": 0},
+        {"q_zh": "这次来应聘的一共有多少人？马经理看中了几个？", "q_vi": "Đợt này tổng cộng bao nhiêu người ứng tuyển và sếp Mã chọn mấy người?", "options_zh": ["一共有15人，有两个不错", "一共有30人，一个也没选", "一共有5人，全部录用"], "options_vi": ["Tổng cộng 15 người, có 2 người khá ổn", "Tổng cộng 30 người, không chọn ai", "Tổng cộng 5 người, nhận cả 5"], "answer_idx": 0},
     ],
     "u3_d2": [
-        {"q_zh": "王经理给小林的第一条面试建议是什么？", "q_vi": "Lời khuyên phỏng vấn đầu tiên Giám đốc Vương dành cho Tiểu Lâm là gì?", "options_zh": ["不管路上有什么事，一定要准时到达", "穿最贵的名牌衣服", "一进门就先谈工资"], "options_vi": ["Bất kể trên đường có việc gì, nhất định phải đến đúng giờ", "Mặc quần áo hàng hiệu đắt nhất", "Vừa vào cửa hỏi ngay mức lương"], "answer_idx": 0},
+        {"q_zh": "王静为什么很喜欢现在当律师的工作？", "q_vi": "Vì sao Vương Tĩnh rất thích công việc luật sư hiện tại?", "options_zh": ["学的是法律专业，同事喜欢她，收入也不错", "离家里非常近，不用加班", "不需要经常跟客户见面"], "options_vi": ["Học đúng ngành luật, đồng nghiệp quý, thu nhập tốt", "Rất gần nhà, không phải tăng ca", "Không cần gặp khách hàng nhiều"], "answer_idx": 0},
     ],
     "u3_p1": [
-        {"q_zh": "除了准时以外，还有哪些细节能为第一印象加分？", "q_vi": "Ngoài đúng giờ, chi tiết nào giúp ghi điểm ấn tượng đầu tiên?", "options_zh": ["说话时面带微笑、认真听别人发言", "不停地打断别人说话", "只介绍自己的优点"], "options_vi": ["Mỉm cười khi nói chuyện và chăm chú lắng nghe người khác", "Liên tục ngắt lời người khác", "Chỉ nói về ưu điểm của bản thân"], "answer_idx": 0},
+        {"q_zh": "课文四认为面试中最重要的是什么？", "q_vi": "Bài khóa 4 cho rằng điều quan trọng nhất khi phỏng vấn là gì?", "options_zh": ["回答问题要诚实", "说话速度越快越好", "穿最贵的衣服"], "options_vi": ["Trả lời câu hỏi phải trung thực", "Nói càng nhanh càng tốt", "Mặc quần áo đắt nhất"], "answer_idx": 0},
     ],
     "u3_p2": [
-        {"q_zh": "进入新公司后怎样才能赢得同事尊重和经理信任？", "q_vi": "Vào công ty mới làm sao để được đồng nghiệp tôn trọng và sếp tin tưởng?", "options_zh": ["认真负责地完成每一件小事并冷静沟通", "只挑容易的工作做", "遇到问题从不跟同事商量"], "options_vi": ["Làm có trách nhiệm từng việc nhỏ và giao tiếp bình tĩnh", "Chỉ chọn việc dễ để làm", "Gặp vấn đề không bao giờ bàn với đồng nghiệp"], "answer_idx": 0},
+        {"q_zh": "第一印象会影响什么？", "q_vi": "Ấn tượng đầu tiên sẽ ảnh hưởng đến điều gì?", "options_zh": ["别人以后对你的感觉和判断", "你大学的专业成绩", "公司的招聘时间"], "options_vi": ["Cảm giác và phán đoán của người khác về bạn sau này", "Điểm chuyên ngành đại học của bạn", "Thời gian tuyển dụng của công ty"], "answer_idx": 0},
     ],
     # Unit 4
     "u4_d1": [

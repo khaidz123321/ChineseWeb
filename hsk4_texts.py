@@ -13,67 +13,69 @@ BOOK_UNIT_TEXTS = {
         "dialogues": [
             {
                 "id": "u1_d1",
-                "title_zh": "课文一 · 聊聊男朋友与恋爱经历",
-                "title_vi": "Bài khóa 1 · Kể chuyện quen bạn trai",
-                "setting_zh": "孙月和王静在聊王静的男朋友李进。",
-                "setting_vi": "Tôn Nguyệt và Vương Tĩnh trò chuyện về bạn trai Lý Tiến.",
-                "grammar_tags": ["不仅……而且……", "从来", "印象"],
+                "title_zh": "课文一 · 孙月和王静聊王静的男朋友",
+                "title_vi": "Bài khóa 1 · Tôn Nguyệt và Vương Tĩnh nói chuyện về bạn trai của Vương Tĩnh",
+                "setting_zh": "孙月和王静聊王静的男朋友。",
+                "setting_vi": "Tôn Nguyệt và Vương Tĩnh trò chuyện về bạn trai Lý Tiến của Vương Tĩnh.",
+                "grammar_tags": ["不仅……也……", "印象", "熟悉"],
                 "turns": [
-                    {"speaker": "Tôn Nguyệt", "speaker_zh": "孙月", "zh": "听说你交男朋友了，他是个什么样的人？", "py": "Tīngshuō nǐ jiāo nánpéngyou le, tā shì gè shénme yàng de rén?", "vi": "Nghe nói cậu có bạn trai rồi, anh ấy là người thế nào?"},
-                    {"speaker": "Vương Tĩnh", "speaker_zh": "王静", "zh": "他叫李进，我们以前是一个学校的，他学法律，我学新闻。", "py": "Tā jiào Lǐ Jìn, wǒmen yǐqián shì yī gè xuéxiào de, tā xué fǎlǜ, wǒ xué xīnwén.", "vi": "Anh ấy tên Lý Tiến, tụi mình trước đây học cùng trường, anh ấy học luật, mình học báo chí."},
-                    {"speaker": "Tôn Nguyệt", "speaker_zh": "孙月", "zh": "那你们以前在一个班吗？怎么认识的？", "py": "Nà nǐmen yǐqián zài yī gè bān ma? Zěnme rènshi de?", "vi": "Thế trước kia hai người học cùng lớp à? Quen nhau thế nào thế?"},
-                    {"speaker": "Vương Tĩnh", "speaker_zh": "王静", "zh": "不是同班。有一次学校踢足球比赛，他一个人踢进了两个球，给我留下了很深的印象。", "py": "Búshì tóngbān. Yǒu yī cì xuéxiào tī zúqiú bǐsài, tā yī gè rén tī jìn le liǎng gè qiú, gěi wǒ liúxià le hěn shēn de yìnxiàng.", "vi": "Không cùng lớp đâu. Có lần trường đá bóng, một mình anh ấy ghi liền 2 bàn, để lại cho mình ấn tượng rất sâu sắc."},
-                    {"speaker": "Tôn Nguyệt", "speaker_zh": "孙月", "zh": "他不仅足球踢得好，性格应该也很不错吧？", "py": "Tā bùjǐn zúqiú tī de hǎo, xìnggé yīnggāi yě hěn búcuò ba?", "vi": "Anh ấy không chỉ đá bóng giỏi mà tính cách chắc cũng tốt lắm nhỉ?"},
-                    {"speaker": "Vương Tĩnh", "speaker_zh": "王静", "zh": "对，我们俩性格很合适，有很多共同的爱好，而且从来不吵架。", "py": "Duì, wǒmen liǎ xìnggé hěn héshì, yǒu hěn duō gòngtóng de àihào, érqiě cónglái bù chǎojià.", "vi": "Đúng vậy, hai tụi mình tính cách rất hợp, có nhiều sở thích chung và chưa bao giờ cãi nhau."}
+                    {"speaker": "Tôn Nguyệt", "speaker_zh": "孙月", "zh": "听说你男朋友李进跟你是一个学校的，是你同学吗？", "py": "Tīngshuō nǐ nánpéngyou Lǐ Jìn gēn nǐ shì yī gè xuéxiào de, shì nǐ tóngxué ma?", "vi": "Nghe nói bạn trai cậu Lý Tiến học cùng trường với cậu, có phải bạn cùng lớp không?"},
+                    {"speaker": "Vương Tĩnh", "speaker_zh": "王静", "zh": "是的，他学的是新闻，我学的是法律，我和他不是一个班。", "py": "Shì de, tā xué de shì xīnwén, wǒ xué de shì fǎlǜ, wǒ hé tā búshì yī gè bān.", "vi": "Đúng vậy, anh ấy học báo chí, còn mình học luật, tụi mình không học cùng lớp."},
+                    {"speaker": "Tôn Nguyệt", "speaker_zh": "孙月", "zh": "那你们俩是怎么认识的？", "py": "Nà nǐmen liǎ shì zěnme rènshi de?", "vi": "Thế hai người quen nhau như thế nào?"},
+                    {"speaker": "Vương Tĩnh", "speaker_zh": "王静", "zh": "我们是在一次足球比赛中认识的。我们班跟他们班比赛，他一个人踢进两个球，我对他印象很深，后来就慢慢熟悉了。", "py": "Wǒmen shì zài yī cì zúqiú bǐsài zhōng rènshi de. Wǒmen bān gēn tāmen bān bǐsài, tā yī gè rén tī jìn liǎng gè qiú, wǒ duì tā yìnxiàng hěn shēn, hòulái jiù mànmàn shúxī le.", "vi": "Tụi mình quen nhau trong một trận đấu bóng đá. Lớp mình đấu với lớp anh ấy, một mình anh ấy sút vào 2 bàn, mình ấn tượng về anh ấy rất sâu, sau đó dần quen thân."},
+                    {"speaker": "Tôn Nguyệt", "speaker_zh": "孙月", "zh": "你为什么喜欢他？", "py": "Nǐ wèishénme xǐhuan tā?", "vi": "Vì sao cậu lại thích anh ấy?"},
+                    {"speaker": "Vương Tĩnh", "speaker_zh": "王静", "zh": "他不仅足球踢得好，性格也不错。", "py": "Tā bùjǐn zúqiú tī de hǎo, xìnggé yě búcuò.", "vi": "Anh ấy không những đá bóng giỏi mà tính cách cũng rất tốt."}
                 ]
             },
             {
                 "id": "u1_d2",
-                "title_zh": "课文三 · 结婚以后怎么一起生活",
-                "title_vi": "Bài khóa 3 · Cảm nhận sau khi kết hôn",
-                "setting_zh": "高老师和李老师在休息室聊婚姻与共同生活。",
-                "setting_vi": "Thầy Cao và cô Lý trò chuyện về hôn nhân và cách chung sống.",
-                "grammar_tags": ["刚", "只有……才……", "缺点"],
+                "title_zh": "课文三 · 高老师和李老师聊结婚后的生活",
+                "title_vi": "Bài khóa 3 · Cô Cao và thầy Lý trò chuyện về cuộc sống sau hôn nhân",
+                "setting_zh": "高老师和李老师聊结婚后的生活。",
+                "setting_vi": "Cô Cao và thầy Lý trò chuyện về cuộc sống sau khi kết hôn.",
+                "grammar_tags": ["刚", "缺点", "接受"],
                 "turns": [
-                    {"speaker": "Thầy Cao", "speaker_zh": "高老师", "zh": "下个月就是你们结婚二十周年纪念日了，时间过得真快啊！", "py": "Xià gè yuè jiùshì nǐmen jiéhūn èrshí zhōunián jìniànrì le, shíjiān guò de zhēn kuài a!", "vi": "Tháng sau là kỷ niệm 20 năm ngày cưới của hai anh chị rồi, thời gian trôi nhanh thật!"},
-                    {"speaker": "Cô Lý", "speaker_zh": "李老师", "zh": "是啊，刚结婚的时候，每天都有新鲜感，好像有说不完的话。", "py": "Shì a, gāng jiéhūn de shíhou, měitiān dōu yǒu xīnxiāngǎn, hǎoxiàng yǒu shuō bu wán de huà.", "vi": "Đúng vậy, lúc mới kết hôn ngày nào cũng thấy mới mẻ, dường như có chuyện nói mãi không hết."},
-                    {"speaker": "Thầy Cao", "speaker_zh": "高老师", "zh": "生活了这么多年，现在觉得幸福最重要的是什么？", "py": "Shēnghuó le zhème duō nián, xiànzài juéde xìngfú zuì zhòngyào de shì shénme?", "vi": "Sống với nhau bao năm như thế, giờ chị thấy điều quan trọng nhất của hạnh phúc là gì?"},
-                    {"speaker": "Cô Lý", "speaker_zh": "李老师", "zh": "在一起时间长了，慢慢就会发现对方的缺点。两个人共同生活，不仅需要浪漫，更要学会接受对方的缺点。", "py": "Zài yīqǐ shíjiān cháng le, mànmàn jiù huì fāxiàn duìfāng de quēdiǎn. Liǎng gè rén gòngtóng shēnghuó, bùjǐn xūyào làngmàn, gèng yào xuéhuì jiēshòu duìfāng de quēdiǎn.", "vi": "Ở bên nhau lâu rồi, dần dần sẽ thấy khuyết điểm của đối phương. Hai người chung sống không chỉ cần lãng mạn mà còn phải học cách chấp nhận khuyết điểm của nhau."},
-                    {"speaker": "Thầy Cao", "speaker_zh": "高老师", "zh": "说得太对了，互相理解才能走得更远。", "py": "Shuō de tài duì le, hùxiāng lǐjiě cái néng zǒu de gèng yuǎn.", "vi": "Nói quá chuẩn, thấu hiểu lẫn nhau mới đi được đường dài."}
+                    {"speaker": "Cô Cao", "speaker_zh": "高老师", "zh": "听说您跟妻子结婚快二十年了？", "py": "Tīngshuō nín gēn qīzi jiéhūn kuài èrshí nián le?", "vi": "Nghe nói thầy với vợ cưới nhau gần 20 năm rồi ạ?"},
+                    {"speaker": "Thầy Lý", "speaker_zh": "李老师", "zh": "到6月9号，我们就结婚二十年了。这么多年，我们的生活一直挺幸福的。", "py": "Dào liù yuè jiǔ hào, wǒmen jiù jiéhūn èrshí nián le. Zhème duō nián, wǒmen de shēnghuó yīzhí tǐng xìngfú de.", "vi": "Đến ngày 9 tháng 6 là tụi tôi cưới nhau tròn 20 năm. Bao nhiêu năm nay cuộc sống vẫn khá hạnh phúc."},
+                    {"speaker": "Cô Cao", "speaker_zh": "高老师", "zh": "我和丈夫刚结婚的时候，每天都觉得很新鲜，在一起有说不完的话。但是现在……", "py": "Wǒ hé zhàngfu gāng jiéhūn de shíhou, měitiān dōu juéde hěn xīnxiān, zài yīqǐ yǒu shuō bu wán de huà. Dànshì xiànzài……", "vi": "Em và chồng hồi mới cưới ngày nào cũng thấy mới mẻ, ở cạnh nhau có chuyện nói mãi không hết. Nhưng bây giờ……"},
+                    {"speaker": "Thầy Lý", "speaker_zh": "李老师", "zh": "两个人共同生活，只有浪漫和新鲜感是不够的。", "py": "Liǎng gè rén gòngtóng shēnghuó, zhǐyǒu làngmàn hé xīnxiāngǎn shì búgòu de.", "vi": "Hai người sống chung với nhau, chỉ có lãng mạn và cảm giác mới mẻ là chưa đủ đâu."},
+                    {"speaker": "Cô Cao", "speaker_zh": "高老师", "zh": "您说得对！我现在每天看到的都是他的缺点。", "py": "Nín shuō de duì! Wǒ xiànzài měitiān kàndào de dōu shì tā de quēdiǎn.", "vi": "Thầy nói đúng lắm! Giờ em ngày nào nhìn cũng toàn thấy khuyết điểm của anh ấy."},
+                    {"speaker": "Thầy Lý", "speaker_zh": "李老师", "zh": "两个人在一起时间长了，就会有很多问题。只有接受了他的缺点，你们才能更好地一起生活。", "py": "Liǎng gè rén zài yīqǐ shíjiān cháng le, jiù huì yǒu hěn duō wèntí. Zhǐyǒu jiēshòu le tā de quēdiǎn, nǐmen cái néng gèng hǎo de yīqǐ shēnghuó.", "vi": "Hai người ở cạnh nhau lâu thì sẽ nảy sinh nhiều vấn đề. Chỉ khi chấp nhận khuyết điểm của anh ấy thì hai người mới chung sống tốt hơn được."}
                 ]
             }
         ],
         "passages": [
             {
                 "id": "u1_p1",
-                "title_zh": "课文四 · 什么是真正的浪漫",
-                "title_vi": "Bài đọc 1 · Lãng mạn thật sự là gì?",
-                "grammar_tags": ["不仅……而且……", "在……看来", "简单"],
-                "keywords": ["浪漫", "加班", "幸福", "共同"],
+                "title_zh": "课文四 · 什么是浪漫",
+                "title_vi": "Bài khóa 4 · Lãng mạn là gì?",
+                "grammar_tags": ["即使……也……", "加班", "感动"],
+                "keywords": ["浪漫", "星星", "加班", "幸福"],
                 "sentences": [
                     {"zh": "很多女孩子羡慕浪漫的爱情。", "py": "Hěn duō nǚháizi xiànmù làngmàn de àiqíng.", "vi": "Nhiều cô gái rất ngưỡng mộ tình yêu lãng mạn."},
-                    {"zh": "在年轻人看来，浪漫是送鲜花、看星星、说好听的情话。", "py": "Zài niánqīngrén kànlái, làngmàn shì sòng xiānhuā, kàn xīngxing, shuō hǎotīng de qínghuà.", "vi": "Trong mắt người trẻ, lãng mạn là tặng hoa tươi, ngắm sao và nói những lời ngọt ngào."},
-                    {"zh": "可是，对于工作忙碌的中年人来说，加班很晚回到家时，家里还亮着一盏灯，桌上有热好的晚饭，这就是浪漫。", "py": "Kěshì, duìyú gōngzuò mánglù de zhōngniánrén láishuō, jiābān hěn wǎn huídào jiā shí, jiā lǐ hái liàng zhe yī zhǎn dēng, zhuō shàng yǒu rè hǎo de wǎnfàn, zhè jiùshì làngmàn.", "vi": "Nhưng với người trung niên bận rộn, khi tăng ca về khuya, trong nhà vẫn sáng một ngọn đèn, trên bàn có cơm tối hâm nóng sẵn, đó chính là lãng mạn."},
-                    {"zh": "到了老年，两个人手拉手一起在公园慢慢散步、一起变老，也是一种幸福。", "py": "Dào le lǎonián, liǎng gè rén shǒu lā shǒu yīqǐ zài gōngyuán mànmàn sànbù, yīqǐ biànlǎo, yě shì yī zhǒng xìngfú.", "vi": "Đến lúc về già, hai người nắm tay nhau đi dạo chầm chậm trong công viên và cùng già đi cũng là một niềm hạnh phúc."},
-                    {"zh": "其实，简单的爱情就是最大的幸福。", "py": "Qíshí, jiǎndān de àiqíng jiùshì zuì dà de xìngfú.", "vi": "Thật ra, tình yêu giản đơn chính là hạnh phúc lớn nhất."}
+                    {"zh": "那什么是浪漫呢？", "py": "Nà shénme shì làngmàn ne?", "vi": "Vậy lãng mạn là gì?"},
+                    {"zh": "年轻人说：浪漫是她想要月亮时，你不会给她星星；中年人说：浪漫是即使晚上加班到零点，到家时，自己家里也还亮着灯；老年人说：浪漫其实就像歌中唱的那样，“我能想到最浪漫的事，就是和你一起慢慢变老。”", "py": "Niánqīngrén shuō: làngmàn shì tā xiǎngyào yuèliang shí, nǐ búhuì gěi tā xīngxing; zhōngniánrén shuō: làngmàn shì jíshǐ wǎnshang jiābān dào língdiǎn, dào jiā shí, zìjǐ jiā lǐ yě hái liàng zhe dēng; lǎoniánrén shuō: làngmàn qíshí jiù xiàng gē zhōng chàng de nàyàng, “Wǒ néng xiǎngdào zuì làngmàn de shì, jiùshì hé nǐ yīqǐ mànmàn biànlǎo.”", "vi": "Người trẻ nói: lãng mạn là khi cô ấy muốn mặt trăng, bạn sẽ không đưa ngôi sao; người trung niên nói: lãng mạn là dù tối tăng ca đến 12 giờ đêm, về nhà vẫn còn ngọn đèn sáng; người già nói: lãng mạn thật ra giống lời bài hát “Điều lãng mạn nhất tôi nghĩ tới, chính là cùng bạn chậm rãi già đi.”"},
+                    {"zh": "其实，让我们感动的，就是生活中简单的爱情。", "py": "Qíshí, ràng wǒmen gǎndòng de, jiùshì shēnghuó zhōng jiǎndān de àiqíng.", "vi": "Thật ra, điều làm chúng ta cảm động chính là tình yêu giản đơn trong cuộc sống."},
+                    {"zh": "有时候，简单就是最大的幸福。", "py": "Yǒushíhou, jiǎndān jiùshì zuì dà de xìngfú.", "vi": "Đôi khi, giản đơn chính là hạnh phúc lớn nhất."}
                 ],
-                "summary_vi": "Lãng mạn thay đổi theo từng giai đoạn cuộc đời: tuổi trẻ là hoa và lời ngọt, trưởng thành là ngọn đèn chờ về khuya, tuổi già là nắm tay đi dạo.",
-                "summary_zh": "不同年龄对浪漫有不同的理解，其实陪伴与平凡的关心就是最幸福的简单爱情。"
+                "summary_vi": "Cách nhìn về sự lãng mạn ở 3 độ tuổi: trẻ tuổi, trung niên và tuổi già — kết luận giản đơn chính là hạnh phúc lớn nhất.",
+                "summary_zh": "年轻人、中年人和老年人对浪漫有不同的理解，其实生活中简单的爱情就是最大的幸福。"
             },
             {
                 "id": "u1_p2",
-                "title_zh": "课文五 · 找对性格合适的人",
-                "title_vi": "Bài đọc 2 · Chọn người hợp tính cách",
-                "grammar_tags": ["从来", "哪怕 / 即使", "共同爱好"],
-                "keywords": ["性格", "合适", "理解", "接受"],
+                "title_zh": "课文五 · 爱情与性格",
+                "title_vi": "Bài khóa 5 · Tình yêu và tính cách",
+                "grammar_tags": ["不仅……更……", "即使……也……", "互相吸引"],
+                "keywords": ["幽默", "脾气", "羡慕", "结婚"],
                 "sentences": [
-                    {"zh": "每个人从小在不一样的家庭长大，性格和生活习惯当然也各不相同。", "py": "Měi gè rén cóngxiǎo zài bù yīyàng de jiātíng zhǎngdà, xìnggé hé shēnghuó xíguàn dāngrán yě gè bù xiāngtóng.", "vi": "Mỗi người từ nhỏ lớn lên trong gia đình khác nhau nên tính cách và thói quen sinh hoạt tất nhiên cũng khác nhau."},
-                    {"zh": "刚认识一个人时，我们往往只看到对方的优点，觉得一切都很完美。", "py": "Gāng rènshi yī gè rén shí, wǒmen wǎngwǎng zhǐ kàndào duìfāng de yōudiǎn, juéde yīqiè dōu hěn wánměi.", "vi": "Lúc mới quen một người, ta thường chỉ thấy ưu điểm của họ và cảm thấy mọi thứ thật hoàn hảo."},
-                    {"zh": "真正开始共同生活以后，小事情才会慢慢出现，比如谁做饭、谁洗碗、周末去哪里。", "py": "Zhēnzhèng kāishǐ gòngtóng shēnghuó yǐhòu, xiǎo shìqing cái huì mànmàn chūxiàn, bǐrú shéi zuòfàn, shéi xǐwǎn, zhōumò qù nǎlǐ.", "vi": "Sau khi thật sự sống chung, những chuyện nhỏ mới dần xuất hiện, như ai nấu cơm, ai rửa bát, cuối tuần đi đâu."},
-                    {"zh": "找伴侣不仅要看外表，更重要的是双方性格合适，能多站在对方的角度想问题。", "py": "Zhǎo bànlǚ bùjǐn yào kàn wàibiǎo, gèng zhòngyào de shì shuāngfāng xìnggé héshì, néng duō zhàn zài duìfāng de jiǎodù xiǎng wèntí.", "vi": "Tìm bạn đời không chỉ nhìn vẻ ngoài, quan trọng hơn là tính cách đôi bên hợp nhau và biết nghĩ từ góc độ của đối phương."}
+                    {"zh": "说到结婚，人们就会很自然地想起爱情。", "py": "Shuōdào jiéhūn, rénmen jiù huì hěn zìrán de xiǎngqǐ àiqíng.", "vi": "Nhắc đến kết hôn, mọi người sẽ rất tự nhiên nghĩ ngay tới tình yêu."},
+                    {"zh": "爱情是结婚的重要原因，但两个人共同生活，不仅需要浪漫的爱情，更需要性格上互相吸引。", "py": "Àiqíng shì jiéhūn de zhòngyào yuányīn, dàn liǎng gè rén gòngtóng shēnghuó, bùjǐn xūyào làngmàn de àiqíng, gèng xūyào xìnggé shàng hùxiāng xīyǐn.", "vi": "Tình yêu là lý do quan trọng để kết hôn, nhưng hai người sống chung không chỉ cần tình yêu lãng mạn mà còn càng cần thu hút nhau về tính cách."},
+                    {"zh": "我丈夫是个很幽默的人。", "py": "Wǒ zhàngfu shì gè hěn yōumò de rén.", "vi": "Chồng tôi là một người rất hài hước."},
+                    {"zh": "即使是很普通的事情，从他嘴里说出来也会变得很有意思。在我难过的时候，他总是有办法让我高兴起来。", "py": "Jíshǐ shì hěn pǔtōng de shìqing, cóng tā zuǐ lǐ shuō chūlái yě huì biànde hěn yǒu yìsi. Zài wǒ nánguò de shíhou, tā zǒngshì yǒu bànfǎ ràng wǒ gāoxìng qǐlái.", "vi": "Cho dù là chuyện rất bình thường, qua miệng anh ấy kể cũng trở nên thú vị. Lúc tôi buồn, anh ấy luôn có cách làm tôi vui lên."},
+                    {"zh": "而且他的脾气也不错，结婚快十年了，我们俩几乎没因为什么事红过脸，很多人都特别羡慕我们。", "py": "Érqiě tā de píqi yě búcuò, jiéhūn kuài shí nián le, wǒmen liǎ jīhū méi yīnwèi shénme shì hóngguò liǎn, hěn duō rén dōu tèbié xiànmù wǒmen.", "vi": "Hơn nữa tính anh ấy cũng tốt, cưới nhau gần 10 năm rồi mà hai đứa hầu như chưa từng đỏ mặt cãi nhau vì chuyện gì, nhiều người cực kỳ ngưỡng mộ chúng tôi."}
                 ],
-                "summary_vi": "Bài đọc phân tích vì sao sống chung lâu cần sự bao dung và đặt mình vào góc nhìn của nhau thay vì chỉ nhìn vẻ bề ngoài.",
-                "summary_zh": "共同生活不仅需要欣赏优点，更需要双方性格合适、懂得换位思考与互相理解。"
+                "summary_vi": "Sống chung lâu cần sự thu hút về tính cách; người chồng hài hước, tính tình hiền hòa khiến cuộc hôn nhân gần 10 năm luôn hạnh phúc.",
+                "summary_zh": "共同生活不仅需要爱情，更需要性格上互相吸引；幽默好脾气让近十年的婚姻幸福美满。"
             }
         ]
     },
@@ -81,61 +83,68 @@ BOOK_UNIT_TEXTS = {
         "dialogues": [
             {
                 "id": "u2_d1",
-                "title_zh": "课文一 · 好久不见的老同学",
-                "title_vi": "Bài khóa 1 · Bạn học cũ lâu ngày gặp lại",
-                "setting_zh": "小林和小夏逛街时正好遇到了好久没联系的张远。",
-                "setting_vi": "Tiểu Lâm và Tiểu Hạ đang đi dạo thì tình cờ gặp lại bạn cũ Trương Viễn.",
-                "grammar_tags": ["正好", "差不多", "毕业"],
+                "title_zh": "课文一 · 小夏和马克聊马克的中国朋友",
+                "title_vi": "Bài khóa 1 · Tiểu Hạ và Marco nói chuyện về người bạn Trung Quốc của Marco",
+                "setting_zh": "小夏和马克聊马克的中国朋友。",
+                "setting_vi": "Tiểu Hạ và Marco trò chuyện về người bạn Trung Quốc mới quen.",
+                "grammar_tags": ["适应", "平时", "正好"],
                 "turns": [
-                    {"speaker": "Tiểu Lâm", "speaker_zh": "小林", "zh": "真巧啊！咱们毕业以后差不多五年没见面了吧？你最近怎么样？", "py": "Zhēn qiǎo a! Zánmen bìyè yǐhòu chàbuduō wǔ nián méi jiànmiàn le ba? Nǐ zuìjìn zěnmeyàng?", "vi": "Trùng hợp quá! Tụi mình tốt nghiệp xong chắc gần 5 năm chưa gặp rồi nhỉ? Dạo này cậu sao rồi?"},
-                    {"speaker": "Tiểu Hạ", "speaker_zh": "小夏", "zh": "是啊，一转眼都五年了。我刚换了一家新公司，刚开始工作有点儿忙。", "py": "Shì a, yī zhuǎnyǎn dōu wǔ nián le. Wǒ gāng huàn le yī jiā xīn gōngsī, gāng kāishǐ gōngzuò yǒudiǎnr máng.", "vi": "Ừ, chớp mắt đã 5 năm. Mình mới chuyển sang công ty mới, lúc đầu việc hơi bận chút."},
-                    {"speaker": "Tiểu Lâm", "speaker_zh": "小林", "zh": "下周六我们班有一次同学聚会，大家专门发短信通知呢，你一定要来啊！", "py": "Xià zhōuliù wǒmen bān yǒu yī cì tóngxué jùhuì, dàjiā zhuānmén fā duǎnxìn tōngzhī ne, nǐ yīdìng yào lái a!", "vi": "Thứ Bảy tuần sau lớp mình họp lớp, mọi người nhắn tin báo riêng đấy, cậu nhất định phải đến nha!"},
-                    {"speaker": "Tiểu Hạ", "speaker_zh": "小夏", "zh": "太好了，下周六我正好有空！我们到时候再好好聊。", "py": "Tài hǎo le, xià zhōuliù wǒ zhènghǎo yǒu kòng! Wǒmen dào shíhou zài hǎohāo liáo.", "vi": "Tuyệt quá, thứ Bảy tuần sau mình đúng lúc rảnh! Hôm đó tụi mình nói chuyện kỹ hơn nhé."}
+                    {"speaker": "Tiểu Hạ", "speaker_zh": "小夏", "zh": "来中国快一年了，你适应这儿的生活了吗？", "py": "Lái Zhōngguó kuài yī nián le, nǐ shìyìng zhèr de shēnghuó le ma?", "vi": "Đến Trung Quốc gần một năm rồi, cậu đã thích nghi với cuộc sống ở đây chưa?"},
+                    {"speaker": "Marco", "speaker_zh": "马克", "zh": "开始有点儿不习惯，后来就慢慢适应了，最近我还交了一个中国朋友。", "py": "Kāishǐ yǒudiǎnr bù xíguàn, hòulái jiù mànmàn shìyìng le, zuìjìn wǒ hái jiāo le yī gè Zhōngguó péngyou.", "vi": "Lúc đầu hơi chưa quen, sau đó cũng dần thích nghi rồi, dạo này mình còn kết thân với một người bạn Trung Quốc nữa."},
+                    {"speaker": "Tiểu Hạ", "speaker_zh": "小夏", "zh": "那就好，快给我讲讲你新交的中国朋友。", "py": "Nà jiù hǎo, kuài gěi wǒ jiǎngjiang nǐ xīn jiāo de Zhōngguó péngyou.", "vi": "Thế thì tốt quá, mau kể cho mình nghe về người bạn mới quen của cậu đi."},
+                    {"speaker": "Marco", "speaker_zh": "马克", "zh": "我们是在图书馆认识的。平时我们常常一起看书、逛街、踢足球。有时候他还给我发一些幽默短信。", "py": "Wǒmen shì zài túshūguǎn rènshi de. Píngshí wǒmen chángcháng yīqǐ kànshū, guàngjiē, tī zúqiú. Yǒushíhou tā hái gěi wǒ fā yīxiē yōumò duǎnxìn.", "vi": "Tụi mình quen nhau ở thư viện. Bình thường hay cùng nhau đọc sách, đi dạo, đá bóng. Thỉnh thoảng cậu ấy còn gửi cho mình mấy tin nhắn hài hước nữa."},
+                    {"speaker": "Tiểu Hạ", "speaker_zh": "小夏", "zh": "你的这个朋友真不错！下次介绍我们认识认识，怎么样？", "py": "Nǐ de zhège péngyou zhēn búcuò! Xià cì jièshào wǒmen rènshi rènshi, zěnmeyàng?", "vi": "Người bạn này của cậu tuyệt thật đấy! Lần sau giới thiệu tụi mình làm quen nhé, được không?"},
+                    {"speaker": "Marco", "speaker_zh": "马克", "zh": "没问题！我们下午要去踢足球，正好一起去吧。", "py": "Méi wèntí! Wǒmen xiàwǔ yào qù tī zúqiú, zhènghǎo yīqǐ qù ba.", "vi": "Không thành vấn đề! Chiều nay tụi mình định đi đá bóng, đúng lúc đi cùng luôn nhé."}
                 ]
             },
             {
                 "id": "u2_d2",
-                "title_zh": "课文三 · 性格不同也能成为朋友",
-                "title_vi": "Bài khóa 3 · Khác tính vẫn làm bạn thân",
-                "setting_zh": "王静和孙月在咖啡馆聊身边真正的朋友。",
-                "setting_vi": "Vương Tĩnh và Tôn Nguyệt trò chuyện ở quán cà phê về người bạn chân chính.",
-                "grammar_tags": ["尽管……但是……", "其实", "脾气"],
+                "title_zh": "课文三 · 孙月和王静聊她们的朋友",
+                "title_vi": "Bài khóa 3 · Tôn Nguyệt và Vương Tĩnh trò chuyện về bạn bè của họ",
+                "setting_zh": "孙月和王静聊她们的朋友。",
+                "setting_vi": "Tôn Nguyệt và Vương Tĩnh trò chuyện về những người bạn thân.",
+                "grammar_tags": ["尽管……还是……", "重新", "真正"],
                 "turns": [
-                    {"speaker": "Tôn Nguyệt", "speaker_zh": "孙月", "zh": "你和李小丽性格差别这么大，怎么关系还能这么好？", "py": "Nǐ hé Lǐ Xiǎolì xìnggé chābié zhème dà, zěnme guānxì hái néng zhème hǎo?", "vi": "Cậu với Lý Tiểu Lệ tính cách khác nhau thế mà sao thân nhau được hay vậy?"},
-                    {"speaker": "Vương Tĩnh", "speaker_zh": "王静", "zh": "其实我以前脾气有点急，但她特别有耐心，也很幽默，总能逗我开心。", "py": "Qíshí wǒ yǐqián píqi yǒudiǎn jí, dàn tā tèbié yǒu nàixīn, yě hěn yōumò, zǒng néng dòu wǒ kāixīn.", "vi": "Thật ra trước kia tính mình hơi nóng, nhưng cậu ấy cực kỳ kiên nhẫn lại hài hước, lúc nào cũng chọc mình cười được."},
-                    {"speaker": "Tôn Nguyệt", "speaker_zh": "孙月", "zh": "难怪！尽管你们爱好不完全一样，却互相帮助、互相理解。", "py": "Nánguài! Jǐnguǎn nǐmen àihào bù wánquán yīyàng, què hùxiāng bāngzhù, hùxiāng lǐjiě.", "vi": "Thảo nào! Mặc dù sở thích hai người không giống nhau hoàn toàn nhưng lại hiểu và giúp đỡ nhau."}
+                    {"speaker": "Tôn Nguyệt", "speaker_zh": "孙月", "zh": "这是什么时候的照片？你真年轻！", "py": "Zhè shì shénme shíhou de zhàopiàn? Nǐ zhēn niánqīng!", "vi": "Đây là ảnh chụp hồi nào thế? Cậu trẻ thật đấy!"},
+                    {"speaker": "Vương Tĩnh", "speaker_zh": "王静", "zh": "这是上大学时的照片。一看到这张照片，我就想起过去那段快乐的日子，好像重新回到了校园。", "py": "Zhè shì shàng dàxué shí de zhàopiàn. Yī kàndào zhè zhāng zhàopiàn, wǒ jiù xiǎngqǐ guòqù nà duàn kuàilè de rìzi, hǎoxiàng chóngxīn huídào le xiàoyuán.", "vi": "Đây là ảnh hồi học đại học. Cứ nhìn tấm ảnh này là mình lại nhớ những ngày vui vẻ trước kia, như thể được quay lại trường học."},
+                    {"speaker": "Tôn Nguyệt", "speaker_zh": "孙月", "zh": "旁边这个人一定是你的好朋友吧？你们现在还联系吗？", "py": "Pángbiān zhège rén yīdìng shì nǐ de hǎo péngyou ba? Nǐmen xiànzài hái liánxì ma?", "vi": "Người đứng cạnh chắc là bạn thân của cậu nhỉ? Giờ hai người còn liên lạc không?"},
+                    {"speaker": "Vương Tĩnh", "speaker_zh": "王静", "zh": "当然了，尽管已经毕业这么多年，我们还是经常联系的，每次都有说不完的话。", "py": "Dāngrán le, jǐnguǎn yǐjīng bìyè zhème duō nián, wǒmen háishi jīngcháng liánxì de, měi cì dōu yǒu shuō bu wán de huà.", "vi": "Đương nhiên rồi, mặc dù đã tốt nghiệp bao nhiêu năm nay nhưng tụi mình vẫn hay liên lạc, lần nào cũng có chuyện nói mãi không hết."},
+                    {"speaker": "Tôn Nguyệt", "speaker_zh": "孙月", "zh": "真羡慕你！我上大学时最好的朋友去了南方工作，我们俩已经好久没联系了。我一会儿就给她打个电话。", "py": "Zhēn xiànmù nǐ! Wǒ shàng dàxué shí zuì hǎo de péngyou qù le nánfāng gōngzuò, wǒmen liǎ yǐjīng hǎojiǔ méi liánxì le. Wǒ yīhuìr jiù gěi tā dǎ gè diànhuà.", "vi": "Ngưỡng mộ cậu quá! Bạn thân nhất thời đại học của mình vào miền Nam làm việc rồi, hai đứa lâu lắm chưa liên lạc. Lát nữa mình gọi điện cho cậu ấy ngay."},
+                    {"speaker": "Vương Tĩnh", "speaker_zh": "王静", "zh": "对，要知道，能有一个真正的朋友，有一段真正的友谊，是多么不容易！", "py": "Duì, yào zhīdào, néng yǒu yī gè zhēnzhèng de péngyou, yǒu yī duàn zhēnzhèng de yǒuyì, shì duōme bù róngyì!", "vi": "Đúng vậy, nên biết rằng có được một người bạn chân chính, một tình bạn thật sự chẳng hề dễ dàng chút nào!"}
                 ]
             }
         ],
         "passages": [
             {
                 "id": "u2_p1",
-                "title_zh": "课文四 · 什么是真正的朋友",
-                "title_vi": "Bài đọc 1 · Thế nào là người bạn thật sự?",
-                "grammar_tags": ["平时", "遇到困难", "感动"],
-                "keywords": ["友谊", "联系", "麻烦", "感动"],
+                "title_zh": "课文四 · 怎样交到更多的朋友",
+                "title_vi": "Bài khóa 4 · Làm thế nào để kết thêm nhiều bạn bè",
+                "grammar_tags": ["却", "交流", "脾气"],
+                "keywords": ["丰富", "无聊", "讨厌", "周围"],
                 "sentences": [
-                    {"zh": "每个人身边都有很多认识的人，但是真正的朋友往往并不多。", "py": "Měi gè rén shēnbiān dōu yǒu hěn duō rènshi de rén, dànshì zhēnzhèng de péngyou wǎngwǎng bìng bù duō.", "vi": "Xung quanh mỗi người đều có rất nhiều người quen, nhưng bạn thật sự thường không nhiều."},
-                    {"zh": "有些朋友平时因为工作忙，很少每天发短信或者打电话联系，甚至一年才见一两次面。", "py": "Yǒuxiē péngyou píngshí yīnwèi gōngzuò máng, hěn shǎo měitiān fā duǎnxìn huòzhě dǎ diànhuà liánxì, shènzhì yī nián cái jiàn yī liǎng cì miàn.", "vi": "Có những người bạn bình thường do bận việc nên ít nhắn tin gọi điện hằng ngày, thậm chí cả năm mới gặp một hai lần."},
-                    {"zh": "可是，不管你什么时候遇到困难或者需要帮忙，他们都会专门抽出时间来支持你，一点儿也不怕麻烦。", "py": "Kěshì, bùguǎn nǐ shénme shíhou yùdào kùnnan huòzhě xūyào bāngmáng, tāmen dōu huì zhuānmén chōuchū shíjiān lái zhīchí nǐ, yīdiǎnr yě bú pà máfan.", "vi": "Thế nhưng, bất kể khi nào bạn gặp khó khăn hay cần giúp đỡ, họ đều dành riêng thời gian đến ủng hộ bạn, chẳng ngại phiền chút nào."},
-                    {"zh": "这种互相理解、在关键时刻让人感动的友谊，才是一生最宝贵的礼物。", "py": "Zhè zhǒng hùxiāng lǐjiě, zài guānjiàn shíkè ràng rén gǎndòng de yǒuyì, cái shì yīshēng zuì bǎoguì de lǐwù.", "vi": "Tình bạn biết thấu hiểu nhau và khiến ta cảm động vào lúc then chốt như thế mới là món quà quý giá nhất đời."}
+                    {"zh": "每个人都需要朋友，朋友可以丰富我们的生活。", "py": "Měi gè rén dōu xūyào péngyou, péngyou kěyǐ fēngfù wǒmen de shēnghuó.", "vi": "Mỗi người đều cần bạn bè, bạn bè có thể làm phong phú cuộc sống của chúng ta."},
+                    {"zh": "离开朋友，我们的生活一定会非常无聊。", "py": "Líkāi péngyou, wǒmen de shēnghuó yīdìng huì fēicháng wúliáo.", "vi": "Rời xa bạn bè, cuộc sống chắc chắn sẽ vô cùng nhàm chán."},
+                    {"zh": "那么，怎样才能交到更多的朋友呢？当然，要有好脾气。", "py": "Nàme, zěnyàng cái néng jiāodào gèng duō de péngyou ne? Dāngrán, yào yǒu hǎo píqi.", "vi": "Vậy làm thế nào mới kết thêm được nhiều bạn? Đương nhiên là phải có tính tình tốt."},
+                    {"zh": "一个脾气不好的人虽然不一定让人讨厌，但是却很难跟人交朋友。因为没有人会喜欢跟一个总是容易生气的人在一起。", "py": "Yī gè píqi bù hǎo de rén suīrán bù yīdìng ràng rén tǎoyàn, dànshì què hěn nán gēn rén jiāo péngyou. Yīnwèi méiyǒu rén huì xǐhuan gēn yī gè zǒngshì róngyì shēngqì de rén zài yīqǐ.", "vi": "Một người nóng tính tuy chưa chắc khiến người khác ghét nhưng lại rất khó kết bạn. Vì chẳng ai thích ở cạnh người lúc nào cũng dễ nổi giận."},
+                    {"zh": "我们还要经常跟周围的人交流。交流能让人们互相了解，如果有共同的兴趣、爱好或者习惯，就更容易成为朋友了。", "py": "Wǒmen hái yào jīngcháng gēn zhōuwéi de rén jiāoliú. Jiāoliú néng ràng rénmen hùxiāng liǎojiě, rúguǒ yǒu gòngtóng de xìngqù, àihào huòzhě xíguàn, jiù gèng róngyì chéngwéi péngyou le.", "vi": "Chúng ta còn cần thường xuyên giao lưu với mọi người xung quanh. Giao lưu giúp hiểu nhau hơn, nếu có sở thích hay thói quen chung thì càng dễ thành bạn."}
                 ],
-                "summary_vi": "Người bạn chân chính không đo bằng số lần gặp mỗi tuần, mà ở sự có mặt kịp thời khi bạn gặp khó khăn.",
-                "summary_zh": "真正的友谊不在于每天联系的次数，而在于关键时刻的陪伴、理解与无私帮助。"
+                "summary_vi": "Để kết thêm nhiều bạn bè: cần có tính tình tốt và thường xuyên giao lưu để tìm điểm chung với mọi người xung quanh.",
+                "summary_zh": "好脾气与经常和周围人交流，是交到更多朋友、丰富生活的两个关键。"
             },
             {
                 "id": "u2_p2",
-                "title_zh": "课文五 · 丰富自己的朋友圈",
-                "title_vi": "Bài đọc 2 · Làm phong phú vòng tròn bạn bè",
-                "grammar_tags": ["其实", "除了……以外", "适应"],
-                "keywords": ["适应", "聊天", "原谅", "重新"],
+                "title_zh": "课文五 · 什么是真正的朋友",
+                "title_vi": "Bài khóa 5 · Thế nào là người bạn chân chính",
+                "grammar_tags": ["而", "当", "及时"],
+                "keywords": ["镜子", "困难", "陪", "幸福"],
                 "sentences": [
-                    {"zh": "很多人大学毕业以后，去了一个陌生的城市工作，开始时常常觉得很孤单。", "py": "Hěn duō rén dàxué bìyè yǐhòu, qù le yī gè mòshēng de chéngshì gōngzuò, kāishǐ shí chángcháng juéde hěn gūdān.", "vi": "Nhiều người sau khi tốt nghiệp đại học đến làm việc ở thành phố xa lạ, ban đầu hay thấy cô đơn."},
-                    {"zh": "其实，想要很快适应新环境，交到好朋友是一个好办法。", "py": "Qíshí, xiǎngyào hěn kuài shìyìng xīn huánjìng, jiāodào hǎo péngyou shì yī gè hǎo bànfǎ.", "vi": "Thật ra, muốn nhanh chóng thích nghi môi trường mới thì kết bạn tốt là một cách rất hay."},
-                    {"zh": "朋友之间偶尔也会有误会，但只要多沟通、互相原谅，关系不仅不会变坏，反而会更加深厚。", "py": "Péngyou zhījiān ǒu'ěr yě huì yǒu wùhuì, dàn zhǐyào duō gōutōng, hùxiāng yuánliàng, guānxì bùjǐn búhuì biànhuài, fǎn'ér huì gèngjiā shēnhòu.", "vi": "Giữa bạn bè thỉnh thoảng cũng có hiểu lầm, chỉ cần trao đổi và tha thứ cho nhau thì tình cảm càng thêm sâu sắc."}
+                    {"zh": "人的一生可以什么都没有，但不能没有朋友，而且必须要有真正的朋友。", "py": "Rén de yīshēng kěyǐ shénme dōu méiyǒu, dàn bù néng méiyǒu péngyou, érqiě bìxū yào yǒu zhēnzhèng de péngyou.", "vi": "Cả đời người có thể không có gì nhưng không thể thiếu bạn bè, hơn nữa nhất định phải có bạn chân chính."},
+                    {"zh": "什么是真正的朋友？不同的人会有不同的理解。", "py": "Shénme shì zhēnzhèng de péngyou? Bùtóng de rén huì yǒu bùtóng de lǐjiě.", "vi": "Thế nào là người bạn chân chính? Mỗi người sẽ có cách hiểu khác nhau."},
+                    {"zh": "有些人觉得朋友就是能和自己一起快乐的人；有些人觉得朋友应该像镜子，能帮自己看到缺点。", "py": "Yǒuxiē rén juéde péngyou jiùshì néng hé zìjǐ yīqǐ kuàilè de rén; yǒuxiē rén juéde péngyou yīnggāi xiàng jìngzi, néng bāng zìjǐ kàndào quēdiǎn.", "vi": "Có người thấy bạn là người có thể cùng vui với mình; có người thấy bạn nên như tấm gương giúp mình nhìn ra khuyết điểm."},
+                    {"zh": "而我的理解是：当你遇到困难的时候，真正的朋友会站出来，及时给你帮助；当你无聊或者难过的时候，真正的朋友会陪在你身边，想办法让你感到幸福。", "py": "Ér wǒ de lǐjiě shì: dāng nǐ yùdào kùnnan de shíhou, zhēnzhèng de péngyou huì zhàn chūlái, jíshí gěi nǐ bāngzhù; dāng nǐ wúliáo huòzhě nánguò de shíhou, zhēnzhèng de péngyou huì péi zài nǐ shēnbiān, xiǎng bànfǎ ràng nǐ gǎndào xìngfú.", "vi": "Còn theo cách hiểu của tôi: khi bạn gặp khó khăn, bạn chân chính sẽ đứng ra kịp thời giúp đỡ; lúc bạn chán nản hay buồn bã, bạn chân chính sẽ ở bên cạnh tìm cách khiến bạn thấy hạnh phúc."}
                 ],
-                "summary_vi": "Giao lưu cởi mở giúp thích nghi môi trường mới và sự thấu hiểu giúp hóa giải hiểu lầm giữa bạn bè.",
-                "summary_zh": "积极交友能帮我们更快适应新城市，沟通与原谅让友谊更加长久。"
+                "summary_vi": "Người bạn chân chính giống tấm gương soi khuyết điểm, luôn kịp thời giúp đỡ khi khó khăn và ở bên sẻ chia khi buồn.",
+                "summary_zh": "真正的朋友像镜子帮我们发现缺点，在困难时及时伸出援手，在难过时陪在身边。"
             }
         ]
     },
@@ -143,61 +152,67 @@ BOOK_UNIT_TEXTS = {
         "dialogues": [
             {
                 "id": "u3_d1",
-                "title_zh": "课文一 · 面试以后的心情",
-                "title_vi": "Bài khóa 1 · Tâm trạng sau buổi phỏng vấn",
-                "setting_zh": "马可刚参加完一场重要面试，朋友来问他结果怎么样。",
-                "setting_vi": "Marco vừa phỏng vấn xong và kể cho bạn nghe cảm nhận về giám đốc.",
-                "grammar_tags": ["挺……的", "对……印象", "通知"],
+                "title_zh": "课文一 · 小夏和小雨聊小雨面试的情况",
+                "title_vi": "Bài khóa 1 · Tiểu Hạ và Tiểu Vũ nói chuyện về buổi phỏng vấn",
+                "setting_zh": "小夏和小雨聊小雨面试的情况。",
+                "setting_vi": "Tiểu Hạ và Tiểu Vũ trò chuyện về tình hình phỏng vấn của Tiểu Vũ.",
+                "grammar_tags": ["挺……的", "信心", "能力"],
                 "turns": [
-                    {"speaker": "Tiểu Lý", "speaker_zh": "小李", "zh": "马可，听说你上午去那家大公司面试了，进行得怎么样？", "py": "Mǎkě, tīngshuō nǐ shàngwǔ qù nà jiā dà gōngsī miànshì le, jìnxíng de zěnmeyàng?", "vi": "Marco, nghe nói sáng nay cậu đi phỏng vấn ở công ty lớn kia, diễn ra thế nào rồi?"},
-                    {"speaker": "Marco", "speaker_zh": "马可", "zh": "刚开始我有点紧张，但后来回答得还算流利，经理对我印象不错。", "py": "Gāng kāishǐ wǒ yǒudiǎn jǐnzhāng, dàn hòulái huídá de hái suàn liúlì, jīnglǐ duì wǒ yìnxiàng búcuò.", "vi": "Lúc đầu mình hơi hồi hộp, nhưng sau trả lời khá trôi chảy, giám đốc có ấn tượng tốt về mình."},
-                    {"speaker": "Tiểu Lý", "speaker_zh": "小李", "zh": "太棒了！经理问了些什么问题？", "py": "Tài bàng le! Jīnglǐ wèn le xiē shénme wèntí?", "vi": "Tuyệt quá! Giám đốc hỏi những câu gì thế?"},
-                    {"speaker": "Marco", "speaker_zh": "马可", "zh": "他看了我的简历，主要问了我以前的工作能力和专业经验，还说下周二通知我结果。", "py": "Tā kàn le wǒ de jiǎnlì, zhǔyào wèn le wǒ yǐqián de gōngzuò nénglì hé zhuānyè jīngyàn, hái shuō xià zhōu'èr tōngzhī wǒ jiéguǒ.", "vi": "Ông ấy xem CV rồi hỏi chủ yếu về năng lực làm việc và kinh nghiệm chuyên môn, còn bảo thứ Ba tuần sau báo kết quả."}
+                    {"speaker": "Tiểu Hạ", "speaker_zh": "小夏", "zh": "你上午的面试怎么样？", "py": "Nǐ shàngwǔ de miànshì zěnmeyàng?", "vi": "Buổi phỏng vấn sáng nay của cậu thế nào?"},
+                    {"speaker": "Tiểu Vũ", "speaker_zh": "小雨", "zh": "还可以，他们问的问题都挺容易的，就是我有点儿紧张。", "py": "Hái kěyǐ, tāmen wèn de wèntí dōu tǐng róngyì de, jiùshì wǒ yǒudiǎnr jǐnzhāng.", "vi": "Cũng ổn, các câu họ hỏi đều khá dễ, chỉ có điều mình hơi căng thẳng chút."},
+                    {"speaker": "Tiểu Hạ", "speaker_zh": "小夏", "zh": "面试的时候，一定要对自己有信心，要相信自己的能力。", "py": "Miànshì de shíhou, yīdìng yào duì zìjǐ yǒu xìnxīn, yào xiāngxìn zìjǐ de nénglì.", "vi": "Khi phỏng vấn nhất định phải tự tin vào bản thân, phải tin vào năng lực của mình."},
+                    {"speaker": "Tiểu Vũ", "speaker_zh": "小雨", "zh": "你说得对！3月15号上午8点在学校体育馆还有一个招聘会，你去吗？", "py": "Nǐ shuō de duì! Sān yuè shíwǔ hào shàngwǔ bā diǎn zài xuéxiào tǐyùguǎn hái yǒu yī gè zhāopìnhuì, nǐ qù ma?", "vi": "Cậu nói đúng! 8 giờ sáng ngày 15 tháng 3 ở nhà thi đấu trường còn có một hội chợ tuyển dụng nữa, cậu có đi không?"},
+                    {"speaker": "Tiểu Hạ", "speaker_zh": "小夏", "zh": "我还没决定呢。", "py": "Wǒ hái méi juédìng ne.", "vi": "Mình vẫn chưa quyết định nữa."},
+                    {"speaker": "Tiểu Vũ", "speaker_zh": "小雨", "zh": "听说这次招聘会提供的工作机会很多，我们一起去看看吧。", "py": "Tīngshuō zhè cì zhāopìnhuì tígōng de gōngzuò jīhuì hěn duō, wǒmen yīqǐ qù kànkan ba.", "vi": "Nghe nói đợt tuyển dụng này cung cấp rất nhiều cơ hội việc làm, tụi mình cùng đi xem nhé."}
                 ]
             },
             {
                 "id": "u3_d2",
-                "title_zh": "课文三 · 准备面试要注意什么",
-                "title_vi": "Bài khóa 3 · Cần chuẩn bị gì khi đi phỏng vấn?",
-                "setting_zh": "王经理给即将毕业的小林提求职建议。",
-                "setting_vi": "Giám đốc Vương chia sẻ kinh nghiệm tuyển dụng cho sinh viên sắp tốt nghiệp Tiểu Lâm.",
-                "grammar_tags": ["不管……都……", "不仅……而且……", "准时"],
+                "title_zh": "课文三 · 小林和王静聊王静的工作情况",
+                "title_vi": "Bài khóa 3 · Tiểu Lâm và Vương Tĩnh nói chuyện về công việc của Vương Tĩnh",
+                "setting_zh": "小林和王静聊王静的工作情况。",
+                "setting_vi": "Tiểu Lâm và Vương Tĩnh trò chuyện về công việc và lịch họp lớp.",
+                "grammar_tags": ["另外", "专业", "安排"],
                 "turns": [
-                    {"speaker": "Tiểu Lâm", "speaker_zh": "小林", "zh": "王经理，下周我要第一次去参加正式面试，您能给我一些建议吗？", "py": "Wáng jīnglǐ, xià zhōu wǒ yào dì yī cì qù cānjiā zhèngshì miànshì, nín néng gěi wǒ yīxiē jiànyì ma?", "vi": "Giám đốc Vương, tuần sau em đi phỏng vấn chính thức lần đầu, anh cho em xin vài lời khuyên được không?"},
-                    {"speaker": "Giám đốc Vương", "speaker_zh": "王经理", "zh": "第一，不管路上有多少事情，面试那天一定要准时到达。第二，穿得干净整洁，给人留一个好印象。", "py": "Dì yī, bùguǎn lùshàng yǒu duōshao shìqing, miànshì nà tiān yīdìng yào zhǔnshí dàodá. Dì èr, chuān de gānjìng zhěngjié, gěi rén liú yī gè hǎo yìnxiàng.", "vi": "Thứ nhất, bất kể trên đường có việc gì, hôm phỏng vấn nhất định phải đến đúng giờ. Thứ hai, ăn mặc gọn gàng để tạo ấn tượng tốt."},
-                    {"speaker": "Tiểu Lâm", "speaker_zh": "小林", "zh": "明白了！我还会提前了解一下公司的业务特点。", "py": "Míngbai le! Wǒ hái huì tíqián liǎojiě yīxià gōngsī de yèwù tèdiǎn.", "vi": "Em hiểu rồi! Em sẽ tìm hiểu trước đặc điểm công việc của công ty nữa ạ."}
+                    {"speaker": "Tiểu Lâm", "speaker_zh": "小林", "zh": "王静，好久不见了！大学毕业后就没联系了，你现在在哪儿工作呢？", "py": "Wáng Jìng, hǎojiǔ bújiàn le! Dàxué bìyè hòu jiù méi liánxì le, nǐ xiànzài zài nǎr gōngzuò ne?", "vi": "Vương Tĩnh, lâu quá không gặp! Tốt nghiệp đại học xong không liên lạc nữa, giờ cậu đang làm ở đâu thế?"},
+                    {"speaker": "Vương Tĩnh", "speaker_zh": "王静", "zh": "我一毕业就去上海当律师了。", "py": "Wǒ yī bìyè jiù qù Shànghǎi dāng lǜshī le.", "vi": "Mình vừa tốt nghiệp là vào Thượng Hải làm luật sư rồi."},
+                    {"speaker": "Tiểu Lâm", "speaker_zh": "小林", "zh": "你对现在的工作一定非常满意吧？", "py": "Nǐ duì xiànzài de gōngzuò yīdìng fēicháng mǎnyì ba?", "vi": "Chắc cậu rất hài lòng với công việc hiện tại nhỉ?"},
+                    {"speaker": "Vương Tĩnh", "speaker_zh": "王静", "zh": "我很喜欢现在的工作，因为我学的就是法律专业，而且同事们都很喜欢我。另外，收入也不错。", "py": "Wǒ hěn xǐhuan xiànzài de gōngzuò, yīnwèi wǒ xué de jiùshì fǎlǜ zhuānyè, érqiě tóngshìmen dōu hěn xǐhuan wǒ. Lìngwài, shōurù yě búcuò.", "vi": "Mình rất thích công việc hiện tại vì mình học đúng chuyên ngành luật, đồng nghiệp ai cũng quý mình. Ngoài ra thu nhập cũng ổn."},
+                    {"speaker": "Tiểu Lâm", "speaker_zh": "小林", "zh": "星期天咱们同学聚会，你能来参加吗？", "py": "Xīngqītiān zánmen tóngxué jùhuì, nǐ néng lái cānjiā ma?", "vi": "Chủ nhật này lớp mình họp lớp, cậu tới dự được không?"},
+                    {"speaker": "Vương Tĩnh", "speaker_zh": "王静", "zh": "能来。虽然这次来北京，时间安排得很紧张，但我一定借这次机会去跟大家见见面。", "py": "Néng lái. Suīrán zhè cì lái Běijīng, shíjiān ānpái de hěn jǐnzhāng, dàn wǒ yīdìng jiè zhè cì jīhuì qù gēn dàjiā jiànjian miàn.", "vi": "Đến được chứ. Tuy lần này ra Bắc Kinh lịch trình khá gấp nhưng mình nhất định nhân dịp này tới gặp mọi người."}
                 ]
             }
         ],
         "passages": [
             {
                 "id": "u3_p1",
-                "title_zh": "课文四 · 第一印象有多重要",
-                "title_vi": "Bài đọc 1 · Ấn tượng đầu tiên quan trọng thế nào?",
-                "grammar_tags": ["不管……都……", "本来", "按照"],
-                "keywords": ["印象", "准时", "态度", "成功"],
+                "title_zh": "课文四 · 面试需要注意什么",
+                "title_vi": "Bài khóa 4 · Những điều cần chú ý khi phỏng vấn",
+                "grammar_tags": ["首先……其次……", "正式", "诚实"],
+                "keywords": ["印象", "通知", "应聘", "能力"],
                 "sentences": [
-                    {"zh": "在生活中，第一印象往往会对后面的交流产生很大的影响。", "py": "Zài shēnghuó zhōng, dì yī yìnxiàng wǎngwǎng huì duì hòumiàn de jiāoliú chǎnshēng hěn dà de yǐngxiǎng.", "vi": "Trong cuộc sống, ấn tượng đầu tiên thường ảnh hưởng rất lớn tới việc giao tiếp về sau."},
-                    {"zh": "不管是去公司应聘面试，还是第一次见客户，准时都是最基本的礼貌。", "py": "Bùguǎn shì qù gōngsī yìngpìn miànshì, háishì dì yī cì jiàn kèhù, zhǔnshí dōu shì zuì jīběn de lǐmào.", "vi": "Bất kể là đi ứng tuyển phỏng vấn hay lần đầu gặp khách hàng, đúng giờ luôn là phép lịch sự cơ bản nhất."},
-                    {"zh": "如果因为起晚或者堵车而迟到，即使你的专业能力很强，别人也很难立刻相信你。", "py": "Rúguǒ yīnwèi qǐ wǎn huòzhě dǔchē ér chídào, jíshǐ nǐ de zhuānyè nénglì hěn qiáng, biérén yě hěn nán lìkè xiāngxìn nǐ.", "vi": "Nếu đến muộn vì dậy trễ hoặc tắc đường, cho dù năng lực chuyên môn bạn rất giỏi thì người khác cũng khó tin tưởng ngay."},
-                    {"zh": "此外，说话时面带微笑、认真听别人发言，这些小细节都能为你加分不少。", "py": "Cǐwài, shuōhuà shí miàndài wēixiào, rènzhēn tīng biérén fāyán, zhèxiē xiǎo xìjié dōu néng wèi nǐ jiāfēn bù shǎo.", "vi": "Ngoài ra, mỉm cười khi nói chuyện và chăm chú lắng nghe người khác phát biểu, những chi tiết nhỏ ấy đều giúp bạn ghi điểm rất nhiều."}
+                    {"zh": "面试的时候，经理对我印象不错，还通知我明天就可以上班了。真没想到，找工作这么顺利。", "py": "Miànshì de shíhou, jīnglǐ duì wǒ yìnxiàng búcuò, hái tōngzhī wǒ míngtiān jiù kěyǐ shàngbān le. Zhēn méi xiǎngdào, zhǎo gōngzuò zhème shùnlì.", "vi": "Lúc phỏng vấn, giám đốc có ấn tượng tốt về tôi, còn báo ngày mai có thể đi làm luôn. Thật không ngờ tìm việc thuận lợi thế."},
+                    {"zh": "你想知道面试需要注意什么吗？", "py": "Nǐ xiǎng zhīdào miànshì xūyào zhùyì shénme ma?", "vi": "Bạn có muốn biết khi phỏng vấn cần chú ý điều gì không?"},
+                    {"zh": "首先，要穿正式的衣服，这会给面试者留下一个好的印象，让他觉得你是一个认真的人。", "py": "Shǒuxiān, yào chuān zhèngshì de yīfu, zhè huì gěi miànshìzhě liúxià yī gè hǎo de yìnxiàng, ràng tā juéde nǐ shì yī gè rènzhēn de rén.", "vi": "Trước hết cần mặc trang phục trang trọng, điều này giúp tạo ấn tượng tốt khiến người phỏng vấn thấy bạn là người nghiêm túc."},
+                    {"zh": "其次，应聘时不要紧张。回答问题时，说得不要太快，声音也不要太小，要相信自己有能力做好。", "py": "Qícì, yìngpìn shí búyào jǐnzhāng. Huídá wèntí shí, shuō de búyào tài kuài, shēngyīn yě búyào tài xiǎo, yào xiāngxìn zìjǐ yǒu nénglì zuòhǎo.", "vi": "Thứ hai, lúc ứng tuyển đừng căng thẳng. Khi trả lời câu hỏi đừng nói quá nhanh, giọng đừng quá nhỏ, hãy tin mình đủ năng lực làm tốt."},
+                    {"zh": "当然，最重要的是回答问题要诚实。", "py": "Dāngrán, zuì zhòngyào de shì huídá wèntí yào chéngshí.", "vi": "Đương nhiên, điều quan trọng nhất là trả lời câu hỏi phải trung thực."}
                 ],
-                "summary_vi": "Đúng giờ, tác phong chỉnh tề và lắng nghe chân thành là chìa khóa tạo ấn tượng đầu tiên tốt đẹp trong công việc.",
-                "summary_zh": "准时、着装整洁与真诚倾听，是职场中建立良好第一印象的关键。"
+                "summary_vi": "3 bí quyết phỏng vấn thành công: ăn mặc trang trọng, bình tĩnh tự tin khi trả lời, và quan trọng nhất là trung thực.",
+                "summary_zh": "面试成功三要点：首先穿正式衣服，其次不要紧张并自信回答，最重要的是诚实。"
             },
             {
                 "id": "u3_p2",
-                "title_zh": "课文五 · 学会合作与沟通",
-                "title_vi": "Bài đọc 2 · Học cách hợp tác và giao tiếp",
-                "grammar_tags": ["与", "按照", "能力"],
-                "keywords": ["同事", "负责", "计划", "满足"],
+                "title_zh": "课文五 · 第一印象的重要性",
+                "title_vi": "Bài khóa 5 · Tầm quan trọng của ấn tượng đầu tiên",
+                "grammar_tags": ["却", "无论 / 不管", "影响"],
+                "keywords": ["印象", "改变", "感觉", "判断"],
                 "sentences": [
-                    {"zh": "进入新公司以后，每个人都需要尽快了解自己的工作任务。", "py": "Jìnrù xīn gōngsī yǐhòu, měi gè rén dōu xūyào jìnkuài liǎojiě zìjǐ de gōngzuò rènwu.", "vi": "Sau khi vào công ty mới, ai cũng cần nhanh chóng nắm rõ nhiệm vụ công việc của mình."},
-                    {"zh": "只有认真负责地完成每一件小事，才能得到同事的尊重和经理的信任。", "py": "Zhǐyǒu rènzhēn fùzé de wánchéng měi yī jiàn xiǎoshì, cái néng dédào tóngshì de zūnzhòng hé jīnglǐ de xìnrèn.", "vi": "Chỉ khi hoàn thành có trách nhiệm từng việc nhỏ mới nhận được sự tôn trọng của đồng nghiệp và niềm tin của sếp."},
-                    {"zh": "与同事讨论问题时，如果大家能冷静地交换意见，很多困难都能很快解决。", "py": "Yǔ tóngshì tǎolùn wèntí shí, rúguǒ dàjiā néng lěngjìng de jiāohuàn yìjiàn, hěn duō kùnnan dōu néng hěn kuài jiějué.", "vi": "Khi thảo luận với đồng nghiệp, nếu mọi người bình tĩnh trao đổi ý kiến thì nhiều khó khăn sẽ được giải quyết nhanh chóng."}
+                    {"zh": "第一印象就是在第一次见面时给别人留下的印象。", "py": "Dì yī yìnxiàng jiùshì zài dì yī cì jiànmiàn shí gěi biérén liúxià de yìnxiàng.", "vi": "Ấn tượng đầu tiên chính là ấn tượng để lại cho người khác khi gặp mặt lần đầu."},
+                    {"zh": "虽然第一印象不总是对的，但如果想改变却很困难。", "py": "Suīrán dì yī yìnxiàng bù zǒngshì duì de, dànshì rúguǒ xiǎng gǎibiàn què hěn kùnnan.", "vi": "Tuy ấn tượng đầu tiên không phải lúc nào cũng đúng, nhưng nếu muốn thay đổi lại rất khó."},
+                    {"zh": "你给别人的第一印象会影响他们以后对你的感觉和判断。", "py": "Nǐ gěi biérén de dì yī yìnxiàng huì yǐngxiǎng tāmen yǐhòu duì nǐ de gǎnjué hé pànduàn.", "vi": "Ấn tượng đầu tiên bạn để lại sẽ ảnh hưởng tới cảm giác và phán đoán của họ về bạn sau này."}
                 ],
-                "summary_vi": "Tinh thần trách nhiệm và giao tiếp bình tĩnh với đồng nghiệp quyết định sự tiến bộ tại nơi làm việc.",
-                "summary_zh": "认真负责的工作态度和冷静良好的同事沟通，会让你在职场走得更稳。"
+                "summary_vi": "Ấn tượng đầu tiên rất khó thay đổi và ảnh hưởng lâu dài tới cảm nhận, phán đoán của người khác về bạn.",
+                "summary_zh": "第一印象虽然不一定全对，却很难改变，会影响别人今后对你的感觉与判断。"
             }
         ]
     },
