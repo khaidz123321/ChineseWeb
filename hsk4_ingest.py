@@ -48,6 +48,23 @@ CLEAN_VI_OVERRIDES = {
     "嘛": ("ma", "5", "MA", "mà, chứ (trợ từ ngữ khí nhấn điều hiển nhiên)"),
     "呀": ("ya", "5", "NHA", "à, nha, ơi (trợ từ ngữ khí thân mật)"),
     "俩": ("liǎ", "3", "LÃ", "hai người, cả hai (khẩu ngữ thay 两个)"),
+    "深": ("shēn", "1", "THÂM", "sâu, sâu sắc (ấn tượng sâu: 印象很深)"),
+    "刚": ("gāng", "1", "CƯƠNG", "vừa mới (phó từ đứng sau chủ ngữ: 刚到)"),
+    "够": ("gòu", "4", "CẤU", "đủ, vừa đủ (lượng hoặc mức độ)"),
+    "亮": ("liàng", "4", "LƯỢNG", "sáng, tỏa sáng, thắp sáng"),
+    "逛": ("guàng", "4", "CUỐNG", "dạo, đi dạo, đi mua sắm (逛街)"),
+    "联系": ("liánxì", "2,4", "LIÊN HỆ", "liên lạc, liên hệ"),
+    "陪": ("péi", "2", "BỒI", "đi cùng, ở bên cạnh, bầu bạn"),
+    "留": ("liú", "2", "LƯU", "ở lại, giữ lại, để lại (印象/地址)"),
+    "赚": ("zhuàn", "4", "TRẠM", "kiếm (tiền), thu lời (赚钱)"),
+    "谈": ("tán", "2", "ĐÀM", "nói chuyện, bàn bạc, đàm phán"),
+    "葡萄": ("pútao", "2,5", "BỒ ĐÀO", "quả nho"),
+    "尝": ("cháng", "2", "THƯỜNG", "nếm, ăn thử, nếm thử"),
+    "帅": ("shuài", "4", "SOÁI", "đẹp trai, bảnh bao, ngầu"),
+    "既": ("jì", "4", "KÝ", "vừa... (thường đi cặp 既……又/也……)"),
+    "赢": ("yíng", "2", "DOANH", "thắng, chiến thắng (trái nghĩa: 输)"),
+    "汗": ("hàn", "4", "HÃN", "mồ hôi (流汗 / 出汗)"),
+    "富": ("fù", "4", "PHÚ", "giàu, giàu có (trái nghĩa: 穷)"),
 }
 
 TEXTBOOK_URL = "https://online.anyflip.com/ikudo/bjsy/mobile/index.html"
