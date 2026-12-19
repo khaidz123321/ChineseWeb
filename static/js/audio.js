@@ -253,6 +253,96 @@ const AudioEngine = {
     return true;
   },
 
+  renderRealAudioPlayer(url, opts = {}) {
+    const isZh = typeof I18N !== "undefined" && I18N.isZh && I18N.isZh();
+    const pid = opts.id || `real-audio-${Math.random().toString(36).slice(2, 8)}`;
+    const badge = opts.badge || (isZh ? "原版真人录音" : "Bản thu âm gốc chuẩn");
+    const safeUrl = String(url || "").replace(/"/g, "&quot;");
+    const curRate = Number(opts.rate || this.rate || 1.0);
+    return `
+      <div class="real-audio-box" data-real-audio-box="${pid}">
+        <div class="real-audio-head">
+          <span class="real-audio-badge">🎙 ${badge}</span>
+          <div class="row" style="gap:4px">
+            <button type="button" class="real-audio-ctrl" data-ra-skip="-5" data-ra-target="${pid}">-5s</button>
+            <button type="button" class="real-audio-ctrl" data-ra-skip="5" data-ra-target="${pid}">+5s</button>
+            ${[0.75, 1, 1.25].map((r) => `<button type="button" class="real-audio-ctrl ${Math.abs(curRate - r) < 0.05 ? "active" : ""}" data-ra-rate="${r}" data-ra-target="${pid}">${r}x</button>`).join("")}
+          </div>
+        </div>
+        <audio id="${pid}" class="real-audio-el" controls preload="metadata" crossorigin="anonymous" src="${safeUrl}"></audio>
+      </div>
+    `;
+  },
+
+  bindRealAudioPlayers(root = document) {
+    root.querySelectorAll(".real-audio-el").forEach((el) => {
+      if (el.dataset.bound) return;
+      el.dataset.bound = "1";
+      el.addEventListener("play", () => {
+        // Stop any other playing real audio or TTS
+        document.querySelectorAll(".real-audio-el").forEach((other) => {
+          if (other !== el && !other.paused) { try { other.pause(); } catch (_) {} }
+        });
+        if (this._audioEl && this._audioEl !== el) { try { this._audioEl.pause(); } catch (_) {} }
+        if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (_) {} }
+      });
+    });
+    root.querySelectorAll("[data-ra-skip]").forEach((btn) => {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = "1";
+      btn.addEventListener("click", () => {
+        const el = document.getElementById(btn.dataset.raTarget);
+        if (!el) return;
+        const delta = Number(btn.dataset.raSkip || 0);
+        try {
+          el.currentTime = Math.max(0, Math.min(el.duration || 9999, (el.currentTime || 0) + delta));
+        } catch (_) {}
+      });
+    });
+    root.querySelectorAll("[data-ra-rate]").forEach((btn) => {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = "1";
+      btn.addEventListener("click", () => {
+        const el = document.getElementById(btn.dataset.raTarget);
+        const r = Number(btn.dataset.raRate || 1);
+        this.rate = r;
+        if (el) el.playbackRate = r;
+        const box = btn.closest(".real-audio-box");
+        if (box) {
+          box.querySelectorAll("[data-ra-rate]").forEach((b) => b.classList.toggle("active", b === btn));
+        }
+      });
+    });
+  },
+
+  playRealTrack(url, rate = null, onEnd = null, onError = null) {
+    if (!url) { if (onError) onError(); return; }
+    this.stop();
+    const token = this._chunkAbort;
+    const spd = Math.max(0.5, Math.min(2.0, Number(rate || this.rate || 1.0)));
+    const a = this._audioEl || new Audio();
+    this._audioEl = a;
+    a.crossOrigin = "anonymous";
+    a.preload = "auto";
+    a.src = url;
+    a.playbackRate = spd;
+    a.onended = () => {
+      if (token === this._chunkAbort && onEnd) onEnd();
+    };
+    a.onerror = () => {
+      if (token === this._chunkAbort) {
+        this._notifyAudioUnavailable();
+        if (onError) onError();
+      }
+    };
+    const p = a.play();
+    if (p && typeof p.catch === "function") {
+      p.catch(() => {
+        if (token === this._chunkAbort && onError) onError();
+      });
+    }
+  },
+
   speak(text, rate = null, onEnd = null) {
     if (!text) {
       if (onEnd) onEnd();

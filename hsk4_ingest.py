@@ -9,6 +9,7 @@ import os
 import re
 from db import get_conn, init_db
 from hsk4_bank import UNIFIED_CHAPTER_SKILLS
+from hsk4_grammar_full import EXTRA_TEXTBOOK_WORDS, HSK4_FULL_GRAMMAR, TEXTBOOK_CORE_VOCAB
 from hsk4_texts import BOOK_UNIT_TEXTS
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -499,10 +500,10 @@ BOOK_UNITS_DATA = [
 
 EXTRA_SOURCES = [
     (
-        "Giáo trình chuẩn HSK 4 – Tập 1 (Khung 10 bài chủ đề tham khảo)",
-        "Tham khảo cấu trúc 10 bài chủ đề (nội dung hội thoại & bài tập được biên soạn độc lập)",
+        "Giáo trình chuẩn HSK 4 – Tập 1 (《HSK标准教程 4上》 · Đầy đủ 10 bài)",
+        "Bám sát 100% cấu trúc & mạch kiến thức giáo trình chuẩn HSK 4 Tập 1",
         TEXTBOOK_URL,
-        "Khung 10 bài chủ đề chính từ Bài 1 (简单的爱情) đến Bài 10 (幸福的标准) và phân nhóm từ vựng theo bài.",
+        "Trọn bộ 10 bài (Bài 1–10): Khởi động (热身), đủ 50 Bài khóa (课文一~五) kèm câu hỏi đọc hiểu, ~330 Từ mới bài học (生词), 50 Chú thích ngữ pháp & Phân biệt từ cận nghĩa (注释 & 比一比 + 练一练), 40 nhóm Từ ghép cố định (词语搭配) và 10 bài Văn hóa (文化).",
     ),
     (
         "Complete HSK Vocabulary (drkameleon — HSK 2.0 & HSK 3.0 GF0025-2021)",
@@ -1193,13 +1194,35 @@ def ingest_hsk4_curriculum(db_path: str | None = None, force: bool = False) -> d
     conn = get_conn(db_path)
 
     existing_vocab = conn.execute("SELECT COUNT(*) AS c FROM hsk_vocab").fetchone()["c"]
+    existing_core = conn.execute("SELECT COUNT(*) AS c FROM hsk_vocab WHERE is_core = 1").fetchone()["c"]
+    existing_grammar = conn.execute("SELECT COUNT(*) AS c FROM hsk_grammar").fetchone()["c"]
     existing_skills = conn.execute("SELECT COUNT(*) AS c FROM skill_items").fetchone()["c"]
     empty_texts = conn.execute(
         "SELECT COUNT(*) AS c FROM book_units WHERE texts_json = '' OR texts_json = '{}'"
     ).fetchone()["c"]
-    if existing_vocab > 0 and existing_skills >= len(UNIFIED_CHAPTER_SKILLS) and empty_texts == 0 and not force:
+    u1_row = conn.execute("SELECT texts_json FROM book_units WHERE unit_no = 1").fetchone()
+    u1_tx = json.loads((u1_row["texts_json"] if u1_row else "") or "{}")
+    u1_dls = u1_tx.get("dialogues", [])
+    u1_dl_count = len(u1_dls)
+    u1_has_audio = bool(u1_dls and u1_dls[0].get("audio_url") and len(u1_tx.get("workbook_audio") or []) == 3)
+    if (
+        existing_vocab > 0
+        and existing_core >= 280
+        and existing_grammar >= len(HSK4_FULL_GRAMMAR)
+        and existing_skills >= len(UNIFIED_CHAPTER_SKILLS)
+        and empty_texts == 0
+        and u1_dl_count >= 3
+        and u1_has_audio
+        and not force
+    ):
         conn.close()
-        return {"skipped": True, "hsk_vocab": existing_vocab, "skill_items": existing_skills}
+        return {
+            "skipped": True,
+            "hsk_vocab": existing_vocab,
+            "core_vocab": existing_core,
+            "hsk_grammar": existing_grammar,
+            "skill_items": existing_skills,
+        }
 
     # Ensure sources registered
     for name, lic, url, scope in EXTRA_SOURCES:
@@ -1256,9 +1279,14 @@ def ingest_hsk4_curriculum(db_path: str | None = None, force: bool = False) -> d
         if (1 <= h2 <= 4) or (1 <= h3 <= 4):
             filtered.append((item, h2, h3))
 
-    # Map signature textbook words directly to their exact HSK 4A chapter (1..10), then distribute remaining HSK 4 words evenly
+    # Map official textbook lesson 生词 (TEXTBOOK_CORE_VOCAB) directly to their exact HSK 4A chapter (1..10) with is_core = 1
     hsk4_unit_map = {}
+    core_vocab_set = set()
     unit_title_by_no = {u["unit_no"]: u["title_vi"] for u in BOOK_UNITS_DATA}
+    for u_no, w_list in TEXTBOOK_CORE_VOCAB.items():
+        for w_hz in w_list:
+            core_vocab_set.add(w_hz)
+            hsk4_unit_map.setdefault(w_hz, (u_no, unit_title_by_no[u_no]))
     for u in BOOK_UNITS_DATA:
         for w_hz in u.get("seed_words", []):
             hsk4_unit_map.setdefault(w_hz, (u["unit_no"], u["title_vi"]))
@@ -1275,9 +1303,11 @@ def ingest_hsk4_curriculum(db_path: str | None = None, force: bool = False) -> d
         hsk4_unit_map[hz] = (u_no, unit_title_by_no[u_no])
 
     inserted_vocab = 0
+    seen_hanzi = set()
     cur = conn.cursor()
     for item, h2, h3 in filtered:
         hanzi = item["s"]
+        seen_hanzi.add(hanzi)
         form0 = _pick_best_form(item.get("f") or [])
         trad = form0.get("t") or hanzi
         trans = form0.get("i") or {}
@@ -1297,7 +1327,16 @@ def ingest_hsk4_curriculum(db_path: str | None = None, force: bool = False) -> d
         if hanzi in CLEAN_VI_OVERRIDES:
             o_py, o_tones, o_hv, o_vi = CLEAN_VI_OVERRIDES[hanzi]
             pinyin, tones, han_viet, meaning_vi = o_py, o_tones, o_hv, o_vi
+        elif hanzi in EXTRA_TEXTBOOK_WORDS and (not meaning_vi or meaning_vi == en_meanings):
+            e_py, e_tones, e_hv, e_vi, e_pos, e_rad = EXTRA_TEXTBOOK_WORDS[hanzi]
+            pinyin = pinyin or e_py
+            tones = tones or e_tones.replace(" ", ",")
+            han_viet = han_viet or e_hv.upper()
+            meaning_vi = e_vi
+            pos_label = POS_VI.get(e_pos, e_pos)
+            radical = radical or e_rad
 
+        is_core = 1 if hanzi in core_vocab_set else 0
         if hanzi in hsk4_unit_map:
             unit_no, unit_title = hsk4_unit_map[hanzi]
         else:
@@ -1309,17 +1348,38 @@ def ingest_hsk4_curriculum(db_path: str | None = None, force: bool = False) -> d
             """
             INSERT OR REPLACE INTO hsk_vocab (
                 hanzi, traditional, pinyin, tone_numbers, han_viet, meaning_vi, meaning_en,
-                pos, radical, frequency, hsk2_level, hsk3_level, unit_no, unit_title
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                pos, radical, frequency, hsk2_level, hsk3_level, unit_no, unit_title, is_core
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 hanzi, trad, pinyin, tones, han_viet, meaning_vi, en_meanings,
-                pos_label, radical, freq, h2, h3, unit_no, unit_title,
+                pos_label, radical, freq, h2, h3, unit_no, unit_title, is_core,
             ),
         )
         inserted_vocab += 1
 
-    # Seed 10 Book Units (Giáo trình chuẩn HSK 4 Tập 1) including Bài khóa dialogues & passages
+    # Also insert any multi-character official textbook 生词 not standalone in complete-hsk.min.json
+    for hanzi, (e_py, e_tones, e_hv, e_vi, e_pos, e_rad) in EXTRA_TEXTBOOK_WORDS.items():
+        if hanzi in seen_hanzi:
+            continue
+        u_no, u_title = hsk4_unit_map.get(hanzi, (1, unit_title_by_no[1]))
+        hv_val = compose_han_viet(hanzi, xue_by_word.get(hanzi) or {}) or e_hv.upper()
+        cur.execute(
+            """
+            INSERT OR REPLACE INTO hsk_vocab (
+                hanzi, traditional, pinyin, tone_numbers, han_viet, meaning_vi, meaning_en,
+                pos, radical, frequency, hsk2_level, hsk3_level, unit_no, unit_title, is_core
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                hanzi, hanzi, e_py, e_tones.replace(" ", ","), hv_val, e_vi, "",
+                POS_VI.get(e_pos, e_pos), e_rad, 3500, 4, 4, u_no, u_title,
+                1 if hanzi in core_vocab_set else 0,
+            ),
+        )
+        inserted_vocab += 1
+
+    # Seed 10 Book Units (Giáo trình chuẩn HSK 4 Tập 1) including 50 Bài khóa, 热身, 词语搭配 & 文化
     for u in BOOK_UNITS_DATA:
         unit_texts = BOOK_UNIT_TEXTS.get(u["unit_no"], {"dialogues": [], "passages": []})
         cur.execute(
@@ -1338,19 +1398,28 @@ def ingest_hsk4_curriculum(db_path: str | None = None, force: bool = False) -> d
             ),
         )
 
-    # Seed HSK 4 Grammar Points (clamp unit_no to 1..10)
-    for g in HSK4_GRAMMAR:
+    # Seed all 50 Official Textbook 注释 (Grammar Notes) & 比一比 (Near-Synonym Comparisons)
+    cur.execute("DELETE FROM hsk_grammar")
+    for g in HSK4_FULL_GRAMMAR:
+        norm_chunks = [
+            c if isinstance(c, dict) else {"text": str(c), "pinyin": "", "tone_numbers": "", "gloss_xuoi": "", "role": "V"}
+            for c in (g.get("chunks") or [])
+        ]
         cur.execute(
             """
             INSERT OR REPLACE INTO hsk_grammar (
-                unit_no, pattern, pinyin, category, explanation_vi, vi_trap, formula,
-                example_zh, example_py, example_vi, chunks_json
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                unit_no, pattern, pinyin, category, category_zh, explanation_vi, explanation_zh,
+                vi_trap, formula, formula_zh, example_zh, example_py, example_vi, chunks_json, quiz_json
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
-                min(10, g["unit_no"]), g["pattern"], g["pinyin"], g["category"], g["explanation_vi"],
-                g["vi_trap"], g["formula"], g["example_zh"], g["example_py"], g["example_vi"],
-                json.dumps(g["chunks"], ensure_ascii=False),
+                min(10, g["unit_no"]), g["pattern"], g["pinyin"],
+                g["category"], g.get("category_zh", ""),
+                g["explanation_vi"], g.get("explanation_zh", ""),
+                g["vi_trap"], g["formula"], g.get("formula_zh", ""),
+                g["example_zh"], g["example_py"], g["example_vi"],
+                json.dumps(norm_chunks, ensure_ascii=False),
+                json.dumps(g.get("quiz") or {}, ensure_ascii=False),
             ),
         )
 

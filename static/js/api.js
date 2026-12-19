@@ -52,7 +52,7 @@ const API = {
   hsk4Vocab: ({ q = "", std = "hsk2", level = 4, unit = 0, page = 1, limit = 24 } = {}) =>
     API.req(`/api/hsk4/vocab?q=${encodeURIComponent(q)}&std=${encodeURIComponent(std)}&level=${level}&unit=${unit}&page=${page}&limit=${limit}`),
   hsk4AddSrs: (id) => API.req(`/api/hsk4/vocab/${id}/srs`, { method: "POST" }),
-  hsk4Grammar: () => API.req("/api/hsk4/grammar"),
+  hsk4Grammar: (unit = 0) => API.req(`/api/hsk4/grammar${unit ? `?unit=${unit}` : ""}`),
   getSkill: (skill, unit = 0) => API.req(`/api/skills/${skill}${unit ? `?unit=${unit}` : ""}`),
   logSkillAttempt: (body) => API.req("/api/skills/attempt", { method: "POST", body: JSON.stringify(body) }),
 

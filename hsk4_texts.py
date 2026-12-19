@@ -629,3 +629,7 @@ BOOK_UNIT_TEXTS = {
         ]
     }
 }
+
+from hsk4_supplements import apply_supplements
+apply_supplements(BOOK_UNIT_TEXTS)
+

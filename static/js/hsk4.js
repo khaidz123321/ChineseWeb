@@ -30,7 +30,12 @@ const HSK4State = {
   currTab: "chapters", // chapters | vocab | grammar | particles
   unitTab: "texts", // texts | practice | vocab | notes
   textsSubTab: "dialogues", // dialogues | monologue
+  activeTextSec: "k0", // warmup | k0..k4 | culture
   activeTextIdx: 0,
+  unitVocabSub: "core", // core | grammar | ext
+  grammarUnitFilter: 0,
+  warmupSelectedWord: null,
+  warmupMatched: {},
   monologueTextId: null,
   roleplayRole: null,
   textsShowPy: true,
@@ -114,7 +119,7 @@ const HSK4Views = {
       });
 
       if (HSK4State.currTab === "vocab") await this.renderVocabTab(ov.units);
-      else if (HSK4State.currTab === "grammar") await this.renderGrammarTab();
+      else if (HSK4State.currTab === "grammar") await this.renderGrammarTab(ov.units);
       else if (HSK4State.currTab === "particles") await renderParticlesTabIn(document.getElementById("curriculum-body"));
       else this.renderChaptersGrid(ov.units);
     } catch (e) {
@@ -170,7 +175,7 @@ const HSK4Views = {
                 </div>
 
                 <div class="row-between" style="padding-top:8px; margin-top:auto; border-top:1px solid var(--border)">
-                  <span class="pill">${u.word_count} ${Components.esc(I18N.t("words_count"))} · ${totItems} ${isZh ? "题" : "bài"}</span>
+                  <span class="pill">${u.core_word_count || 33} ${isZh ? "生词" : "từ mới"} · ${u.texts_count || 5} ${isZh ? "篇课文" : "bài khóa"}</span>
                   <a href="#unit/${u.unit_no}" style="font-size:13.5px; font-weight:700; color:var(--primary); text-decoration:none">${Components.esc(I18N.t("practice_now"))} →</a>
                 </div>
               </div>
@@ -191,7 +196,11 @@ const HSK4Views = {
       HSK4State.drillIdx = 0;
       HSK4State.strokeIdx = 0;
       HSK4State.unitSubMode = "exam";
+      HSK4State.activeTextSec = "k0";
       HSK4State.activeTextIdx = 0;
+      HSK4State.unitVocabSub = "core";
+      HSK4State.warmupSelectedWord = null;
+      HSK4State.warmupMatched = {};
       HSK4State.monologueTextId = null;
       HSK4State.roleplayRole = null;
       if (!skillParam) {
@@ -216,6 +225,7 @@ const HSK4Views = {
       const totalEx = Object.values(stAll).reduce((a, s) => a + (s.total_items || 0), 0);
       const doneEx = Object.values(stAll).reduce((a, s) => a + (s.completed_items || 0), 0);
       const textsCount = (data.texts?.dialogues?.length || 0) + (data.texts?.passages?.length || 0);
+      const coreVocabCount = (data.vocab || []).filter((w) => w.is_core).length || data.vocab.length;
       const media = Illustrations.chapterMedia(u.unit_no);
 
       main.innerHTML = `
@@ -234,7 +244,7 @@ const HSK4Views = {
             <img src="${media.img}" alt="${Components.esc(u.title_zh)}" class="unit-thumb-sm" />
             <div style="min-width:0; flex:1">
               <div class="unit-meta-inline">
-                ${isZh ? `第 ${u.unit_no}/10 课 · ${data.vocab.length} 词 · 练习 ${doneEx}/${totalEx}` : `Bài ${u.unit_no}/10 · ${data.vocab.length} từ · ${doneEx}/${totalEx} bài tập`}
+                ${isZh ? `第 ${u.unit_no}/10 课 · ${coreVocabCount} 生词 · ${textsCount} 篇课文 · ${data.grammar.length} 个注释 · 练习 ${doneEx}/${totalEx}` : `Bài ${u.unit_no}/10 · ${coreVocabCount} từ mới sách · ${textsCount} bài khóa · ${data.grammar.length} ngữ pháp · ${doneEx}/${totalEx} bài tập`}
               </div>
               <h1 style="margin:0 0 3px; font-size:21px; line-height:1.3">
                 <span style="font-family:var(--font-zh)">${Components.esc(u.title_zh)}</span>
@@ -313,22 +323,260 @@ const HSK4Views = {
       return;
     }
 
-    const idx = ((HSK4State.activeTextIdx || 0) % allTexts.length + allTexts.length) % allTexts.length;
-    const cur = allTexts[idx];
-    const isDialogue = cur.kind === "dialogue";
     const showPy = HSK4State.textsShowPy;
     const showVi = !isZh && HSK4State.textsShowVi;
+    const txObj = data.texts || {};
+    const warmup = txObj.warmup || null;
+    const collocations = txObj.collocations || [];
+    const culture = txObj.culture || null;
+    const zhNums = ["一", "二", "三", "四", "五", "六"];
+    const sec = HSK4State.activeTextSec || "k0";
 
-    let dlCount = 0;
-    let psCount = 0;
-    const labelOf = (item) => {
-      if (item.kind === "dialogue") {
-        dlCount++;
-        return isZh ? `对话 ${dlCount}` : `Hội thoại ${dlCount}`;
-      }
-      psCount++;
-      return isZh ? `短文 ${psCount}` : `Đoạn văn ${psCount}`;
-    };
+    const segButtons = [
+      ...(warmup ? [{ key: "warmup", label: isZh ? "热身" : "Khởi động" }] : []),
+      ...allTexts.map((_, k) => ({ key: `k${k}`, label: isZh ? `课文${zhNums[k] || k + 1}` : `Bài khóa ${k + 1}` })),
+      ...(collocations.length || culture ? [{ key: "culture", label: isZh ? "搭配与文化" : "Từ ghép & Văn hóa" }] : []),
+    ];
+
+    const toolbarHtml = `
+      <div class="reader-toolbar">
+        <div class="reader-seg" role="tablist">
+          ${segButtons
+            .map((sb) => `<button type="button" class="reader-seg-btn ${sb.key === sec ? "active" : ""}" data-tx-sec="${sb.key}">${Components.esc(sb.label)}</button>`)
+            .join("")}
+        </div>
+        <div class="reader-toggles">
+          <button type="button" class="reader-toggle ${showPy ? "on" : ""}" id="btn-tx-py">${isZh ? "拼音" : "Pinyin"}</button>
+          ${!isZh ? `<button type="button" class="reader-toggle ${showVi ? "on" : ""}" id="btn-tx-vi">Dịch Việt</button>` : ""}
+        </div>
+      </div>
+    `;
+
+    // ---- Mode A: Warm-up (热身) ----
+    if (sec === "warmup" && warmup) {
+      const pairs = warmup.pairs || [];
+      const orderRight = pairs.map((_, i) => (i * 3 + 2) % Math.max(1, pairs.length));
+      // Ensure permutation is bijective for length 4 ([2, 1, 0, 3])
+      const perm = pairs.length === 4 ? [2, 0, 3, 1] : pairs.map((_, i) => (i + 1) % pairs.length);
+      const matched = HSK4State.warmupMatched || {};
+      const selIdx = HSK4State.warmupSelectedWord;
+      const doneCount = Object.keys(matched).length;
+
+      body.innerHTML = `
+        <div class="stack-md">
+          ${toolbarHtml}
+          <article class="textbook-card">
+            <div class="reader-sheet-head">
+              <div>
+                <h3 style="margin:0; font-size:20px">${isZh ? "热身 · 词语与语境配对" : "Khởi động (热身) · Ghép từ mới với tình huống"}</h3>
+                <div style="font-size:13px; color:var(--text-muted); margin-top:4px">
+                  ${isZh ? `点击左侧生词，再点击右侧对应语境（已完成 ${doneCount}/${pairs.length}）` : `Chạm từ tiếng Trung bên trái rồi chọn ngữ cảnh tương ứng bên phải (${doneCount}/${pairs.length})`}
+                </div>
+              </div>
+              <button type="button" class="btn btn-soft btn-sm" id="btn-warmup-reset">${isZh ? "重新配对" : "Ghép lại"}</button>
+            </div>
+
+            <div class="warmup-match-grid">
+              <div class="warmup-col">
+                ${pairs
+                  .map(
+                    (p, wi) => `
+                    <button type="button" class="warmup-item ${matched[wi] ? "matched" : selIdx === wi ? "selected" : ""}" data-wm-word="${wi}">
+                      <div class="row-between">
+                        <span style="font-family:var(--font-zh); font-size:20px; font-weight:700">${Components.esc(p.zh)}</span>
+                        <span style="font-size:13px; color:var(--sage); font-weight:700">${matched[wi] ? "✓" : "🔊"}</span>
+                      </div>
+                      ${showPy ? `<div class="py-text" style="font-size:13px; margin-top:2px">${Components.esc(p.py)}</div>` : ""}
+                    </button>`
+                  )
+                  .join("")}
+              </div>
+              <div class="warmup-col">
+                ${perm
+                  .map((origIdx) => {
+                    const p = pairs[origIdx];
+                    const isDone = !!matched[origIdx];
+                    return `
+                    <button type="button" class="warmup-item ${isDone ? "matched" : ""}" data-wm-ctx="${origIdx}">
+                      <div style="font-family:var(--font-zh); font-size:15.5px; font-weight:600; line-height:1.5">${this.makeClickableZh(p.ctx_zh)}</div>
+                      ${showVi && p.ctx_vi ? `<div style="font-size:13px; color:var(--text-muted); margin-top:3px">${Components.esc(p.ctx_vi)}</div>` : ""}
+                    </button>`;
+                  })
+                  .join("")}
+              </div>
+            </div>
+
+            ${
+              (warmup.discuss_zh || []).length
+                ? `<div class="kewen-qa-block">
+                     <div class="kewen-qa-kicker">${isZh ? "热身讨论话题" : "Câu hỏi mở đầu bài học (热身话题)"}</div>
+                     ${(warmup.discuss_zh || [])
+                       .map(
+                         (dq, di) => `
+                         <div class="passage-sentence" style="padding:10px 6px">
+                           <div class="row-between" style="gap:10px">
+                             <div style="flex:1">
+                               <div class="zh-sentence" style="font-size:18.5px">${this.makeClickableZh(dq)}</div>
+                               ${showVi && (warmup.discuss_vi || [])[di] ? `<div style="font-size:13px; color:var(--text-muted); margin-top:2px">${Components.esc(warmup.discuss_vi[di])}</div>` : ""}
+                             </div>
+                             <button type="button" class="btn-ghost-audio" data-speak-text="${Components.esc(dq)}">${Icons.speaker}</button>
+                           </div>
+                         </div>`
+                       )
+                       .join("")}
+                   </div>`
+                : ""
+            }
+
+            <div class="reader-sheet-foot">
+              <span>${isZh ? "完成热身后进入课文一阅读" : "Hoàn thành khởi động để vào Bài khóa 1"}</span>
+              <button type="button" class="link-quiet" data-tx-sec="k0">${isZh ? "进入课文一 ›" : "Vào Bài khóa 1 ›"}</button>
+            </div>
+          </article>
+        </div>
+      `;
+
+      this._bindReaderCommonEvents(body, data, allTexts);
+    AudioEngine.bindRealAudioPlayers(body);
+      document.getElementById("btn-warmup-reset")?.addEventListener("click", () => {
+        HSK4State.warmupSelectedWord = null;
+        HSK4State.warmupMatched = {};
+        this.renderUnitTextsTab(body, data);
+      });
+      body.querySelectorAll("[data-wm-word]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const wi = Number(btn.dataset.wmWord);
+          AudioEngine.speak(pairs[wi].zh, 0.92);
+          if (HSK4State.warmupMatched[wi]) return;
+          HSK4State.warmupSelectedWord = wi;
+          this.renderUnitTextsTab(body, data);
+        });
+      });
+      body.querySelectorAll("[data-wm-ctx]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          if (e.target.closest("[data-lookup-zh]")) return;
+          const ci = Number(btn.dataset.wmCtx);
+          if (HSK4State.warmupMatched[ci]) return;
+          if (HSK4State.warmupSelectedWord === null) {
+            toast(isZh ? "请先点击左侧的一个生词" : "Hãy chọn 1 từ mới ở cột bên trái trước nhé!");
+            return;
+          }
+          if (HSK4State.warmupSelectedWord === ci) {
+            HSK4State.warmupMatched[ci] = true;
+            HSK4State.warmupSelectedWord = null;
+            AudioEngine.chime("ok");
+            this.renderUnitTextsTab(body, data);
+          } else {
+            btn.classList.add("is-wrong");
+            AudioEngine.chime("retry");
+            setTimeout(() => btn.classList.remove("is-wrong"), 450);
+          }
+        });
+      });
+      return;
+    }
+
+    // ---- Mode B: Collocations & Chinese Culture (扩展 · 词语搭配 & 文化) ----
+    if (sec === "culture" && (collocations.length || culture)) {
+      const cSents = (culture && culture.sentences) || [];
+      body.innerHTML = `
+        <div class="stack-md">
+          ${toolbarHtml}
+
+          ${
+            collocations.length
+              ? `<article class="textbook-card">
+                   <div class="reader-sheet-head" style="padding-bottom:12px">
+                     <div>
+                       <h3 style="margin:0; font-size:19.5px">${isZh ? "扩展 · 词语搭配" : "Mở rộng · Cụm từ ghép cố định (词语搭配)"}</h3>
+                       <div style="font-size:13px; color:var(--text-muted); margin-top:3px">${isZh ? "掌握本课高频固定搭配，地道表达不出错" : "Nắm vững các cụm từ đi cặp cố định trong sách giáo khoa"}</div>
+                     </div>
+                   </div>
+                   <div class="colloc-grid">
+                     ${collocations
+                       .map(
+                         (col) => `
+                         <div class="colloc-card">
+                           <div class="colloc-head">${this.makeClickableZh(col.head)}</div>
+                           ${(col.phrases || [])
+                             .map(
+                               (ph) => `
+                               <div class="colloc-row">
+                                 <div style="min-width:0; flex:1">
+                                   <div style="font-family:var(--font-zh); font-size:17px; font-weight:600">${this.makeClickableZh(ph.zh)}</div>
+                                   ${showPy && ph.py ? `<div class="py-text" style="font-size:12.5px">${Components.esc(ph.py)}</div>` : ""}
+                                   ${showVi && ph.vi ? `<div style="font-size:12.5px; color:var(--text-muted)">${Components.esc(ph.vi)}</div>` : ""}
+                                 </div>
+                                 <button type="button" class="btn-ghost-audio" data-speak-text="${Components.esc(ph.zh)}">${Icons.speaker}</button>
+                               </div>`
+                             )
+                             .join("")}
+                         </div>`
+                       )
+                       .join("")}
+                   </div>
+                 </article>`
+              : ""
+          }
+
+          ${
+            culture
+              ? `<article class="textbook-card">
+                   <div class="reader-sheet-head">
+                     <div style="min-width:0; flex:1">
+                       <h3 style="margin:0; font-size:20px; font-family:var(--font-zh)">${Components.esc(culture.title_zh)}</h3>
+                       ${!isZh && culture.title_vi ? `<div style="font-size:14.5px; font-weight:600; color:var(--text-muted); margin-top:2px">${Components.esc(culture.title_vi)}</div>` : ""}
+                     </div>
+                     <button type="button" class="btn btn-secondary btn-sm" id="btn-culture-play">▶ ${isZh ? "朗读文化短文" : "Nghe bài văn hóa"}</button>
+                   </div>
+                   <div>
+                     ${cSents
+                       .map(
+                         (s, si) => `
+                         <div class="passage-sentence" data-cult-line="${si}">
+                           <div class="row-between" style="align-items:flex-start; gap:10px">
+                             <div style="flex:1; min-width:0">
+                               <div class="zh-sentence" style="font-size:20.5px; line-height:1.75">${this.makeClickableZh(s.zh)}</div>
+                               ${showPy && s.py ? `<div class="py-text" style="font-size:13.5px; margin-top:3px">${Components.esc(s.py)}</div>` : ""}
+                               ${showVi && s.vi ? `<div style="font-size:13.5px; color:var(--text-muted); margin-top:3px; line-height:1.5">${Components.esc(s.vi)}</div>` : ""}
+                             </div>
+                             <button type="button" class="btn-ghost-audio" data-speak-text="${Components.esc(s.zh)}">${Icons.speaker}</button>
+                           </div>
+                         </div>`
+                       )
+                       .join("")}
+                   </div>
+                   <div class="reader-sheet-foot">
+                     <span>${isZh ? "点击任意汉字即可查词翻译" : "Chạm chữ Hán bất kỳ để tra nghĩa"}</span>
+                     <button type="button" class="link-quiet" data-tx-sec="k${allTexts.length - 1}">${isZh ? `‹ 返回课文${zhNums[allTexts.length - 1] || allTexts.length}` : `‹ Về Bài khóa ${allTexts.length}`}</button>
+                   </div>
+                 </article>`
+              : ""
+          }
+        </div>
+      `;
+
+      this._bindReaderCommonEvents(body, data, allTexts);
+    AudioEngine.bindRealAudioPlayers(body);
+      document.getElementById("btn-culture-play")?.addEventListener("click", () => {
+        body.querySelectorAll("[data-cult-line].active-read").forEach((el) => el.classList.remove("active-read"));
+        AudioEngine.speakChunks(
+          cSents.map((x) => ({ text: x.zh })),
+          0.9,
+          (activeIdx) => body.querySelectorAll("[data-cult-line]").forEach((el, k) => el.classList.toggle("active-read", k === activeIdx)),
+          () => body.querySelectorAll("[data-cult-line]").forEach((el) => el.classList.remove("active-read"))
+        );
+      });
+      return;
+    }
+
+    // ---- Mode C: Official 5 课文 (课文一 .. 课文五) + Comprehension Questions ----
+    const parsedK = sec.startsWith("k") ? Number(sec.slice(1)) : HSK4State.activeTextIdx || 0;
+    const idx = ((Number.isFinite(parsedK) ? parsedK : 0) % allTexts.length + allTexts.length) % allTexts.length;
+    HSK4State.activeTextIdx = idx;
+    HSK4State.activeTextSec = `k${idx}`;
+    const cur = allTexts[idx];
+    const isDialogue = cur.kind === "dialogue";
 
     const metaParts = [];
     if (isDialogue) {
@@ -343,6 +591,7 @@ const HSK4Views = {
 
     const turns = cur.turns || [];
     const sents = cur.sentences || [];
+    const questions = cur.questions || [];
     const bodyLinesHtml = isDialogue
       ? `<div class="dialogue-list">
            ${turns
@@ -386,19 +635,36 @@ const HSK4Views = {
            }
          </div>`;
 
+    const qaHtml = questions.length
+      ? `<div class="kewen-qa-block">
+           <div class="kewen-qa-kicker">${isZh ? "根据课文内容回答问题" : "Câu hỏi theo bài khóa (根据课文内容回答问题)"}</div>
+           ${questions
+             .map((q, qi) => {
+               const opts = isZh ? (q.options_zh || []) : (q.options_vi || q.options_zh || []);
+               return `
+               <div class="stack-sm" data-kqa-box="${qi}" data-kqa-ans="${q.answer_idx}">
+                 <div class="row-between" style="gap:8px">
+                   <div>
+                     <div style="font-family:var(--font-zh); font-size:16.5px; font-weight:700">${this.makeClickableZh(q.q_zh)}</div>
+                     ${!isZh && q.q_vi ? `<div style="font-size:13px; color:var(--text-muted)">${Components.esc(q.q_vi)}</div>` : ""}
+                   </div>
+                   <button type="button" class="btn-ghost-audio" data-speak-text="${Components.esc(q.q_zh)}">${Icons.speaker}</button>
+                 </div>
+                 <div class="kewen-qa-opts">
+                   ${opts
+                     .map((opt, oi) => `<button type="button" class="kewen-qa-opt" data-kqa-opt="${oi}">${String.fromCharCode(65 + oi)}. ${Components.esc(opt)}</button>`)
+                     .join("")}
+                 </div>
+                 <div class="kqa-msg" style="font-size:13px; font-weight:600; display:none"></div>
+               </div>`;
+             })
+             .join("")}
+         </div>`
+      : "";
+
     body.innerHTML = `
       <div class="stack-md">
-        <div class="reader-toolbar">
-          <div class="reader-seg" role="tablist">
-            ${allTexts
-              .map((item, k) => `<button type="button" class="reader-seg-btn ${k === idx ? "active" : ""}" data-tx-idx="${k}">${Components.esc(labelOf(item))}</button>`)
-              .join("")}
-          </div>
-          <div class="reader-toggles">
-            <button type="button" class="reader-toggle ${showPy ? "on" : ""}" id="btn-tx-py">${isZh ? "拼音" : "Pinyin"}</button>
-            ${!isZh ? `<button type="button" class="reader-toggle ${showVi ? "on" : ""}" id="btn-tx-vi">Dịch Việt</button>` : ""}
-          </div>
-        </div>
+        ${toolbarHtml}
 
         <article class="textbook-card">
           <div class="reader-sheet-head">
@@ -410,12 +676,21 @@ const HSK4Views = {
               ${metaParts.length ? `<div style="font-size:13px; color:var(--text-soft); margin-top:5px">${Components.esc(metaParts.join(" · "))}</div>` : ""}
             </div>
             <div class="row" style="gap:8px; flex-shrink:0">
-              <button type="button" class="btn btn-secondary btn-sm" id="btn-tx-playall">▶ ${isZh ? "朗读全文" : "Nghe cả bài"}</button>
               <button type="button" class="btn btn-primary btn-sm" id="btn-tx-practice">🎙️ ${isZh ? "跟读练习" : "Luyện đọc"}</button>
             </div>
           </div>
 
+          ${
+            cur.audio_url
+              ? AudioEngine.renderRealAudioPlayer(cur.audio_url, {
+                  id: `kewen-audio-${data.unit.unit_no}-${idx}`,
+                  badge: isZh ? `课本原版真人录音 · 课文${zhNums[idx] || idx + 1}` : `Bản thu gốc Sách giáo khoa · Bài khóa ${idx + 1} (Không dùng AI)`,
+                })
+              : ""
+          }
+
           ${bodyLinesHtml}
+          ${qaHtml}
 
           <div class="reader-sheet-foot">
             <span>${isZh ? "点击任意汉字即可查词翻译" : "Chạm chữ Hán bất kỳ để tra nghĩa"}</span>
@@ -428,24 +703,35 @@ const HSK4Views = {
       </div>
     `;
 
-    body.querySelectorAll("[data-tx-idx]").forEach((b) => {
-      b.addEventListener("click", () => {
-        AudioEngine.stop();
-        HSK4State.activeTextIdx = Number(b.dataset.txIdx);
-        this.renderUnitTextsTab(body, data);
+    this._bindReaderCommonEvents(body, data, allTexts);
+    AudioEngine.bindRealAudioPlayers(body);
+
+    body.querySelectorAll("[data-kqa-box]").forEach((box) => {
+      const ansIdx = Number(box.dataset.kqaAns);
+      const msg = box.querySelector(".kqa-msg");
+      box.querySelectorAll("[data-kqa-opt]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const picked = Number(btn.dataset.kqaOpt);
+          box.querySelectorAll("[data-kqa-opt]").forEach((b) => b.classList.remove("is-right", "is-wrong"));
+          const ok = picked === ansIdx;
+          btn.classList.add(ok ? "is-right" : "is-wrong");
+          AudioEngine.chime(ok ? "ok" : "retry");
+          if (msg) {
+            msg.style.display = "block";
+            msg.style.color = ok ? "var(--sage)" : "var(--primary)";
+            msg.textContent = ok
+              ? (isZh ? "✓ 回答正确！" : "✓ Chính xác!")
+              : (isZh ? "✕ 还不太对，再看看上面的课文吧。" : "✕ Chưa đúng, hãy xem lại nội dung bài khóa phía trên nhé.");
+          }
+        });
       });
     });
 
-    document.getElementById("btn-tx-py")?.addEventListener("click", () => {
-      HSK4State.textsShowPy = !HSK4State.textsShowPy;
-      this.renderUnitTextsTab(body, data);
-    });
-    document.getElementById("btn-tx-vi")?.addEventListener("click", () => {
-      HSK4State.textsShowVi = !HSK4State.textsShowVi;
-      this.renderUnitTextsTab(body, data);
-    });
-
     document.getElementById("btn-tx-playall")?.addEventListener("click", () => {
+      if (cur.audio_url) {
+        AudioEngine.playRealTrack(cur.audio_url, AudioEngine.rate);
+        return;
+      }
       const list = isDialogue ? turns : sents;
       body.querySelectorAll("[data-tx-line].active-read").forEach((el) => el.classList.remove("active-read"));
       AudioEngine.speakChunks(
@@ -468,15 +754,43 @@ const HSK4Views = {
 
     document.getElementById("btn-tx-prev")?.addEventListener("click", () => {
       AudioEngine.stop();
-      HSK4State.activeTextIdx = (idx - 1 + allTexts.length) % allTexts.length;
+      if (idx === 0 && warmup) HSK4State.activeTextSec = "warmup";
+      else {
+        HSK4State.activeTextIdx = (idx - 1 + allTexts.length) % allTexts.length;
+        HSK4State.activeTextSec = `k${HSK4State.activeTextIdx}`;
+      }
       this.renderUnitTextsTab(body, data);
     });
     document.getElementById("btn-tx-next")?.addEventListener("click", () => {
       AudioEngine.stop();
-      HSK4State.activeTextIdx = (idx + 1) % allTexts.length;
+      if (idx === allTexts.length - 1 && (collocations.length || culture)) {
+        HSK4State.activeTextSec = "culture";
+      } else {
+        HSK4State.activeTextIdx = (idx + 1) % allTexts.length;
+        HSK4State.activeTextSec = `k${HSK4State.activeTextIdx}`;
+      }
       this.renderUnitTextsTab(body, data);
     });
+  },
 
+  _bindReaderCommonEvents(body, data, allTexts) {
+    body.querySelectorAll("[data-tx-sec]").forEach((b) => {
+      b.addEventListener("click", () => {
+        AudioEngine.stop();
+        const s = b.dataset.txSec;
+        HSK4State.activeTextSec = s;
+        if (s.startsWith("k")) HSK4State.activeTextIdx = Number(s.slice(1)) || 0;
+        this.renderUnitTextsTab(body, data);
+      });
+    });
+    document.getElementById("btn-tx-py")?.addEventListener("click", () => {
+      HSK4State.textsShowPy = !HSK4State.textsShowPy;
+      this.renderUnitTextsTab(body, data);
+    });
+    document.getElementById("btn-tx-vi")?.addEventListener("click", () => {
+      HSK4State.textsShowVi = !HSK4State.textsShowVi;
+      this.renderUnitTextsTab(body, data);
+    });
     body.querySelectorAll("[data-lookup-zh]").forEach((el) => {
       el.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -540,10 +854,18 @@ const HSK4Views = {
               </span>
             </div>
             <div class="row" style="gap:6px">
-              <button type="button" class="btn btn-soft btn-sm" id="btn-mono-play">▶ ${isZh ? "标准朗读 0.9x" : "Nghe mẫu 0.9x"}</button>
-              <button type="button" class="btn btn-soft btn-sm" id="btn-mono-slow">🐢 ${isZh ? "慢速 0.72x" : "Chậm 0.72x"}</button>
+              <button type="button" class="btn btn-soft btn-sm" id="btn-mono-play">▶ ${isZh ? "课本原声 0.9x" : "Nghe MP3 gốc 0.9x"}</button>
+              <button type="button" class="btn btn-soft btn-sm" id="btn-mono-slow">🐢 ${isZh ? "原声慢速 0.75x" : "MP3 chậm 0.75x"}</button>
             </div>
           </div>
+          ${
+            cur.audio_url
+              ? AudioEngine.renderRealAudioPlayer(cur.audio_url, {
+                  id: `mono-audio-${uBadge}-${HSK4State.drillIdx % drills.length}`,
+                  badge: isZh ? "课本原版真人录音" : "Bản thu âm gốc Sách giáo khoa (Không dùng AI)",
+                })
+              : ""
+          }
 
           <div class="item-pager">
             ${drills
@@ -646,6 +968,7 @@ const HSK4Views = {
       `;
 
       Components.drawPitchComparison(document.getElementById("pitch-canvas"), SpeechRecorder.pitchPoints, [1, 2, 3, 4, 2, 3]);
+      AudioEngine.bindRealAudioPlayers(stage);
       stage.querySelectorAll("[data-lookup-zh]").forEach((el) => el.addEventListener("click", (e) => { e.stopPropagation(); Components.openDictPopover(el.dataset.lookupZh, el); }));
 
       stage.querySelectorAll("[data-mono-pick]").forEach((b) => {
@@ -681,8 +1004,14 @@ const HSK4Views = {
         }
       };
 
-      document.getElementById("btn-mono-play")?.addEventListener("click", () => playChunks(0.9));
-      document.getElementById("btn-mono-slow")?.addEventListener("click", () => playChunks(0.72));
+      document.getElementById("btn-mono-play")?.addEventListener("click", () => {
+        if (cur.audio_url) AudioEngine.playRealTrack(cur.audio_url, 0.9);
+        else playChunks(0.9);
+      });
+      document.getElementById("btn-mono-slow")?.addEventListener("click", () => {
+        if (cur.audio_url) AudioEngine.playRealTrack(cur.audio_url, 0.75);
+        else playChunks(0.75);
+      });
       document.getElementById("btn-mono-partner")?.addEventListener("click", () => playChunks(0.92, true));
       document.getElementById("btn-mono-play-mine")?.addEventListener("click", () => {
         if (!SpeechRecorder.playUserAudio()) toast(isZh ? "暂无录音。" : "Chưa có bản ghi âm.");
@@ -752,21 +1081,69 @@ const HSK4Views = {
     draw();
   },
 
+  renderWorkbookListeningStudio(stage, tracks, unitNo = 0) {
+    const isZh = I18N.isZh();
+    if (!tracks || !tracks.length) {
+      stage.innerHTML = `<div class="card center"><p style="color:var(--text-muted)">${isZh ? "暂无练习册原版录音" : "Chưa có bản thu âm Sách bài tập cho bài này."}</p></div>`;
+      return;
+    }
+    stage.innerHTML = `
+      <div class="stack-md">
+        <div class="align-note-bar">
+          ${
+            isZh
+              ? "🎧 严格遵循《HSK标准教程4上》练习册原版听力录音（共3部分，100%真人原声，不使用AI合成语音）。"
+              : "🎧 Bám sát 100% Sách bài tập <strong>Giáo trình chuẩn HSK 4 · Tập 1</strong> — toàn bộ là <strong>bản thu âm người thật gốc (MP3)</strong>, tuyệt đối không dùng giọng AI đọc bài nghe. Phần câu hỏi tự bịa ngoài sách đã được gỡ bỏ."
+          }
+        </div>
+        ${tracks
+          .map(
+            (tr, idx) => `
+            <article class="wb-track-card">
+              <div class="row-between" style="flex-wrap:wrap; gap:8px">
+                <div>
+                  <div style="font-size:12px; font-weight:700; color:var(--primary)">${isZh ? `第${tr.unit_no || unitNo}课 · 第${tr.part}部分` : `Bài ${tr.unit_no || unitNo} · Phần ${tr.part}`}</div>
+                  <h3 style="margin:2px 0 0; font-size:17px">${Components.esc(isZh ? tr.title_zh : tr.title_vi)}</h3>
+                  <div style="font-size:13px; color:var(--text-muted); margin-top:2px">${Components.esc(isZh ? tr.desc_zh : tr.desc_vi)}</div>
+                </div>
+                <a href="${Components.esc(tr.audio_url)}" target="_blank" rel="noopener noreferrer" class="link-quiet" style="font-size:12.5px">${isZh ? "打开MP3 ↗" : "Mở MP3 gốc ↗"}</a>
+              </div>
+              ${AudioEngine.renderRealAudioPlayer(tr.audio_url, {
+                id: `wb-audio-${tr.unit_no || unitNo}-${tr.part}-${idx}`,
+                badge: isZh ? "练习册原版真人录音" : "Thu âm gốc Sách bài tập (MP3 chuẩn)",
+              })}
+            </article>`
+          )
+          .join("")}
+      </div>
+    `;
+    AudioEngine.bindRealAudioPlayers(stage);
+  },
+
   renderUnitPracticeTab(body, data) {
     const isZh = I18N.isZh();
     const activeSk = HSK4State.unitSkill || "listening";
     const itemsMap = data.skills_items || {};
     const statsMap = data.skill_stats || {};
     const curItems = itemsMap[activeSk] || [];
-    const subMode = HSK4State.unitSubMode || "exam";
+    const wbAudio = (data.texts && data.texts.workbook_audio) || [];
+    const unitDrills = this._buildUnitTextDrills(data);
+    const subMode = activeSk === "listening" ? "wb_audio" : activeSk === "speaking" ? "monologue" : (HSK4State.unitSubMode || "exam");
+
+    const skillCounts = {
+      listening: { done: wbAudio.length, total: wbAudio.length, unit: isZh ? "段原声" : "file MP3 gốc" },
+      speaking: { done: unitDrills.length, total: unitDrills.length, unit: isZh ? "篇课文" : "bài khóa" },
+      reading: { done: (statsMap.reading || {}).completed_items || 0, total: (itemsMap.reading || []).length, unit: isZh ? "题" : "bài" },
+      writing: { done: (statsMap.writing || {}).completed_items || 0, total: (itemsMap.writing || []).length, unit: isZh ? "题" : "bài" },
+    };
 
     body.innerHTML = `
       <div class="stack-md">
-        <!-- Unified 4-Skill Selector directly inside this textbook chapter -->
+        <!-- Unified 4-Skill Selector aligned strictly with Giáo trình chuẩn HSK 4 · Tập 1 -->
         <div class="unit-skill-bar" role="tablist">
           ${Object.entries(SKILL_META)
             .map(([k, m]) => {
-              const st = statsMap[k] || { completed_items: 0, total_items: (itemsMap[k] || []).length };
+              const sc = skillCounts[k];
               return `
                 <button type="button" class="unit-skill-btn ${k === activeSk ? "active" : ""}" data-unit-sk="${k}">
                   <div class="skill-tile-ico ${m.cls}" style="width:38px; height:38px; border-radius:11px">${m.svg}</div>
@@ -774,8 +1151,8 @@ const HSK4Views = {
                     <div style="font-size:15px; font-weight:700; line-height:1.25">
                       ${isZh ? `<span style="font-family:var(--font-zh)">${m.zh}</span>` : `${Components.esc(I18N.t(m.key))} <span style="font-family:var(--font-zh); font-weight:500; color:var(--text-muted); font-size:13px">${m.zh}</span>`}
                     </div>
-                    <div style="font-size:12px; color:${st.completed_items >= st.total_items && st.total_items > 0 ? "var(--sage)" : "var(--text-muted)"}; font-weight:600; margin-top:2px">
-                      ${st.completed_items}/${st.total_items} ${isZh ? "题" : "bài"}
+                    <div style="font-size:12px; color:var(--text-muted); font-weight:600; margin-top:2px">
+                      ${k === "listening" || k === "speaking" ? `${sc.total} ${sc.unit}` : `${sc.done}/${sc.total} ${sc.unit}`}
                     </div>
                   </div>
                 </button>`;
@@ -783,9 +1160,15 @@ const HSK4Views = {
             .join("")}
         </div>
 
+        ${
+          activeSk === "speaking"
+            ? `<div class="align-note-bar">${isZh ? "ℹ️ 《HSK标准教程4上》本身没有独立的HSKK口语考试题，本课口语训练严格对应课本5篇原声课文跟读与回答问题。" : "ℹ️ <strong>Lưu ý bám sát sách:</strong> Giáo trình chuẩn HSK 4 Tập 1 không có mục thi HSKK riêng. Phần luyện Nói đã được đưa về đúng <strong>5 bài khóa gốc có MP3 chuẩn của sách</strong> (đọc theo & đóng vai)."}</div>`
+            : ""
+        }
+
         <div class="row-between" style="flex-wrap:wrap; gap:10px">
           ${
-            subMode === "exam" && curItems.length > 0
+            (activeSk === "reading" || (activeSk === "writing" && subMode === "exam")) && curItems.length > 0
               ? `<div class="item-pager">
                    ${curItems
                      .map((it, idx) => {
@@ -798,22 +1181,12 @@ const HSK4Views = {
           }
 
           ${
-            activeSk === "listening"
+            activeSk === "writing"
               ? `<div class="subtabs">
-                   <button type="button" class="subtab ${subMode === "exam" ? "active" : ""}" data-u-submode="exam">${Components.esc(I18N.t("mode_exam_listen"))} (${curItems.length})</button>
-                   <button type="button" class="subtab ${subMode === "vocab_drill" ? "active" : ""}" data-u-submode="vocab_drill">${Components.esc(I18N.t("mode_unit_vocab_listen"))}</button>
+                   <button type="button" class="subtab ${subMode === "exam" ? "active" : ""}" data-u-submode="exam">${Components.esc(I18N.t("mode_exam_write"))} (${curItems.length})</button>
+                   <button type="button" class="subtab ${subMode === "stroke" ? "active" : ""}" data-u-submode="stroke">${Components.esc(I18N.t("mode_unit_stroke_write"))}</button>
                  </div>`
-              : activeSk === "speaking"
-                ? `<div class="subtabs">
-                     <button type="button" class="subtab ${subMode === "exam" ? "active" : ""}" data-u-submode="exam">${isZh ? "HSKK 口语题" : "Đề HSKK"} (${curItems.length})</button>
-                     <button type="button" class="subtab ${subMode === "monologue" ? "active" : ""}" data-u-submode="monologue">🎙️ ${Components.esc(I18N.t("mode_monologue_speak"))}</button>
-                   </div>`
-                : activeSk === "writing"
-                  ? `<div class="subtabs">
-                       <button type="button" class="subtab ${subMode === "exam" ? "active" : ""}" data-u-submode="exam">${Components.esc(I18N.t("mode_exam_write"))} (${curItems.length})</button>
-                       <button type="button" class="subtab ${subMode === "stroke" ? "active" : ""}" data-u-submode="stroke">${Components.esc(I18N.t("mode_unit_stroke_write"))}</button>
-                     </div>`
-                  : ""
+              : ""
           }
         </div>
 
@@ -823,8 +1196,9 @@ const HSK4Views = {
 
     body.querySelectorAll("[data-unit-sk]").forEach((b) => {
       b.addEventListener("click", () => {
+        AudioEngine.stop();
         HSK4State.unitSkill = b.dataset.unitSk;
-        HSK4State.unitSubMode = "exam";
+        HSK4State.unitSubMode = b.dataset.unitSk === "speaking" ? "monologue" : "exam";
         HSK4State.itemIdx = 0;
         this.renderUnitPracticeTab(body, data);
       });
@@ -847,17 +1221,9 @@ const HSK4Views = {
     const stage = document.getElementById("up-stage");
     const onIndexChange = () => this.renderUnitPracticeTab(body, data);
     if (activeSk === "listening") {
-      if (subMode === "vocab_drill") {
-        this.renderListeningVocabDrill(stage, data.dynamic_listening || [], () => this.renderUnitWorkspace(data.unit.unit_no, "listening"));
-      } else {
-        this.renderListeningExam(stage, curItems, onIndexChange);
-      }
+      this.renderWorkbookListeningStudio(stage, wbAudio, data.unit.unit_no);
     } else if (activeSk === "speaking") {
-      if (subMode === "monologue") {
-        this.renderMonologueStudio(stage, this._buildUnitTextDrills(data), data.unit.unit_no);
-      } else {
-        this.renderSpeakingSkill(stage, curItems, onIndexChange);
-      }
+      this.renderMonologueStudio(stage, unitDrills, data.unit.unit_no);
     } else if (activeSk === "reading") {
       this.renderReadingSkill(stage, curItems, onIndexChange);
     } else if (activeSk === "writing") {
@@ -869,66 +1235,165 @@ const HSK4Views = {
     }
   },
 
+  _renderGrammarListHtml(grammarList, isZh, showUnitBadge = false) {
+    return grammarList
+      .map((g, gi) => {
+        const catText = isZh ? (g.category_zh || "语法注释") : g.category;
+        const unitLabel = showUnitBadge ? (isZh ? `第${g.unit_no}课 · ` : `Bài ${g.unit_no} · `) : "";
+        const expText = isZh ? (g.explanation_zh || "") : g.explanation_vi;
+        const formText = isZh ? (g.formula_zh || "") : g.formula;
+        const qz = g.quiz && g.quiz.q_zh ? g.quiz : null;
+        return `
+          <article class="grammar-clean-card">
+            <div class="row-between" style="align-items:flex-start; gap:10px">
+              <div>
+                <div style="font-size:12px; font-weight:700; color:var(--primary)">${Components.esc(unitLabel + catText)}</div>
+                <h3 style="margin:3px 0 0; font-family:var(--font-zh); font-size:22px; line-height:1.35">
+                  ${Components.esc(g.pattern)}
+                  <span style="font-family:var(--font-ui); font-size:13.5px; font-weight:500; color:var(--text-muted); margin-left:6px">${Components.esc(g.pinyin)}</span>
+                </h3>
+              </div>
+              <button type="button" class="btn-ghost-audio" data-speak-text="${Components.esc(g.example_zh)}" title="${Components.esc(I18N.t("listen_btn"))}">${Icons.speaker}</button>
+            </div>
+
+            ${expText ? `<div style="font-size:14.5px; line-height:1.6; color:var(--text-main)">${Components.esc(expText)}</div>` : ""}
+            ${formText ? `<div class="grammar-formula-line">${Components.esc(formText)}</div>` : ""}
+
+            <div style="padding:11px 14px; border-radius:12px; background:var(--bg-canvas); border:1px solid #ECE7DD">
+              <div class="zh-sentence" style="font-size:19.5px; line-height:1.65">${this.makeClickableZh(g.example_zh)}</div>
+              <div class="py-text" style="font-size:13px; margin-top:2px">${Components.esc(g.example_py)}</div>
+              ${!isZh && g.example_vi ? `<div style="font-size:13.5px; color:var(--text-muted); margin-top:2px">${Components.esc(g.example_vi)}</div>` : ""}
+            </div>
+
+            ${!isZh && g.vi_trap ? `<div style="font-size:13px; color:#8A391E; background:#FFF7F2; border:1px solid #F3D5C3; padding:8px 12px; border-radius:10px">💡 <strong>Lưu ý tránh nhầm:</strong> ${Components.esc(g.vi_trap)}</div>` : ""}
+
+            ${
+              qz
+                ? `<div class="kewen-qa-block" data-gquiz-idx="${gi}">
+                     <div class="kewen-qa-kicker">${isZh ? "练一练 · 即学即测" : "Luyện nhanh (练一练)"}</div>
+                     <div style="font-family:var(--font-zh); font-size:16.5px; font-weight:600">${this.makeClickableZh(qz.q_zh)}</div>
+                     <div class="kewen-qa-opts">
+                       ${(qz.options || [])
+                         .map((opt, oi) => `<button type="button" class="kewen-qa-opt" data-gq-opt="${oi}">${String.fromCharCode(65 + oi)}. ${Components.esc(opt)}</button>`)
+                         .join("")}
+                     </div>
+                     <div class="gq-feedback" style="font-size:13px; font-weight:600; display:none"></div>
+                   </div>`
+                : ""
+            }
+          </article>`;
+      })
+      .join("");
+  },
+
+  _bindGrammarListEvents(container, grammarList, isZh) {
+    container.querySelectorAll("[data-lookup-zh]").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        Components.openDictPopover(el.dataset.lookupZh, el);
+      });
+    });
+    container.querySelectorAll("[data-gquiz-idx]").forEach((box) => {
+      const g = grammarList[Number(box.dataset.gquizIdx)];
+      if (!g || !g.quiz) return;
+      const qz = g.quiz;
+      const fb = box.querySelector(".gq-feedback");
+      box.querySelectorAll("[data-gq-opt]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const picked = Number(btn.dataset.gqOpt);
+          box.querySelectorAll("[data-gq-opt]").forEach((b) => b.classList.remove("is-right", "is-wrong"));
+          const ok = picked === Number(qz.answer_idx);
+          btn.classList.add(ok ? "is-right" : "is-wrong");
+          AudioEngine.chime(ok ? "ok" : "retry");
+          if (fb) {
+            fb.style.display = "block";
+            fb.style.color = ok ? "var(--sage)" : "var(--primary)";
+            const exp = isZh ? (qz.explain_zh || "") : (qz.explain_vi || "");
+            fb.textContent = (ok ? "✓ " : "✕ ") + exp;
+          }
+        });
+      });
+    });
+  },
+
   renderUnitVocabTab(body, data) {
-    const isZh = I18N.lang === "zh";
+    const isZh = I18N.isZh();
+    const coreWords = (data.vocab || []).filter((w) => w.is_core);
+    const extWords = (data.vocab || []).filter((w) => !w.is_core);
+    const sub = HSK4State.unitVocabSub || "core";
+    const shownWords = sub === "ext" ? extWords : coreWords.length ? coreWords : data.vocab;
+
+    const renderWordCards = (words) => `
+      <div class="vocab-grid">
+        ${words
+          .map(
+            (w) => `
+            <article class="vocab-card">
+              <div>
+                <div class="row-between">
+                  <span class="vocab-zh">${Components.esc(w.hanzi)}</span>
+                  <button type="button" class="btn btn-soft btn-icon" style="width:36px;height:36px;min-height:36px" data-speak-text="${Components.esc(w.hanzi)}">${Icons.speaker}</button>
+                </div>
+                <div class="py-text" style="font-size:15px">${Components.renderTonePinyin(w.pinyin, w.tone_numbers)}</div>
+                <div class="row" style="margin:6px 0">
+                  ${!isZh && w.han_viet ? `<span class="pill">${Components.esc(w.han_viet)}</span>` : ""}
+                  <span class="pill">${Components.esc(I18N.pos(w.pos))}</span>
+                  ${isZh && w.radical ? `<span class="pill">部首 ${Components.esc(w.radical)}</span>` : ""}
+                </div>
+                ${!isZh ? `<div style="font-size:14px; font-weight:600">${Components.esc(w.meaning_vi)}</div>` : `<div style="font-size:12.5px; color:var(--text-soft)">选中汉字可翻译</div>`}
+              </div>
+              <div class="row-between" style="padding-top:8px; border-top:1px solid var(--border)">
+                <button type="button" class="btn btn-soft btn-sm" data-quick-note="${Components.esc(w.hanzi)}" data-qn-py="${Components.esc(w.pinyin)}" data-qn-hv="${Components.esc(w.han_viet)}" data-qn-vi="${Components.esc(w.meaning_vi)}" style="min-height:32px; padding:4px 10px; font-size:12px">
+                  ${Components.esc(I18N.t("add_to_note"))}
+                </button>
+                <button type="button" class="btn btn-sm ${w.in_srs ? "btn-sage" : "btn-secondary"}" data-add-hsk-srs="${w.id}" ${w.in_srs ? "disabled" : ""} style="min-height:32px; padding:4px 10px; font-size:12px">
+                  ${w.in_srs ? Components.esc(I18N.t("in_srs")) : Components.esc(I18N.t("add_to_srs"))}
+                </button>
+              </div>
+            </article>`
+          )
+          .join("")}
+      </div>`;
+
     body.innerHTML = `
-      <div class="stack-lg">
-        <div class="vocab-grid">
-          ${data.vocab
-            .map(
-              (w) => `
-              <article class="vocab-card">
-                <div>
-                  <div class="row-between">
-                    <span class="vocab-zh">${Components.esc(w.hanzi)}</span>
-                    <button type="button" class="btn btn-soft btn-icon" style="width:36px;height:36px;min-height:36px" data-speak-text="${Components.esc(w.hanzi)}">${Icons.speaker}</button>
-                  </div>
-                  <div class="py-text" style="font-size:15px">${Components.renderTonePinyin(w.pinyin, w.tone_numbers)}</div>
-                  <div class="row" style="margin:6px 0">
-                    ${!isZh && w.han_viet ? `<span class="pill">${Components.esc(w.han_viet)}</span>` : ""}
-                    <span class="pill">${Components.esc(I18N.pos(w.pos))}</span>
-                    ${isZh && w.radical ? `<span class="pill">部首 ${Components.esc(w.radical)}</span>` : ""}
-                  </div>
-                  ${!isZh ? `<div style="font-size:14px; font-weight:600">${Components.esc(w.meaning_vi)}</div>` : `<div style="font-size:12.5px; color:var(--text-soft)">选中汉字可翻译</div>`}
-                </div>
-                <div class="row-between" style="padding-top:8px; border-top:1px solid var(--border)">
-                  <button type="button" class="btn btn-soft btn-sm" data-quick-note="${Components.esc(w.hanzi)}" data-qn-py="${Components.esc(w.pinyin)}" data-qn-hv="${Components.esc(w.han_viet)}" data-qn-vi="${Components.esc(w.meaning_vi)}" style="min-height:32px; padding:4px 10px; font-size:12px">
-                    ${Components.esc(I18N.t("add_to_note"))}
-                  </button>
-                  <button type="button" class="btn btn-sm ${w.in_srs ? "btn-sage" : "btn-secondary"}" data-add-hsk-srs="${w.id}" ${w.in_srs ? "disabled" : ""} style="min-height:32px; padding:4px 10px; font-size:12px">
-                    ${w.in_srs ? Components.esc(I18N.t("in_srs")) : Components.esc(I18N.t("add_to_srs"))}
-                  </button>
-                </div>
-              </article>`
-            )
-            .join("")}
+      <div class="stack-md">
+        <div class="reader-toolbar">
+          <div class="reader-seg" role="tablist">
+            <button type="button" class="reader-seg-btn ${sub === "core" ? "active" : ""}" data-uv-sub="core">
+              ${isZh ? `本课生词 (${coreWords.length || data.vocab.length})` : `Từ mới bài học · 生词 (${coreWords.length || data.vocab.length})`}
+            </button>
+            <button type="button" class="reader-seg-btn ${sub === "grammar" ? "active" : ""}" data-uv-sub="grammar">
+              ${isZh ? `注释与比一比 (${data.grammar.length})` : `Ngữ pháp & Phân biệt từ (${data.grammar.length})`}
+            </button>
+            ${
+              extWords.length
+                ? `<button type="button" class="reader-seg-btn ${sub === "ext" ? "active" : ""}" data-uv-sub="ext">
+                     ${isZh ? `扩展词汇 (${extWords.length})` : `Từ mở rộng HSK 4 (${extWords.length})`}
+                   </button>`
+                : ""
+            }
+          </div>
         </div>
 
         ${
-          data.grammar.length
-            ? `<div class="stack-md">
-                 <h3 style="margin:0">${isZh ? "本课核心语法" : "Ngữ pháp trọng tâm bài này"}</h3>
-                 ${data.grammar
-                   .map(
-                     (g) => `
-                     <div class="card stack-sm" style="padding:20px">
-                       <div class="row-between">
-                         <strong style="font-family:var(--font-zh); font-size:22px">${Components.esc(g.pattern)}</strong>
-                         <button type="button" class="btn btn-soft btn-sm" data-speak-text="${Components.esc(g.example_zh)}">${Icons.speaker}</button>
-                       </div>
-                       ${!isZh ? `<div style="font-size:14.5px">${Components.esc(g.explanation_vi)}</div>` : `<div style="font-size:13.5px; color:var(--text-muted)">${Components.esc(g.pinyin)} · ${Components.esc(g.formula)}</div>`}
-                       <div class="card-soft" style="font-size:14px">
-                         <strong style="font-family:var(--font-zh); font-size:19px">${Components.esc(g.example_zh)}</strong>
-                         ${!isZh ? ` — ${Components.esc(g.example_vi)}` : `<div style="font-size:13px; color:var(--text-muted); margin-top:2px">${Components.esc(g.example_py)}</div>`}
-                       </div>
-                     </div>`
-                   )
-                   .join("")}
-               </div>`
-            : ""
+          sub === "grammar"
+            ? `<div class="stack-md">${this._renderGrammarListHtml(data.grammar, isZh, false)}</div>`
+            : renderWordCards(shownWords)
         }
       </div>
     `;
+
+    body.querySelectorAll("[data-uv-sub]").forEach((b) => {
+      b.addEventListener("click", () => {
+        HSK4State.unitVocabSub = b.dataset.uvSub;
+        this.renderUnitVocabTab(body, data);
+      });
+    });
+
+    if (sub === "grammar") {
+      this._bindGrammarListEvents(body, data.grammar, isZh);
+      return;
+    }
 
     body.querySelectorAll("[data-add-hsk-srs]").forEach((btn) => {
       btn.addEventListener("click", async () => {
@@ -952,7 +1417,7 @@ const HSK4Views = {
         });
         btn.disabled = true;
         btn.textContent = "✓";
-        toast(`Đã lưu "${btn.dataset.quickNote}" vào Sổ ghi chú!`);
+        toast(isZh ? `已保存“${btn.dataset.quickNote}”到生词本！` : `Đã lưu "${btn.dataset.quickNote}" vào Sổ ghi chú!`);
       });
     });
   },
@@ -1208,22 +1673,12 @@ const HSK4Views = {
           <div class="row-between">
             <div class="subtabs" role="tablist">${skillTabs}</div>
             ${
-              skill === "listening"
+              skill === "writing"
                 ? `<div class="subtabs">
-                     <button type="button" class="subtab ${HSK4State.skillSubMode === "exam" ? "active" : ""}" data-submode="exam">${Components.esc(I18N.t("mode_exam_listen"))} (${data.items.length})</button>
-                     <button type="button" class="subtab ${HSK4State.skillSubMode === "vocab_drill" ? "active" : ""}" data-submode="vocab_drill">${Components.esc(I18N.t("mode_vocab_listen"))}</button>
+                     <button type="button" class="subtab ${HSK4State.skillSubMode === "exam" ? "active" : ""}" data-submode="exam">${Components.esc(I18N.t("mode_exam_write"))} (${data.items.length})</button>
+                     <button type="button" class="subtab ${HSK4State.skillSubMode === "stroke" ? "active" : ""}" data-submode="stroke">${Components.esc(I18N.t("mode_stroke_write"))}</button>
                    </div>`
-                : skill === "speaking"
-                  ? `<div class="subtabs">
-                       <button type="button" class="subtab ${HSK4State.skillSubMode !== "monologue" ? "active" : ""}" data-submode="exam">${isZh ? "HSKK 口语题" : "Đề HSKK"} (${data.items.length})</button>
-                       <button type="button" class="subtab ${HSK4State.skillSubMode === "monologue" ? "active" : ""}" data-submode="monologue">🎙️ ${Components.esc(I18N.t("mode_monologue_speak"))} (${(data.dynamic_drills || []).length})</button>
-                     </div>`
-                  : skill === "writing"
-                    ? `<div class="subtabs">
-                         <button type="button" class="subtab ${HSK4State.skillSubMode === "exam" ? "active" : ""}" data-submode="exam">${Components.esc(I18N.t("mode_exam_write"))} (${data.items.length})</button>
-                         <button type="button" class="subtab ${HSK4State.skillSubMode === "stroke" ? "active" : ""}" data-submode="stroke">${Components.esc(I18N.t("mode_stroke_write"))}</button>
-                       </div>`
-                    : ""
+                : ""
             }
           </div>
 
@@ -1248,11 +1703,9 @@ const HSK4Views = {
 
       const stage = document.getElementById("skill-stage");
       if (skill === "listening") {
-        if (HSK4State.skillSubMode === "vocab_drill") this.renderListeningVocabDrill(stage, data.dynamic_drills, () => this.renderSkillsHub("listening"));
-        else this.renderListeningExam(stage, data.items);
+        this.renderWorkbookListeningStudio(stage, data.workbook_audio || [], HSK4State.skillUnitFilter);
       } else if (skill === "speaking") {
-        if (HSK4State.skillSubMode === "monologue") this.renderMonologueStudio(stage, data.dynamic_drills || [], HSK4State.skillUnitFilter);
-        else this.renderSpeakingSkill(stage, data.items);
+        this.renderMonologueStudio(stage, data.dynamic_drills || [], HSK4State.skillUnitFilter);
       } else if (skill === "reading") {
         this.renderReadingSkill(stage, data.items);
       } else if (skill === "writing") {
@@ -2735,32 +3188,39 @@ const HSK4Views = {
     document.getElementById("btn-vp-next")?.addEventListener("click", () => { if (HSK4State.vocabPage < totalPages) { HSK4State.vocabPage++; this.renderVocabTab(units); } });
   },
 
-  async renderGrammarTab() {
+  async renderGrammarTab(units = []) {
     const body = document.getElementById("curriculum-body");
-    const { grammar } = await API.hsk4Grammar();
+    const uFilter = HSK4State.grammarUnitFilter || 0;
+    const { grammar } = await API.hsk4Grammar(uFilter);
     const isZh = I18N.isZh();
+    const unitList = units.length ? units : (HSK4State.overview?.units || []);
+
     body.innerHTML = `
       <div class="stack-md">
-        ${grammar.map((g, idx) => `
-          <article class="card stack-sm" style="padding:22px">
-            <div class="row-between">
-              <div>
-                ${!isZh ? `<span class="pill pill-primary">${Components.esc(g.category)}</span>` : `<span class="pill pill-primary">HSK 4 语法</span>`}
-                <h3 style="margin:6px 0 2px; font-family:var(--font-zh); font-size:24px">${Components.esc(g.pattern)} <span style="font-family:var(--font-ui); font-size:14px; font-weight:600; color:var(--text-muted)">${Components.esc(g.pinyin)}</span></h3>
-              </div>
-              <button type="button" class="btn btn-soft btn-sm" data-speak-text="${Components.esc(g.example_zh)}">${Icons.speaker} ${Components.esc(I18N.t("listen_btn"))}</button>
-            </div>
-            ${!isZh ? `<div style="font-size:15px; font-weight:600">${Components.esc(g.explanation_vi)}</div><div class="card-soft" style="font-size:13.5px"><code>${Components.esc(g.formula)}</code></div>` : ""}
-            ${Components.renderSentenceCard({ chunks: g.chunks, natural_vi: g.example_vi }, idx, State.tiers)}
-            ${!isZh ? `<div class="feedback-banner retry" style="font-size:13.5px">⚠️ ${Components.esc(g.vi_trap)}</div>` : ""}
-          </article>`).join("")}
+        <div class="reader-toolbar">
+          <div class="row" style="gap:10px; flex-wrap:wrap">
+            <select class="select" id="gram-unit-sel" style="max-width:340px; min-height:38px; padding:6px 12px">
+              <option value="0" ${uFilter === 0 ? "selected" : ""}>${isZh ? "全部 10 课注释与比一比 (50)" : "Tất cả 10 bài · 50 Ngữ pháp & Từ cận nghĩa"}</option>
+              ${unitList
+                .map(
+                  (u) => `<option value="${u.unit_no}" ${uFilter === u.unit_no ? "selected" : ""}>${isZh ? `第${u.unit_no}课：${u.title_zh} (5)` : `Bài ${u.unit_no}: ${u.title_zh} — ${u.title_vi} (5)`}</option>`
+                )
+                .join("")}
+            </select>
+            <span style="font-size:13px; color:var(--text-muted)">${isZh ? `共 ${grammar.length} 个语言点（含“练一练”）` : `Đang hiển thị ${grammar.length} điểm chú thích & phân biệt từ (kèm 练一练)`}</span>
+          </div>
+        </div>
+
+        <div class="stack-md">
+          ${this._renderGrammarListHtml(grammar, isZh, true)}
+        </div>
       </div>
     `;
-    body.querySelectorAll("[data-play-chunks]").forEach((btn) => btn.addEventListener("click", () => {
-      const gIdx = Number(btn.dataset.playChunks);
-      const card = body.querySelector(`[data-sentence-card="${gIdx}"]`);
-      AudioEngine.speakChunks(grammar[gIdx].chunks, AudioEngine.rate, (activeIdx) => card.querySelectorAll(".chunk-box").forEach((box, idx) => box.classList.toggle("speaking", idx === activeIdx)));
-    }));
-    body.querySelectorAll("[data-lookup-zh]").forEach((btn) => btn.addEventListener("click", (e) => { e.stopPropagation(); Components.openDictPopover(btn.dataset.lookupZh, btn); }));
+
+    document.getElementById("gram-unit-sel")?.addEventListener("change", (e) => {
+      HSK4State.grammarUnitFilter = Number(e.target.value);
+      this.renderGrammarTab(unitList);
+    });
+    this._bindGrammarListEvents(body, grammar, isZh);
   },
 };

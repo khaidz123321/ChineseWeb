@@ -1341,6 +1341,10 @@ def api_hsk4_overview():
             r["unit_no"]: r["c"]
             for r in conn.execute("SELECT unit_no, COUNT(*) AS c FROM hsk_vocab WHERE unit_no > 0 GROUP BY unit_no").fetchall()
         }
+        core_unit_counts = {
+            r["unit_no"]: r["c"]
+            for r in conn.execute("SELECT unit_no, COUNT(*) AS c FROM hsk_vocab WHERE unit_no > 0 AND is_core = 1 GROUP BY unit_no").fetchall()
+        }
         # Compute per-unit, per-skill totals and completions in 2 fast queries
         unit_skill_totals = {}
         for r in conn.execute("SELECT unit_no, skill, COUNT(*) AS c FROM skill_items GROUP BY unit_no, skill").fetchall():
@@ -1367,6 +1371,7 @@ def api_hsk4_overview():
             tx = json.loads(ud.pop("texts_json", None) or "{}")
             uno = ud["unit_no"]
             ud["word_count"] = unit_counts.get(uno, 0)
+            ud["core_word_count"] = core_unit_counts.get(uno, 0)
             ud["title"] = ud["title_vi"]
             ud["texts_count"] = len(tx.get("dialogues") or []) + len(tx.get("passages") or [])
             sk_prog = {}
@@ -1435,7 +1440,7 @@ def api_hsk4_vocab():
         clause = ("WHERE " + " AND ".join(where)) if where else ""
         total = conn.execute(f"SELECT COUNT(*) AS c FROM hsk_vocab {clause}", params).fetchone()["c"]
         rows = conn.execute(
-            f"SELECT * FROM hsk_vocab {clause} ORDER BY frequency ASC LIMIT ? OFFSET ?",
+            f"SELECT * FROM hsk_vocab {clause} ORDER BY is_core DESC, frequency ASC LIMIT ? OFFSET ?",
             (*params, limit, offset),
         ).fetchall()
 
@@ -1483,13 +1488,18 @@ def api_hsk4_add_srs(vocab_id: int):
 
 @app.get("/api/hsk4/grammar")
 def api_hsk4_grammar():
+    unit_no = int(request.query.get("unit") or 0)
     conn = get_conn()
     try:
-        rows = conn.execute("SELECT * FROM hsk_grammar ORDER BY unit_no, id").fetchall()
+        if unit_no > 0:
+            rows = conn.execute("SELECT * FROM hsk_grammar WHERE unit_no = ? ORDER BY id", (unit_no,)).fetchall()
+        else:
+            rows = conn.execute("SELECT * FROM hsk_grammar ORDER BY unit_no, id").fetchall()
         items = []
         for r in rows:
             d = dict(r)
             d["chunks"] = json.loads(d.pop("chunks_json") or "[]")
+            d["quiz"] = json.loads(d.pop("quiz_json", None) or "{}")
             items.append(d)
         return {"grammar": items}
     finally:
@@ -1541,12 +1551,22 @@ def api_get_skill(skill: str):
             items.append(d)
 
         dynamic_drills = []
+        workbook_audio = []
         if skill == "listening":
-            dynamic_drills = _build_dynamic_listening(conn, unit_no)
+            dynamic_drills = []
+            q_units = conn.execute(
+                "SELECT unit_no, title_zh, title_vi, texts_json FROM book_units"
+                + (" WHERE unit_no = ?" if unit_no > 0 else " ORDER BY unit_no"),
+                (unit_no,) if unit_no > 0 else (),
+            ).fetchall()
+            for bu in q_units:
+                tx = json.loads(bu["texts_json"] or "{}")
+                for tr in tx.get("workbook_audio") or []:
+                    workbook_audio.append({"unit_no": bu["unit_no"], "unit_title_zh": bu["title_zh"], "unit_title_vi": bu["title_vi"], **tr})
         elif skill == "writing":
             dynamic_drills = _build_stroke_chars(conn, unit_no)
         elif skill == "speaking":
-            # Pull textbook dialogues & passages so Sidebar Speaking also offers Monologue/Roleplay Read-Aloud
+            # Pull textbook dialogues & passages (with real studio MP3 audio_url!) for reading aloud / roleplay
             q_units = conn.execute(
                 "SELECT unit_no, title_zh, title_vi, texts_json FROM book_units"
                 + (" WHERE unit_no = ?" if unit_no > 0 else " ORDER BY unit_no"),
@@ -1565,6 +1585,7 @@ def api_get_skill(skill: str):
             "units": units,
             "items": items,
             "dynamic_drills": dynamic_drills,
+            "workbook_audio": workbook_audio,
             "stats": _skill_stats_for_user(conn, u["id"], unit_no=unit_no)[skill],
         }
     finally:
@@ -1619,7 +1640,7 @@ def api_book_unit_detail(unit_no: int):
         unit["texts"] = json.loads(unit.pop("texts_json", None) or "{}")
 
         vocab_rows = conn.execute(
-            "SELECT * FROM hsk_vocab WHERE unit_no = ? ORDER BY CASE WHEN hsk2_level = 4 THEN 0 ELSE 1 END, frequency ASC LIMIT 40",
+            "SELECT * FROM hsk_vocab WHERE unit_no = ? ORDER BY is_core DESC, CASE WHEN hsk2_level = 4 THEN 0 ELSE 1 END, frequency ASC LIMIT 75",
             (unit_no,),
         ).fetchall()
         srs_ids = {
@@ -1643,6 +1664,7 @@ def api_book_unit_detail(unit_no: int):
         for gr in grammar_rows:
             gd = dict(gr)
             gd["chunks"] = json.loads(gd.pop("chunks_json") or "[]")
+            gd["quiz"] = json.loads(gd.pop("quiz_json", None) or "{}")
             grammar.append(gd)
 
         notes = [

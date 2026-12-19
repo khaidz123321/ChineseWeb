@@ -1933,6 +1933,221 @@ details.clean-details summary::-webkit-details-marker { display: none; }
   color: var(--text-soft);
 }
 
+/* Clean Editorial Comprehension Questions, Warm-up Matching, Collocations & Grammar Drills */
+.kewen-qa-block {
+  margin-top: 6px;
+  padding-top: 16px;
+  border-top: 1px dashed #E5E0D6;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.kewen-qa-kicker {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.01em;
+}
+
+.kewen-qa-opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.kewen-qa-opt {
+  padding: 7px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-canvas);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-main);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+.kewen-qa-opt:hover {
+  border-color: var(--primary);
+  background: #FFF9F5;
+}
+.kewen-qa-opt.is-right {
+  border-color: #2D6A4F;
+  background: #ECF8F2;
+  color: #1B4D36;
+}
+.kewen-qa-opt.is-wrong {
+  border-color: #C94A2E;
+  background: #FFF3EE;
+  color: #9E331B;
+}
+
+.warmup-match-grid {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.8fr) 1.4fr;
+  gap: 12px;
+  align-items: start;
+}
+
+.warmup-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.warmup-item {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-canvas);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.warmup-item:hover { border-color: #C8C1B4; }
+.warmup-item.selected {
+  border-color: var(--primary);
+  background: #FFF7F2;
+}
+.warmup-item.matched {
+  border-color: #82C9A5;
+  background: #EFFAF4;
+  cursor: default;
+}
+
+.colloc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.colloc-card {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  background: var(--bg-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.colloc-head {
+  font-family: var(--font-zh);
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--primary);
+  padding-bottom: 6px;
+  border-bottom: 1px solid #F3F0EA;
+}
+
+.colloc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 0;
+}
+
+.grammar-clean-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.grammar-formula-line {
+  font-size: 13px;
+  color: var(--text-muted);
+  background: var(--bg-canvas);
+  padding: 8px 12px;
+  border-radius: 9px;
+  border-left: 3px solid #D6CEC0;
+}
+
+@media (max-width: 640px) {
+  .warmup-match-grid { grid-template-columns: 1fr; }
+}
+
+/* Official Studio MP3 Audio Player (Real Textbook & Workbook Recordings — Zero AI Voice) */
+.real-audio-box {
+  background: #FAF8F4;
+  border: 1px solid #E5DFD3;
+  border-radius: 13px;
+  padding: 11px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.real-audio-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.real-audio-badge {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #2D6A4F;
+  background: #E9F6EF;
+  border: 1px solid #BFE5D0;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.real-audio-ctrl {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 8px;
+  border: 1px solid #DCD6C9;
+  background: #FFFFFF;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.real-audio-ctrl:hover {
+  border-color: var(--primary);
+  color: var(--text-main);
+}
+.real-audio-ctrl.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #FFFFFF;
+}
+
+.real-audio-el {
+  width: 100%;
+  height: 38px;
+  display: block;
+}
+
+.wb-track-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.align-note-bar {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #5E5649;
+  background: #F6F3EC;
+  border: 1px solid #E5DFD3;
+  border-radius: 11px;
+  padding: 10px 14px;
+}
+
 @media (max-width: 640px) {
   .unit-header-clean { padding: 14px; }
   .unit-thumb-sm { width: 54px; height: 54px; }

@@ -227,7 +227,8 @@ def init_db(db_path: str | None = None) -> None:
             hsk2_level INTEGER NOT NULL DEFAULT 0,
             hsk3_level INTEGER NOT NULL DEFAULT 0,
             unit_no INTEGER NOT NULL DEFAULT 1,
-            unit_title TEXT NOT NULL DEFAULT ''
+            unit_title TEXT NOT NULL DEFAULT '',
+            is_core INTEGER NOT NULL DEFAULT 0
         );
 
         CREATE INDEX IF NOT EXISTS idx_hsk_vocab_hsk2 ON hsk_vocab(hsk2_level);
@@ -240,13 +241,17 @@ def init_db(db_path: str | None = None) -> None:
             pattern TEXT UNIQUE NOT NULL,
             pinyin TEXT NOT NULL DEFAULT '',
             category TEXT NOT NULL DEFAULT 'Liên từ',
+            category_zh TEXT NOT NULL DEFAULT '',
             explanation_vi TEXT NOT NULL,
+            explanation_zh TEXT NOT NULL DEFAULT '',
             vi_trap TEXT NOT NULL DEFAULT '',
             formula TEXT NOT NULL DEFAULT '',
+            formula_zh TEXT NOT NULL DEFAULT '',
             example_zh TEXT NOT NULL,
             example_py TEXT NOT NULL,
             example_vi TEXT NOT NULL,
-            chunks_json TEXT NOT NULL DEFAULT '[]'
+            chunks_json TEXT NOT NULL DEFAULT '[]',
+            quiz_json TEXT NOT NULL DEFAULT '{}'
         );
 
         CREATE TABLE IF NOT EXISTS skill_items (
@@ -305,6 +310,20 @@ def init_db(db_path: str | None = None) -> None:
     cols = {r[1] for r in conn.execute("PRAGMA table_info(book_units)").fetchall()}
     if "texts_json" not in cols:
         conn.execute("ALTER TABLE book_units ADD COLUMN texts_json TEXT NOT NULL DEFAULT '{}'")
+
+    v_cols = {r[1] for r in conn.execute("PRAGMA table_info(hsk_vocab)").fetchall()}
+    if "is_core" not in v_cols:
+        conn.execute("ALTER TABLE hsk_vocab ADD COLUMN is_core INTEGER NOT NULL DEFAULT 0")
+
+    g_cols = {r[1] for r in conn.execute("PRAGMA table_info(hsk_grammar)").fetchall()}
+    for col_name, col_def in (
+        ("category_zh", "TEXT NOT NULL DEFAULT ''"),
+        ("explanation_zh", "TEXT NOT NULL DEFAULT ''"),
+        ("formula_zh", "TEXT NOT NULL DEFAULT ''"),
+        ("quiz_json", "TEXT NOT NULL DEFAULT '{}'"),
+    ):
+        if col_name not in g_cols:
+            conn.execute(f"ALTER TABLE hsk_grammar ADD COLUMN {col_name} {col_def}")
     conn.commit()
     conn.close()
 

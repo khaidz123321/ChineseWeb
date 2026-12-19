@@ -161,7 +161,15 @@ class CoreLogicAndAPITest(unittest.TestCase):
 
         status, gr = self._get("/api/hsk4/grammar")
         self.assertEqual(status, 200)
-        self.assertGreaterEqual(len(gr["grammar"]), 14)
+        self.assertEqual(len(gr["grammar"]), 50)
+        for g_item in gr["grammar"]:
+            self.assertTrue(len(g_item.get("explanation_zh", "")) > 0)
+            self.assertTrue(len(g_item.get("formula_zh", "")) > 0)
+            self.assertIn("q_zh", g_item.get("quiz") or {})
+
+        status, gr_u1 = self._get("/api/hsk4/grammar?unit=1")
+        self.assertEqual(status, 200)
+        self.assertEqual(len(gr_u1["grammar"]), 5)
 
         for sk in ("listening", "speaking", "reading", "writing"):
             status, sk_data = self._get(f"/api/skills/{sk}")
@@ -280,18 +288,26 @@ class CoreLogicAndAPITest(unittest.TestCase):
         self.assertLessEqual(hw_scribble["total_score"], 58)
 
     def test_textbook_baikhua_monologue_and_stroke_order(self):
-        # 1. All 10 textbook chapters return 2 core dialogues & 2 core passages
+        # 1. All 10 textbook chapters return 3 core dialogues + 2 core passages = 5 课文, questions, warmup, collocations, culture, 5 grammar, >=30 core 生词
         for uno in range(1, 11):
             status, detail = self._get(f"/api/book/units/{uno}")
             self.assertEqual(status, 200)
             texts = detail.get("texts") or {}
-            self.assertEqual(len(texts.get("dialogues", [])), 2)
+            self.assertEqual(len(texts.get("dialogues", [])), 3)
             self.assertEqual(len(texts.get("passages", [])), 2)
+            for item in texts["dialogues"] + texts["passages"]:
+                self.assertGreaterEqual(len(item.get("questions", [])), 1)
+            self.assertGreaterEqual(len((texts.get("warmup") or {}).get("pairs", [])), 4)
+            self.assertEqual(len(texts.get("collocations", [])), 4)
+            self.assertGreaterEqual(len((texts.get("culture") or {}).get("sentences", [])), 3)
+            self.assertEqual(len(detail.get("grammar", [])), 5)
+            core_words = [w for w in detail.get("vocab", []) if w.get("is_core")]
+            self.assertGreaterEqual(len(core_words), 30)
 
-        # Speaking skill returns dynamic textbook dialogues & passages
+        # Speaking skill returns all 50 dynamic textbook dialogues & passages
         status, sp_skill = self._get("/api/skills/speaking")
         self.assertEqual(status, 200)
-        self.assertGreaterEqual(len(sp_skill.get("dynamic_drills", [])), 40)
+        self.assertGreaterEqual(len(sp_skill.get("dynamic_drills", [])), 50)
 
         # 2. Dedicated monologue/passage read-aloud scoring (pass vs partial/missed)
         passage_zh = "真正的幸福不是你有多少钱，而是每天下班回家后，有人问你累不累。"

@@ -445,13 +445,16 @@
       const doneIds = new Set(Object.keys(st.skillDoneIds).map(Number));
       let items = [];
       let dyn = [];
+      let workbookAudio = [];
       const unitsList = bundle.hsk4_overview.units.map((u) => ({ unit_no: u.unit_no, title_zh: u.title_zh, title_vi: u.title_vi, pinyin: u.pinyin }));
       for (const u of unitsList) {
         if (unitFilter > 0 && u.unit_no !== unitFilter) continue;
         const det = bundle.units[String(u.unit_no)];
         if (!det) continue;
         items.push(...(det.skills_items[sk] || []).map((it) => ({ ...it, completed: doneIds.has(it.id) })));
-        if (sk === "listening" && dyn.length < 6) dyn.push(...(det.dynamic_listening || []).slice(0, 3));
+        if (sk === "listening" && det.texts && det.texts.workbook_audio) {
+          det.texts.workbook_audio.forEach((tr) => workbookAudio.push({ unit_no: u.unit_no, unit_title_zh: u.title_zh, unit_title_vi: u.title_vi, ...tr }));
+        }
         if (sk === "writing" && dyn.length < 12) dyn.push(...(det.stroke_chars || []).slice(0, 4));
         if (sk === "speaking" && det.texts) {
           (det.texts.dialogues || []).forEach((dl) => dyn.push({ kind: "dialogue", unit_no: u.unit_no, unit_title_zh: u.title_zh, unit_title_vi: u.title_vi, ...dl }));
@@ -459,7 +462,7 @@
         }
       }
       const dn = items.filter((it) => it.completed).length;
-      return { skill: sk, unit_no: unitFilter, units: unitsList, items, dynamic_drills: dyn, stats: { total_items: items.length, completed_items: dn, pct: Math.round((dn / Math.max(1, items.length)) * 100) } };
+      return { skill: sk, unit_no: unitFilter, units: unitsList, items, dynamic_drills: dyn, workbook_audio: workbookAudio, stats: { total_items: items.length, completed_items: dn, pct: Math.round((dn / Math.max(1, items.length)) * 100) } };
     }
     if (p === "/api/hsk4/vocab") {
       const qTxt = (q.get("q") || "").trim().toLowerCase();
@@ -485,7 +488,11 @@
       }
       return { ok: true, vocab_id: vid, hanzi: v ? v.hanzi : "" };
     }
-    if (p === "/api/hsk4/grammar") return { grammar: bundle.hsk4_grammar };
+    if (p === "/api/hsk4/grammar") {
+      const uNo = Number(q.get("unit") || 0);
+      const list = uNo > 0 ? bundle.hsk4_grammar.filter((g) => Number(g.unit_no) === uNo) : bundle.hsk4_grammar;
+      return { grammar: list };
+    }
     if (p === "/api/particles") return { particles: bundle.particles };
     if (p === "/api/placement") return { questions: bundle.placement };
     if (p === "/api/placement/submit") return { correct: 4, total: bundle.placement.length, recommended_level: 1, summary: "Nền tảng tốt! Bạn có thể bắt đầu ngay với Giáo trình HSK 4 Tập 1." };

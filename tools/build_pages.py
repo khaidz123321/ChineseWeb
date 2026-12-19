@@ -52,7 +52,7 @@ def build_pages():
     )
     html = html.replace(
         '<script src="./static/js/api.js',
-        '<script src="./static/js/static_adapter.js?v=18"></script>\n  <script src="./static/js/api.js',
+        '<script src="./static/js/static_adapter.js?v=20"></script>\n  <script src="./static/js/api.js',
     )
     with open(os.path.join(DIST_DIR, "index.html"), "w", encoding="utf-8") as f:
         f.write(html)
@@ -94,8 +94,9 @@ def build_pages():
                 "hsk3_level": r["hsk3_level"],
                 "unit_no": r["unit_no"],
                 "unit_title": r["unit_title"],
+                "is_core": r["is_core"],
             }
-            for r in conn.execute("SELECT * FROM hsk_vocab ORDER BY frequency ASC").fetchall()
+            for r in conn.execute("SELECT * FROM hsk_vocab ORDER BY is_core DESC, frequency ASC").fetchall()
         ]
 
         # Build compact Highlight-to-Translate + Pinyin dictionary (all HSK 1-4 + single chars from 119k dict)
@@ -141,9 +142,20 @@ def build_pages():
     # Integrity checks
     assert os.path.exists(os.path.join(DIST_DIR, "index.html"))
     assert len(units) == 10
+    assert len(hsk4_grammar) == 50, f"Expected 50 grammar points, got {len(hsk4_grammar)}"
     for uno_str, u_detail in units.items():
-        assert len(u_detail["texts"]["dialogues"]) == 2, f"Unit {uno_str} missing dialogues"
-        assert len(u_detail["texts"]["passages"]) == 2, f"Unit {uno_str} missing passages"
+        assert len(u_detail["texts"]["dialogues"]) == 3, f"Unit {uno_str} expected 3 dialogues"
+        assert len(u_detail["texts"]["passages"]) == 2, f"Unit {uno_str} expected 2 passages"
+        for tx_item in u_detail["texts"]["dialogues"] + u_detail["texts"]["passages"]:
+            assert tx_item.get("audio_url", "").startswith("https://archive.org/download/hsk4-baihoc/"), f"Missing real MP3 on {tx_item.get('id')}"
+        wb_aud = u_detail["texts"].get("workbook_audio") or []
+        assert len(wb_aud) == 3, f"Unit {uno_str} expected 3 workbook listening MP3s"
+        for tr in wb_aud:
+            assert tr.get("audio_url", "").startswith("https://archive.org/download/h4baitap/"), f"Missing workbook MP3 on unit {uno_str}"
+        assert u_detail["texts"].get("warmup"), f"Unit {uno_str} missing warmup"
+        assert len(u_detail["texts"].get("collocations") or []) == 4, f"Unit {uno_str} missing collocations"
+        assert u_detail["texts"].get("culture"), f"Unit {uno_str} missing culture"
+        assert len(u_detail["grammar"]) == 5, f"Unit {uno_str} expected 5 grammar points"
     assert len(hsk4_vocab) >= 3300
     assert os.path.exists(os.path.join(DIST_DIR, "static", "data", "strokes.json"))
     assert os.path.exists(os.path.join(DIST_DIR, "static", "img", "units", "u1_love.jpg"))
