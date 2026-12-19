@@ -1082,14 +1082,17 @@ const HSK4Views = {
         <div class="align-note-bar">
           ${
             isZh
-              ? "🎧 严格遵循《HSK标准教程4上》练习册原版听力录音与原题（100%真人原声，不使用AI合成语音）。"
-              : "🎧 Bám sát <strong>《HSK标准教程 4上 练习册》</strong> — toàn bộ là <strong>MP3 gốc người thật</strong> kèm <strong>câu hỏi đúng sách bài tập</strong> (không tự bịa câu hỏi, không dùng giọng AI)."
+              ? "🎧 严格遵循《HSK标准教程4上》练习册原版听力录音与原题。点击下方任一部分标题即可展开录音与题目。"
+              : "🎧 Bám sát <strong>《HSK标准教程 4上 练习册》</strong> — bấm vào tên từng bài bên dưới để mở <strong>MP3 gốc người thật + câu hỏi tương tác</strong>."
           }
         </div>
         ${tracks
           .map((tr, idx) => {
             const qs = tr.questions || [];
             const trKey = `wbq-${tr.unit_no || unitNo}-${tr.part}-${idx}`;
+            const countBadge = qs.length
+              ? `<span class="wb-acc-badge is-ready">${isZh ? `${qs.length}道原题` : `${qs.length} câu gốc`}</span>`
+              : `<span class="wb-acc-badge">${isZh ? "仅原声MP3" : "MP3 gốc"}</span>`;
             const quizHtml = qs.length
               ? `
                 <div class="wb-quiz" data-wb-quiz="${trKey}">
@@ -1146,21 +1149,29 @@ const HSK4Views = {
               : `<div class="wb-quiz-empty">${isZh ? "本部分请对照纸质练习册音频作答（暂未录入原版选择题选项）。" : "Phần này nghe trực tiếp trên MP3 gốc và đối chiếu Sách bài tập giấy (chưa nhập đủ lựa chọn A/B/C/D gốc, không tự bịa câu hỏi)."}</div>`;
 
             return `
-            <article class="wb-track-card">
-              <div class="row-between" style="flex-wrap:wrap; gap:8px">
-                <div>
-                  <div style="font-size:12px; font-weight:700; color:var(--primary)">${isZh ? `第${tr.unit_no || unitNo}课 · 第${tr.part}部分` : `Bài ${tr.unit_no || unitNo} · Phần ${tr.part}`}</div>
-                  <h3 style="margin:2px 0 0; font-size:17px">${Components.esc(isZh ? tr.title_zh : tr.title_vi)}</h3>
-                  <div style="font-size:13px; color:var(--text-muted); margin-top:2px">${Components.esc(isZh ? tr.desc_zh : tr.desc_vi)}</div>
+            <details class="wb-acc" ${idx === 0 ? "open" : ""}>
+              <summary class="wb-acc-sum">
+                <div class="wb-acc-left">
+                  <div class="wb-acc-kicker">${isZh ? `第${tr.unit_no || unitNo}课 · 第${tr.part}部分` : `Bài ${tr.unit_no || unitNo} · Phần ${tr.part}`}</div>
+                  <div class="wb-acc-title">${Components.esc(isZh ? tr.title_zh : tr.title_vi)}</div>
                 </div>
-                <a href="${Components.esc(tr.audio_url)}" target="_blank" rel="noopener noreferrer" class="link-quiet" style="font-size:12.5px">${isZh ? "打开MP3 ↗" : "Mở MP3 gốc ↗"}</a>
+                <div class="wb-acc-right">
+                  ${countBadge}
+                  <span class="wb-acc-chev" aria-hidden="true">▾</span>
+                </div>
+              </summary>
+              <div class="wb-acc-body">
+                <div class="row-between" style="flex-wrap:wrap; gap:8px; margin-bottom:8px">
+                  <div style="font-size:13px; color:var(--text-muted)">${Components.esc(isZh ? tr.desc_zh : tr.desc_vi)}</div>
+                  <a href="${Components.esc(tr.audio_url)}" target="_blank" rel="noopener noreferrer" class="link-quiet" style="font-size:12.5px">${isZh ? "打开MP3 ↗" : "Mở MP3 gốc ↗"}</a>
+                </div>
+                ${AudioEngine.renderRealAudioPlayer(tr.audio_url, {
+                  id: `wb-audio-${tr.unit_no || unitNo}-${tr.part}-${idx}`,
+                  badge: isZh ? "练习册原版真人录音" : "Thu âm gốc Sách bài tập (MP3 chuẩn)",
+                })}
+                ${quizHtml}
               </div>
-              ${AudioEngine.renderRealAudioPlayer(tr.audio_url, {
-                id: `wb-audio-${tr.unit_no || unitNo}-${tr.part}-${idx}`,
-                badge: isZh ? "练习册原版真人录音" : "Thu âm gốc Sách bài tập (MP3 chuẩn)",
-              })}
-              ${quizHtml}
-            </article>`;
+            </details>`;
           })
           .join("")}
       </div>
@@ -1174,18 +1185,11 @@ const HSK4Views = {
 
       const updateScore = () => {
         let correct = 0;
-        let answered = 0;
         items.forEach((it) => {
-          const picked = it.dataset.picked;
-          if (picked !== undefined) {
-            answered++;
-            if (picked === it.dataset.ans) correct++;
-          }
+          if (it.dataset.picked !== undefined && it.dataset.picked === it.dataset.ans) correct++;
         });
         if (scoreEl) {
-          scoreEl.textContent = isZh
-            ? `${correct}/${items.length} 正确`
-            : `${correct}/${items.length} đúng${answered ? "" : ""}`;
+          scoreEl.textContent = isZh ? `${correct}/${items.length} 正确` : `${correct}/${items.length} đúng`;
         }
       };
 

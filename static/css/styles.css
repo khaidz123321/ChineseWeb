@@ -2214,6 +2214,47 @@ details.clean-details summary::-webkit-details-marker { display: none; }
   background: #FAF8F4;
 }
 
+/* Collapsible Workbook Listening Accordion */
+.wb-acc {
+  background: #FFFFFF;
+  border: 1px solid #E8E3D9;
+  border-radius: 14px;
+  overflow: hidden;
+  transition: border-color 0.15s ease;
+}
+.wb-acc[open] { border-color: #D6C9B4; }
+.wb-acc-sum {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  cursor: pointer;
+  user-select: none;
+}
+.wb-acc-sum::-webkit-details-marker { display: none; }
+.wb-acc-sum:hover { background: #FAF8F4; }
+.wb-acc-left { min-width: 0; }
+.wb-acc-kicker { font-size: 12px; font-weight: 700; color: var(--primary); }
+.wb-acc-title { font-size: 16.5px; font-weight: 700; color: var(--text); margin-top: 2px; }
+.wb-acc-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.wb-acc-badge {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #F4F0E8;
+  color: #6B6254;
+}
+.wb-acc-badge.is-ready { background: #E6F6EC; color: #1E6B3D; }
+.wb-acc-chev { font-size: 15px; color: #7C7263; transition: transform 0.18s ease; }
+.wb-acc[open] .wb-acc-chev { transform: rotate(180deg); }
+.wb-acc-body {
+  padding: 4px 18px 18px;
+  border-top: 1px solid #EFEAE0;
+}
+
 .align-note-bar {
   font-size: 13.5px;
   line-height: 1.5;
