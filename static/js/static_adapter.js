@@ -13,7 +13,7 @@
 
   function loadBundle() {
     if (!bundlePromise) {
-      bundlePromise = fetch("./static/data/bundle.json?v=26")
+      bundlePromise = fetch("./static/data/bundle.json?v=27")
         .then((r) => {
           if (!r.ok) throw new Error("Không tải được dữ liệu tĩnh HánXuôi.");
           return r.json();

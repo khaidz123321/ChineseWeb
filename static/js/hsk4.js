@@ -1128,6 +1128,24 @@ const HSK4Views = {
                               </div>
                             </div>`;
                         }
+                        if (q.type === "qa") {
+                          return `
+                            <div class="wb-q-item" data-qi="${qi}" data-type="qa">
+                              <div class="wb-q-top">
+                                <span class="wb-q-num">${q.num}.</span>
+                                <span class="wb-q-stmt">${Components.esc(isZh ? `问：${q.question}` : `Câu hỏi: ${q.question}`)}</span>
+                                <button type="button" class="wb-opt-btn wb-qa-toggle">${isZh ? "看答案与原文" : "Xem đáp án"}</button>
+                              </div>
+                              <div class="wb-q-meta" hidden>
+                                <div class="wb-q-exp" style="color:#1E6B3D; font-weight:600">${isZh ? `参考答案：${Components.esc(q.answer_zh || "")}` : `Đáp án: ${Components.esc(q.answer_vi || q.answer_zh || "")}`}</div>
+                                ${
+                                  q.transcript
+                                    ? `<details class="wb-q-tr" open><summary>${isZh ? "听力原文" : "Lời thoại gốc (transcript)"}</summary><p style="white-space:pre-line">${Components.esc(q.transcript)}</p></details>`
+                                    : ""
+                                }
+                              </div>
+                            </div>`;
+                        }
                         return `
                           <div class="wb-q-item" data-qi="${qi}" data-type="mcq" data-ans="${q.answer}">
                             <div class="wb-q-top">
@@ -1184,12 +1202,17 @@ const HSK4Views = {
       const scoreEl = document.getElementById(`${trKey}-score`);
 
       const updateScore = () => {
+        const gradable = items.filter((it) => it.dataset.type !== "qa");
+        if (!gradable.length) {
+          if (scoreEl) scoreEl.textContent = isZh ? `${items.length} 道原题` : `${items.length} câu gốc`;
+          return;
+        }
         let correct = 0;
-        items.forEach((it) => {
+        gradable.forEach((it) => {
           if (it.dataset.picked !== undefined && it.dataset.picked === it.dataset.ans) correct++;
         });
         if (scoreEl) {
-          scoreEl.textContent = isZh ? `${correct}/${items.length} 正确` : `${correct}/${items.length} đúng`;
+          scoreEl.textContent = isZh ? `${correct}/${gradable.length} 正确` : `${correct}/${gradable.length} đúng`;
         }
       };
 
@@ -1206,6 +1229,17 @@ const HSK4Views = {
       };
 
       items.forEach((it) => {
+        if (it.dataset.type === "qa") {
+          it.querySelector(".wb-qa-toggle")?.addEventListener("click", (e) => {
+            const meta = it.querySelector(".wb-q-meta");
+            if (!meta) return;
+            meta.hidden = !meta.hidden;
+            e.currentTarget.textContent = meta.hidden
+              ? isZh ? "看答案与原文" : "Xem đáp án"
+              : isZh ? "收起" : "Ẩn đáp án";
+          });
+          return;
+        }
         it.querySelectorAll(".wb-opt-btn").forEach((btn) => {
           btn.addEventListener("click", () => {
             const val = btn.dataset.val;

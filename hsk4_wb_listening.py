@@ -462,5 +462,91 @@ WB_LISTENING_QUESTIONS = {
 }
 
 
+WB_LISTENING_QUESTIONS.update({
+    # ==================== 第2–10课 第二部分（第6–12题 原版录音问句+原文+参考答案） ====================
+    (2, 2): [
+        {"num": 6, "type": "qa", "question": "男的同意做什么？", "answer_zh": "去楼下走走。", "answer_vi": "Đồng ý xuống dưới nhà đi dạo (không đi dạo phố).", "transcript": "女：咱们就去楼下走走吧，别去逛街了。\n男：好，我同意。"},
+        {"num": 7, "type": "qa", "question": "他们最可能在哪儿？", "answer_zh": "在机场。", "answer_vi": "Ở sân bay (đang tiễn nhau).", "transcript": "女：别送了，你回去吧。\n男：好，下了飞机给我发个短信。"},
+        {"num": 8, "type": "qa", "question": "女的现在在哪儿？", "answer_zh": "在火车站。", "answer_vi": "Ở ga tàu hỏa (rất ồn).", "transcript": "男：喂，你在哪儿呢？怎么这么吵？\n女：我现在在火车站，你说话我听不太清楚，过会儿我再跟你联系吧。"},
+        {"num": 9, "type": "qa", "question": "关于男的，可以知道什么？", "answer_zh": "每个周末都和朋友打篮球，每次两小时。", "answer_vi": "Cuối tuần nào cũng chơi bóng rổ với bạn, mỗi lần 2 tiếng.", "transcript": "女：你篮球打得真好！你平时经常练习吗？\n男：是的，我每个周末都会和朋友们来打球，每次打两个小时。"},
+        {"num": 10, "type": "qa", "question": "男的是什么意思？", "answer_zh": "不用专门去机场接他。", "answer_vi": "Không cần cất công ra sân bay đón anh ấy.", "transcript": "女：喂，你中午几点到？我请个假去机场接你。\n男：不用专门来接我，我行李很少，你放心吧，家里见。"},
+        {"num": 11, "type": "qa", "question": "女的是什么意思？", "answer_zh": "麻烦男的帮忙搬镜子。", "answer_vi": "Nhờ bạn nam khiêng giúp chiếc gương.", "transcript": "男：那镜子太重了，还是我来搬吧。\n女：麻烦你了，还得请你帮忙。"},
+        {"num": 12, "type": "qa", "question": "关于女的，可以知道什么？", "answer_zh": "她看漏了一处错误，打算重新检查。", "answer_vi": "Cô ấy bị sót một chỗ sai và định kiểm tra lại.", "transcript": "男：我刚才重新看了一下，这个地方是错的，你再检查一下。\n女：啊，对不起，那我再检查检查。"},
+    ],
+    (3, 2): [
+        {"num": 6, "type": "qa", "question": "会议原来准备什么时候开？", "answer_zh": "后天上午。", "answer_vi": "Sáng ngày kia (nay đổi sang 2 giờ chiều mai).", "transcript": "男：小张，原定后天上午的会改在明天下午两点了，你通知一下其他人。\n女：好的，经理，我现在就打电话。"},
+        {"num": 7, "type": "qa", "question": "男的下午要做什么？", "answer_zh": "去看公司面试。", "answer_vi": "Đi xem buổi phỏng vấn của công ty.", "transcript": "女：穿得这么正式，是不是又有约会？\n男：不是，下午公司要面试几个人，我去看一下。"},
+        {"num": 8, "type": "qa", "question": "女的觉得小王怎么样？", "answer_zh": "很适合负责这件事（专业对口、做事认真）。", "answer_vi": "Rất hợp (đúng chuyên ngành, làm việc cẩn thận).", "transcript": "男：这件事让小王负责怎么样？\n女：我觉得他挺适合的，他就是学这个专业的，做事情也很认真。"},
+        {"num": 9, "type": "qa", "question": "女的觉得第一个小伙子怎么样？", "answer_zh": "不但有能力，而且很诚实。", "answer_vi": "Không những có năng lực mà còn rất trung thực.", "transcript": "男：你感觉今天来应聘的两个人怎么样？\n女：我觉得第一个小伙子不错，不但有能力，而且很诚实。"},
+        {"num": 10, "type": "qa", "question": "关于这次会议，可以知道什么？", "answer_zh": "会议地点改到办公楼了。", "answer_vi": "Cuộc họp đã đổi sang tòa nhà văn phòng.", "transcript": "男：你联系马经理了吗？\n女：联系过了，我已经通知他会议改到办公楼了。"},
+        {"num": 11, "type": "qa", "question": "男的在找谁？", "answer_zh": "王律师。", "answer_vi": "Luật sư Vương.", "transcript": "男：如果王律师回来，请你马上通知我。\n女：好的，他一回来我就跟您联系。"},
+        {"num": 12, "type": "qa", "question": "男的觉得小李怎么样？", "answer_zh": "虽然能力强有热情，但太不认真，不适合工作。", "answer_vi": "Năng lực khá và nhiệt tình nhưng không cẩn thận, không hợp công việc.", "transcript": "女：你对小李的印象怎么样？\n男：虽然他能力比较强，工作有热情，但是太不认真了，不适合我们的工作。"},
+    ],
+    (4, 2): [
+        {"num": 6, "type": "qa", "question": "女的觉得那个小伙子怎么样？", "answer_zh": "挺聪明，学东西快，就是经验少。", "answer_vi": "Khá thông minh, học nhanh, chỉ là chưa có nhiều kinh nghiệm.", "transcript": "男：你对新来的那个小伙子印象怎么样？\n女：不错，人挺聪明，学东西也快，就是没什么经验，还需要多锻炼锻炼。"},
+        {"num": 7, "type": "qa", "question": "关于计划书，可以知道什么？", "answer_zh": "有几个地方需要修改。", "answer_vi": "Có vài chỗ cần sửa lại.", "transcript": "男：小李，计划书我看了，有几个地方需要改改，我写在上面了。\n女：我认真看了，您提醒得对，我马上改。"},
+        {"num": 8, "type": "qa", "question": "女的最可能在做什么？", "answer_zh": "在参加面试。", "answer_vi": "Đang đi phỏng vấn xin việc.", "transcript": "男：能谈谈你为什么会选择这份工作吗？\n女：首先，我对这份工作很感兴趣，其次，我学的也是这个专业，比较熟悉。"},
+        {"num": 9, "type": "qa", "question": "关于会议，可以知道什么？", "answer_zh": "提前一个小时，改在今天下午两点开。", "answer_vi": "Họp sớm 1 tiếng, đổi sang 2 giờ chiều nay.", "transcript": "女：小马，今天下午的会议提前一个小时，改在两点开。\n男：我已经看到通知了，谢谢你。"},
+        {"num": 10, "type": "qa", "question": "谁的经验少？", "answer_zh": "小李。", "answer_vi": "Tiểu Lý.", "transcript": "女：经理，我想把这个工作交给小李，您看怎么样？\n男：他有能力也有责任心，虽然经验不多，但可以让他试试。"},
+        {"num": 11, "type": "qa", "question": "男的为什么高兴？", "answer_zh": "和汽车公司的生意终于谈成了。", "answer_vi": "Cuối cùng đã chốt xong hợp đồng với công ty ô tô.", "transcript": "女：什么事让你这么高兴啊？\n男：我们和上次那个汽车公司的生意终于谈成了。"},
+        {"num": 12, "type": "qa", "question": "女的为什么想换工作？", "answer_zh": "经常加班，几乎没时间陪孩子。", "answer_vi": "Thường xuyên tăng ca, hầu như không có thời gian bên con.", "transcript": "男：你怎么又想换工作了？这儿的收入不是挺高的吗？\n女：可是经常要加班，我几乎没时间陪孩子。"},
+    ],
+    (5, 2): [
+        {"num": 6, "type": "qa", "question": "女的要买什么？", "answer_zh": "沙发。", "answer_vi": "Ghế sofa.", "transcript": "男：小姐，您好！您想买什么家具我给您介绍一下。\n女：谢谢，我想看看沙发，这种沙发有别的颜色的吗？"},
+        {"num": 7, "type": "qa", "question": "女的觉得裙子怎么样？", "answer_zh": "不适合她。", "answer_vi": "Không hợp với cô ấy.", "transcript": "男：这条裙子挺漂亮的，你穿上试试？\n女：这个不适合我，再去前面看看别的吧。"},
+        {"num": 8, "type": "qa", "question": "女儿的票多少钱一张？", "answer_zh": "30元（半价）。", "answer_vi": "30 tệ một vé (nửa giá vì dưới 1m2).", "transcript": "男：小姐，我女儿要买多少钱一张的票？\n女：您好，您的六十，您孩子不到1米2，半价。"},
+        {"num": 9, "type": "qa", "question": "孙阿姨觉得那些家具怎么样？", "answer_zh": "比较满意，希望价格能打折。", "answer_vi": "Khá hài lòng, chỉ hỏi xem giá có giảm được chút không.", "transcript": "女：那些家具孙阿姨看了吗？她觉得怎么样？\n男：她比较满意，只是问价格能不能打点儿折。"},
+        {"num": 10, "type": "qa", "question": "洗衣机哪天能送到？", "answer_zh": "明天上午。", "answer_vi": "Sáng ngày mai.", "transcript": "男：妈，我刚在网上买了台洗衣机，明天上午送到，您明天注意接一下电话。\n女：好的。钱交了吗？"},
+        {"num": 11, "type": "qa", "question": "女的是什么意思？", "answer_zh": "想再多看几家再决定。", "answer_vi": "Muốn xem thêm vài cửa hàng nữa rồi mới quyết định.", "transcript": "男：我觉得这沙发挺好的，质量好，颜色也不错。\n女：别着急，我们再看几家，看看其他的再决定也不迟。"},
+        {"num": 12, "type": "qa", "question": "根据对话，下列哪个正确？", "answer_zh": "男的现金不够，打算刷卡付款。", "answer_vi": "Bạn nam không đủ tiền mặt nên định quẹt thẻ.", "transcript": "女：一共三百七十九。现金还是刷卡？\n男：我的现金不够，还是刷卡吧。"},
+    ],
+    (6, 2): [
+        {"num": 6, "type": "qa", "question": "男的现在要去做什么？", "answer_zh": "去买一个轻一点儿的行李箱。", "answer_vi": "Đi mua một chiếc vali nhẹ hơn.", "transcript": "女：天都这么晚了，你还出去干什么？\n男：我们明天去上海旅游，我要去买一个轻一点儿的行李箱。"},
+        {"num": 7, "type": "qa", "question": "男的最可能是做什么的？", "answer_zh": "售货员（店员）。", "answer_vi": "Nhân viên bán hàng.", "transcript": "男：我们店的衬衫和裤子现在都在打折，您看有什么需要的？\n女：这条裤子有蓝色的吗？找一条我试试。"},
+        {"num": 8, "type": "qa", "question": "他们最可能在哪儿？", "answer_zh": "在家具店（商场）。", "answer_vi": "Ở cửa hàng nội thất.", "transcript": "男：现在买沙发，能免费送货上门吗？\n女：可以，请您留个电话，我们三日内给您送到。"},
+        {"num": 9, "type": "qa", "question": "女的买什么了？", "answer_zh": "两斤西红柿和一斤葡萄。", "answer_vi": "2 cân cà chua và 1 cân nho.", "transcript": "女：你好，一共多少钱？\n男：两斤西红柿、一斤葡萄，一共是二十块零五角。"},
+        {"num": 10, "type": "qa", "question": "这双鞋现在卖多少钱？", "answer_zh": "300元（打三折）。", "answer_vi": "300 tệ (giảm còn 30% của 1.000 tệ).", "transcript": "男：这双鞋多少钱？\n女：原价一千，现在打三折，很便宜。"},
+        {"num": 11, "type": "qa", "question": "男的要做什么？", "answer_zh": "今天公司加班。", "answer_vi": "Hôm nay anh ấy phải tăng ca ở công ty.", "transcript": "女：下班陪我去逛街怎么样？最近许多商场在打折，我想去买条裙子。\n男：今天不行，公司加班，星期六再去吧。"},
+        {"num": 12, "type": "qa", "question": "关于女的，可以知道什么？", "answer_zh": "她给妈妈买了两件衣服。", "answer_vi": "Cô ấy đã mua 2 bộ quần áo tặng mẹ nhân ngày của Mẹ.", "transcript": "男：小黄，又去逛街了？买什么东西了？\n女：今天是母亲节，好多商店都在打折，我给我妈买了两件衣服。"},
+    ],
+    (7, 2): [
+        {"num": 6, "type": "qa", "question": "男的怎么了？", "answer_zh": "鼻子流血了。", "answer_vi": "Bị chảy máu cam.", "transcript": "女：你怎么这两天总是鼻子流血？快用纸擦擦。\n男：我还不习惯北方的气候，估计是天气太干。"},
+        {"num": 7, "type": "qa", "question": "男的怎么了？", "answer_zh": "吃多了，肚子不舒服。", "answer_vi": "Ăn quá nhiều nên khó chịu ở bụng.", "transcript": "男：我今天吃得太多了，肚子有点儿不舒服。\n女：喝点儿热茶可能会好一些。"},
+        {"num": 8, "type": "qa", "question": "男的哪里不舒服？", "answer_zh": "牙疼。", "answer_vi": "Đau răng.", "transcript": "男：大夫，我的牙最近特别疼，不知道是怎么回事。\n女：你先躺这儿，好，张开嘴我看看。"},
+        {"num": 9, "type": "qa", "question": "男的刚才怎么了？", "answer_zh": "踢足球时擦破了腿上的皮。", "answer_vi": "Khi đá bóng vô tình trầy da chân.", "transcript": "女：你的腿怎么流血了？快去医院吧。\n男：没关系，刚才踢足球不小心擦掉了点儿皮，不用去医院。"},
+        {"num": 10, "type": "qa", "question": "男的最可能在哪儿？", "answer_zh": "在医院。", "answer_vi": "Ở bệnh viện (khám bác sĩ).", "transcript": "女：每天要按时吃药，注意休息，下个星期再来检查一次。\n男：明白了，谢谢大夫，再见。"},
+        {"num": 11, "type": "qa", "question": "男的主要是什么意思？", "answer_zh": "觉得女的不胖，不需要减肥。", "answer_vi": "Thấy cô ấy không béo, không cần giảm cân.", "transcript": "女：我觉得我太胖了，所以我要减肥，以后不吃甜食了。\n男：没那么严重吧。我觉得你胖一点儿更漂亮。"},
+        {"num": 12, "type": "qa", "question": "女的为什么来医院？", "answer_zh": "陪肚子疼的同事来检查。", "answer_vi": "Đi cùng đồng nghiệp bị đau bụng tới khám.", "transcript": "男：你怎么也在医院？身体不舒服？\n女：不是，我同事突然肚子疼，我陪她来检查一下。"},
+    ],
+    (8, 2): [
+        {"num": 6, "type": "qa", "question": "男的现在心情怎么样？", "answer_zh": "很高兴（心情愉快）。", "answer_vi": "Rất vui (tâm trạng phấn khởi).", "transcript": "女：马老师，大家都说您越来越年轻了。\n男：谢谢，这话我爱听。"},
+        {"num": 7, "type": "qa", "question": "他们在谈什么？", "answer_zh": "喜欢听什么样的歌。", "answer_vi": "Đang nói về gu nghe nhạc.", "transcript": "女：你喜欢听什么样的歌儿？\n男：我喜欢那些听起来浪漫的，让人感觉放松、心情愉快的。"},
+        {"num": 8, "type": "qa", "question": "去火车站需要多长时间？", "answer_zh": "大约15分钟。", "answer_vi": "Khoảng 15 phút (vì không tắc đường).", "transcript": "女：师傅，我去火车站。要多长时间？半小时能到吗？\n男：现在不堵车，估计十五分钟就能到。"},
+        {"num": 9, "type": "qa", "question": "男的是什么态度？", "answer_zh": "原谅了女的（没放在心上）。", "answer_vi": "Đã bỏ qua / tha thứ, không để bụng.", "transcript": "女：这件事是我不对，我真的觉得很对不起您。\n男：没关系，过去的事情就让它过去吧，你也别太放在心上。"},
+        {"num": 10, "type": "qa", "question": "女的现在心情怎么样？", "answer_zh": "有点儿紧张。", "answer_vi": "Hơi căng thẳng.", "transcript": "女：下一个就是我了，我突然有点儿紧张。\n男：没事，放松点儿，像平时练习时那样就可以。"},
+        {"num": 11, "type": "qa", "question": "他们打算感谢谁？", "answer_zh": "司机。", "answer_vi": "Bác tài xế.", "transcript": "女：那位司机的服务态度很不错，我们玩儿得很愉快。\n男：可不是，我们真应该好好谢谢他。"},
+        {"num": 12, "type": "qa", "question": "男的现在心情怎么样？", "answer_zh": "很高兴（问题解决了）。", "answer_vi": "Rất vui vì vấn đề đã được giải quyết.", "transcript": "女：看你这高兴的样子，问题解决了？\n男：是啊，白老师提醒我换一种方法试试，问题果然就解决了。"},
+    ],
+    (9, 2): [
+        {"num": 6, "type": "qa", "question": "女的是什么意思？", "answer_zh": "正在减肥，不吃巧克力。", "answer_vi": "Đang giảm cân nên không ăn sô-cô-la.", "transcript": "男：饿了吧？来块儿巧克力怎么样？\n女：不，我最近在减肥，我吃个西红柿吧。"},
+        {"num": 7, "type": "qa", "question": "女的是什么意思？", "answer_zh": "减肥没效果，没有信心了。", "answer_vi": "Giảm cân không hiệu quả nên mất tự tin.", "transcript": "男：怎么又买这么多吃的，难道你不减肥了？\n女：我减了一个月，结果一点儿也没瘦，我实在没有信心了。"},
+        {"num": 8, "type": "qa", "question": "男的怎么了？", "answer_zh": "有点儿担心哥哥怎么还没出来。", "answer_vi": "Hơi lo vì anh trai vẫn chưa ra.", "transcript": "男：你哥不是说三点到吗？都过去半个小时了，怎么还没出来？\n女：他还得去取行李箱，您别担心，我打个电话问问。"},
+        {"num": 9, "type": "qa", "question": "男的是什么意思？", "answer_zh": "让女的坚持，至少再跑十分钟。", "answer_vi": "Khuyên cô ấy kiên trì chạy thêm ít nhất 10 phút nữa.", "transcript": "女：我实在跑不动了，你让我休息一会儿吧。\n男：你才跑了十分钟，要坚持，至少再跑十分钟。"},
+        {"num": 10, "type": "qa", "question": "他们要去做什么？", "answer_zh": "去打网球。", "answer_vi": "Đi đánh quần vợt (tennis).", "transcript": "女：走，咱们一起去打网球吧，锻炼锻炼身体。\n男：好主意，我很久没去运动了。你等我几分钟，我去换双运动鞋。"},
+        {"num": 11, "type": "qa", "question": "任务怎么样了？", "answer_zh": "完成得不太顺利。", "answer_vi": "Nhiệm vụ không suôn sẻ như dự tính.", "transcript": "女：我本来以为任务能顺利完成，没想到事情会变成这样。\n男：别着急，会慢慢好起来的。"},
+        {"num": 12, "type": "qa", "question": "女的为什么没把这事告诉校长？", "answer_zh": "找不到校长（不在办公室且没接电话）。", "answer_vi": "Không liên lạc được với hiệu trưởng.", "transcript": "男：发生这么大的事，你怎么没告诉校长呢？\n女：当时他不在办公室，打他的电话又一直没人接。"},
+    ],
+    (10, 2): [
+        {"num": 6, "type": "qa", "question": "新超市什么时候开？", "answer_zh": "下周。", "answer_vi": "Tuần sau.", "transcript": "女：听说下周附近要开一家新超市。\n男：真的吗？那到时候咱们购物就方便多了。"},
+        {"num": 7, "type": "qa", "question": "女的准备给谁打电话？", "answer_zh": "给妈妈（母亲节）。", "answer_vi": "Gọi cho mẹ (ngày của Mẹ).", "transcript": "男：今天是母亲节，记得给你妈妈打个电话。\n女：谢谢您的提醒，差点儿忘记了，我现在就打。"},
+        {"num": 8, "type": "qa", "question": "男的是什么意思？", "answer_zh": "打算上网查去动物园的地图。", "answer_vi": "Định lên mạng tra bản đồ đi sở thú giúp.", "transcript": "女：你知道怎么去动物园吗？我明天要去动物园附近办点儿事。\n男：我对那儿也不太熟悉，不过网上有地图，我帮你查查。"},
+        {"num": 9, "type": "qa", "question": "女的认为应该往哪个方向走？", "answer_zh": "往东走。", "answer_vi": "Đi về hướng Đông.", "transcript": "男：真的是往东走吗？我怎么觉得是在西边呢？\n女：肯定是往东走，我以前来过这儿，相信我，保证错不了。"},
+        {"num": 10, "type": "qa", "question": "根据对话，可以知道什么？", "answer_zh": "男的女朋友在北京读研究生。", "answer_vi": "Bạn gái của anh ấy đang học thạc sĩ/cao học ở Bắc Kinh.", "transcript": "女：我听说过两天你要去旅游？\n男：算是吧，我女朋友在北京读研究生，我去看看她。"},
+        {"num": 11, "type": "qa", "question": "女的准备找谁翻译这份材料？", "answer_zh": "找一家专业的翻译公司。", "answer_vi": "Tìm một công ty dịch thuật chuyên nghiệp.", "transcript": "男：您这次打算安排谁来翻译这份材料？\n女：我看还是联系一家专业的翻译公司吧，他们翻译得也快一些。"},
+        {"num": 12, "type": "qa", "question": "男的认为什么是关键？", "answer_zh": "能力。", "answer_vi": "Năng lực.", "transcript": "女：你看电视上说了吗？今年一个工作有一百个大学毕业生去面试。\n男：关键还是看能力，有能力的人不怕找不到好工作。"},
+    ],
+})
+
+
 def get_track_questions(unit_no: int, part_no: int) -> list[dict]:
     return WB_LISTENING_QUESTIONS.get((int(unit_no), int(part_no)), [])
