@@ -817,7 +817,8 @@ const HSK4Views = {
     let recTimer = null;
 
     const draw = () => {
-      const cur = drills[HSK4State.drillIdx % drills.length];
+      const curIdx = HSK4State.drillIdx % drills.length;
+      const cur = drills[curIdx];
       const isDialogue = cur.kind === "dialogue" || Array.isArray(cur.turns);
       const turns = cur.turns || [];
       const sents = cur.sentences || [];
@@ -825,6 +826,8 @@ const HSK4Views = {
         ? [...new Set(turns.map((t) => (isZh ? t.speaker_zh || t.speaker : t.speaker || t.speaker_zh)).filter(Boolean))]
         : [];
       const activeRole = isDialogue && HSK4State.roleplayRole && speakers.includes(HSK4State.roleplayRole) ? HSK4State.roleplayRole : null;
+      const showPy = HSK4State.textsShowPy;
+      const showVi = !isZh && HSK4State.textsShowVi;
 
       const activeChunks = isDialogue
         ? turns.filter((t) => !activeRole || (isZh ? t.speaker_zh || t.speaker : t.speaker || t.speaker_zh) === activeRole).map((t) => ({ text: t.zh, py: t.py || "" }))
@@ -832,77 +835,83 @@ const HSK4Views = {
 
       const targetZh = activeChunks.map((c) => c.text).join("");
       const targetPy = activeChunks.map((c) => c.py).join(" ");
-      const keywords = cur.keywords || cur.grammar_tags || [];
       const uBadge = cur.unit_no || unitNo || 1;
 
       const charChipsHtml = speechRes && (speechRes.char_scores || []).length
         ? `<div class="stack-sm">
-             <div style="font-size:12px; color:var(--text-muted)">${isZh ? "按顺序逐字核对发音（绿=清晰 · 黄=接近 · 红=漏读/需加重）：" : "Chạm chữ để nghe lại mẫu (Xanh = rõ · Vàng = tạm ổn · Đỏ = đọc lướt/thiếu):"}</div>
-             <div class="row">${speechRes.char_scores.slice(0, 28).map((c) => `<button type="button" class="char-score-chip ${c.status}" data-speak-text="${Components.esc(c.char)}" title="${Components.esc(c.pinyin || "")}"><span style="font-family:var(--font-zh); font-size:19px">${Components.esc(c.char)}</span><span style="font-size:10px">${c.score}</span></button>`).join("")}</div>
+             <div style="font-size:12px; color:var(--text-muted)">${isZh ? "点击任意汉字听发音（绿=清晰 · 黄=接近 · 红=漏读）：" : "Chạm chữ để nghe lại (Xanh = rõ · Vàng = tạm ổn · Đỏ = thiếu/lướt):"}</div>
+             <div class="row">${speechRes.char_scores.slice(0, 28).map((c) => `<button type="button" class="char-score-chip ${c.status}" data-speak-text="${Components.esc(c.char)}" title="${Components.esc(c.pinyin || "")}"><span style="font-family:var(--font-zh); font-size:18px">${Components.esc(c.char)}</span><span style="font-size:10px">${c.score}</span></button>`).join("")}</div>
            </div>`
         : "";
 
       stage.innerHTML = `
-        <div class="card stack-md">
-          <div class="row-between" style="flex-wrap:wrap; gap:8px">
-            <div class="row" style="gap:6px">
-              <span class="pill">${isZh ? `第${uBadge}课` : `Bài ${uBadge}`}</span>
-              <span class="pill pill-primary">${isDialogue ? (isZh ? "💬 课文对话朗读" : "💬 Đọc & Đóng vai Hội thoại") : (isZh ? "📰 课文短文独白" : "📰 Đọc đoạn văn Độc thoại")}</span>
-              <span style="font-weight:700; font-size:15px">
-                <span style="font-family:var(--font-zh)">${Components.esc(cur.title_zh)}</span>
-                ${!isZh && cur.title_vi ? ` <span style="color:var(--text-muted); font-weight:500">· ${Components.esc(cur.title_vi)}</span>` : ""}
-              </span>
+        <article class="speak-studio">
+          <!-- Row 1: Compact dropdown picker + prev/next + Pinyin/Dịch toggles -->
+          <div class="speak-topbar">
+            <div class="speak-select-wrap">
+              <button type="button" class="speak-nav-btn" id="btn-mono-prev" title="${Components.esc(I18N.t("prev_btn"))}">‹</button>
+              <select class="speak-select" id="sel-mono-drill" aria-label="${isZh ? "选择课文" : "Chọn bài khóa"}">
+                ${drills
+                  .map((dr, idx) => {
+                    const bNo = dr.unit_no || unitNo || 1;
+                    const prefix = isZh ? `第${bNo}课` : `B${bNo}`;
+                    const label = isZh ? `${prefix} · ${dr.title_zh}` : `${prefix} · ${dr.title_zh}${dr.title_vi ? " — " + dr.title_vi : ""}`;
+                    return `<option value="${idx}" ${idx === curIdx ? "selected" : ""}>${Components.esc(label)}</option>`;
+                  })
+                  .join("")}
+              </select>
+              <button type="button" class="speak-nav-btn" id="btn-mono-next" title="${Components.esc(I18N.t("next_btn"))}">›</button>
             </div>
-            <div class="row" style="gap:6px">
-              <button type="button" class="btn btn-soft btn-sm" id="btn-mono-play">▶ ${isZh ? "课本原声 0.9x" : "Nghe MP3 gốc 0.9x"}</button>
-              <button type="button" class="btn btn-soft btn-sm" id="btn-mono-slow">🐢 ${isZh ? "原声慢速 0.75x" : "MP3 chậm 0.75x"}</button>
+            <div class="reader-toggles">
+              <button type="button" class="reader-toggle ${showPy ? "on" : ""}" id="btn-mono-py">${isZh ? "拼音" : "Pinyin"}</button>
+              ${!isZh ? `<button type="button" class="reader-toggle ${showVi ? "on" : ""}" id="btn-mono-vi">Dịch Việt</button>` : ""}
             </div>
           </div>
+
+          <!-- Row 2: Clean title + compact single-line Role Segmented Control -->
+          <div class="speak-head-row">
+            <div style="min-width:0; flex:1">
+              <h3 style="margin:0; font-size:19.5px; line-height:1.35">
+                <span style="font-family:var(--font-zh)">${Components.esc(cur.title_zh)}</span>
+              </h3>
+              ${!isZh && cur.title_vi ? `<div style="font-size:13.5px; color:var(--text-muted); margin-top:2px">${Components.esc(cur.title_vi)}</div>` : ""}
+            </div>
+            ${
+              isDialogue && speakers.length >= 2
+                ? `<div class="reader-seg" role="group">
+                     <button type="button" class="reader-seg-btn ${!activeRole ? "active" : ""}" data-role-pick="">${isZh ? "全读" : "Cả bài"}</button>
+                     ${speakers.map((sp) => `<button type="button" class="reader-seg-btn ${activeRole === sp ? "active" : ""}" data-role-pick="${Components.esc(sp)}">${Components.esc(sp)}</button>`).join("")}
+                   </div>`
+                : ""
+            }
+          </div>
+
+          <!-- Row 3: ONE unified official studio MP3 player -->
           ${
             cur.audio_url
               ? AudioEngine.renderRealAudioPlayer(cur.audio_url, {
-                  id: `mono-audio-${uBadge}-${HSK4State.drillIdx % drills.length}`,
-                  badge: isZh ? "课本原版真人录音" : "Bản thu âm gốc Sách giáo khoa (Không dùng AI)",
+                  id: `mono-audio-${uBadge}-${curIdx}`,
+                  badge: isZh ? "课本原版真人录音" : "Audio gốc Sách giáo khoa",
                 })
               : ""
           }
 
-          <div class="item-pager">
-            ${drills
-              .slice(0, 12)
-              .map((dr, idx) => {
-                const isAct = idx === HSK4State.drillIdx % drills.length;
-                const icon = (dr.kind === "dialogue" || dr.turns) ? "💬" : "📰";
-                return `<button type="button" class="item-dot-btn ${isAct ? "active" : ""}" data-mono-pick="${idx}">${icon} ${dr.unit_no ? `${isZh ? `L${dr.unit_no}` : `B${dr.unit_no}`} · ` : ""}${Components.esc(dr.title_zh)}</button>`;
-              })
-              .join("")}
-          </div>
-
-          ${
-            isDialogue && speakers.length >= 2
-              ? `<div class="row" style="gap:8px; flex-wrap:wrap">
-                   <span style="font-size:13px; font-weight:700; color:var(--text-muted)">${isZh ? "练习模式：" : "Chế độ đọc:"}</span>
-                   <button type="button" class="btn btn-sm ${!activeRole ? "btn-primary" : "btn-soft"}" data-role-pick="">🎙️ ${isZh ? "一人全读（独白）" : "Đọc độc thoại cả bài"}</button>
-                   ${speakers.map((sp) => `<button type="button" class="btn btn-sm ${activeRole === sp ? "btn-primary" : "btn-soft"}" data-role-pick="${Components.esc(sp)}">🎭 ${isZh ? `扮演「${sp}」` : `Đóng vai: ${sp}`}</button>`).join("")}
-                   ${activeRole ? `<button type="button" class="btn btn-sm btn-secondary" id="btn-mono-partner">👂 ${isZh ? "听对方台词" : "Nghe lời bạn diễn"}</button>` : ""}
-                 </div>`
-              : ""
-          }
-
-          <div class="textbook-card stack-sm" style="background:var(--bg-canvas)">
+          <!-- Row 4: Calm editorial hairline transcript -->
+          <div class="speak-transcript">
             ${
               isDialogue
                 ? turns
                     .map((t, ti) => {
                       const spk = isZh ? (t.speaker_zh || t.speaker) : (t.speaker || t.speaker_zh);
-                      const isMine = !activeRole || spk === activeRole;
+                      const isMine = activeRole && spk === activeRole;
+                      const isDim = activeRole && spk !== activeRole;
                       return `
-                        <div class="dialogue-turn ${isMine ? "mine" : ""}" style="opacity:${isMine ? "1" : "0.62"}" data-mono-chunk="${ti}">
+                        <div class="speak-line ${isMine ? "is-role-mine" : ""} ${isDim ? "is-dimmed" : ""}" data-mono-chunk="${ti}">
                           <span class="speaker-badge">${Components.esc(spk)}</span>
                           <div style="flex:1; min-width:0">
-                            <div class="zh-sentence" style="font-size:19.5px; line-height:1.55">${this.makeClickableZh(t.zh)}</div>
-                            <div class="py-text" style="font-size:13px">${Components.esc(t.py || "")}</div>
-                            ${!isZh && t.vi ? `<div style="font-size:13px; color:var(--text-muted)">${Components.esc(t.vi)}</div>` : ""}
+                            <div class="zh-sentence" style="font-size:20px; line-height:1.6">${this.makeClickableZh(t.zh)}</div>
+                            ${showPy && t.py ? `<div class="py-text" style="font-size:13px; margin-top:2px">${Components.esc(t.py)}</div>` : ""}
+                            ${showVi && t.vi ? `<div style="font-size:13px; color:var(--text-muted); margin-top:2px">${Components.esc(t.vi)}</div>` : ""}
                           </div>
                         </div>`;
                     })
@@ -910,76 +919,78 @@ const HSK4Views = {
                 : sents
                     .map(
                       (s, si) => `
-                        <div class="passage-sentence" data-mono-chunk="${si}">
-                          <div class="zh-sentence" style="font-size:20px; line-height:1.65">${this.makeClickableZh(s.zh)}</div>
-                          <div class="py-text" style="font-size:13px">${Components.esc(s.py || "")}</div>
-                          ${!isZh && s.vi ? `<div style="font-size:13px; color:var(--text-muted)">${Components.esc(s.vi)}</div>` : ""}
+                        <div class="speak-line" data-mono-chunk="${si}">
+                          <div style="flex:1; min-width:0">
+                            <div class="zh-sentence" style="font-size:20px; line-height:1.7">${this.makeClickableZh(s.zh)}</div>
+                            ${showPy && s.py ? `<div class="py-text" style="font-size:13px; margin-top:2px">${Components.esc(s.py)}</div>` : ""}
+                            ${showVi && s.vi ? `<div style="font-size:13px; color:var(--text-muted); margin-top:2px">${Components.esc(s.vi)}</div>` : ""}
+                          </div>
                         </div>`
                     )
                     .join("")
             }
           </div>
 
-          <div class="center stack-sm">
-            <div style="font-size:13px; color:var(--text-muted); font-weight:600">
+          <!-- Row 5: Centered ELSA-style Record Dock -->
+          <div class="speak-dock">
+            <div class="speak-dock-hint">
               ${
                 SpeechRecorder.isRecording
-                  ? `🔴 ${isZh ? `正在录制长段朗读 (${recSecs}s / 最长45s) — 点击停止即可评分` : `Đang thu âm đoạn đọc (${recSecs}s / tối đa 45s) — bấm nút đỏ để dừng & chấm điểm`}`
+                  ? `🔴 ${isZh ? `录音中 (${recSecs}s / 45s) — 点击停止评分` : `Đang thu âm (${recSecs}s / 45s) — bấm nút đỏ để dừng & chấm`}`
                   : activeRole
-                    ? (isZh ? `请按顺序朗读标绿的「${activeRole}」全部台词：` : `Bấm Micro và đọc toàn bộ lời thoại tô xanh của vai ${activeRole}:`)
-                    : (isZh ? "点击麦克风一口气朗读以上整段内容（支持自动断点识别）：" : "Bấm Micro để đọc trọn bài (hỗ trợ thu âm dài tới 45 giây & tự nhận diện từng câu):")
+                    ? (isZh ? `点击麦克风，朗读标绿的「${activeRole}」台词` : `Bấm Micro và đọc phần tô xanh của ${activeRole}`)
+                    : (isZh ? "听完原声后，点击麦克风跟读整篇课文" : "Nghe audio mẫu xong, bấm Micro để đọc theo bài")
               }
             </div>
-            <button type="button" class="mic-btn ${SpeechRecorder.isRecording ? "recording" : ""}" id="btn-mono-mic" aria-label="Ghi âm độc thoại">${SpeechRecorder.isRecording ? Icons.stop : Icons.mic}</button>
-            <div class="vu-track"><div class="vu-fill" id="vu-fill"></div></div>
-            <canvas id="pitch-canvas" class="pitch-canvas" width="540" height="110"></canvas>
+            <button type="button" class="mic-btn ${SpeechRecorder.isRecording ? "recording" : ""}" id="btn-mono-mic" aria-label="Ghi âm đọc bài">${SpeechRecorder.isRecording ? Icons.stop : Icons.mic}</button>
+            <div class="speak-vu-slim"><div class="vu-fill" id="vu-fill"></div></div>
           </div>
 
           ${
             speechRes
               ? this.renderRubricCard(speechRes, {
-                  headerActionsHtml: `<div class="row">
-                    <button type="button" class="btn btn-sm btn-secondary" id="btn-mono-play-mine">▶ ${isZh ? "我的朗读" : "Nghe giọng bạn"}</button>
-                    <button type="button" class="btn btn-sm btn-soft" data-speak-text="${Components.esc(targetZh.slice(0, 220))}">${Icons.speaker}</button>
-                  </div>`,
+                  headerActionsHtml: `<button type="button" class="btn btn-sm btn-secondary" id="btn-mono-play-mine">▶ ${isZh ? "听我的录音" : "Nghe lại giọng bạn"}</button>`,
                   extraHtml: charChipsHtml,
                 })
               : ""
           }
 
           <details class="clean-details" style="width:100%; text-align:left">
-            <summary>📏 ${isZh ? "查看长段独白 / 对话朗读评分标准" : "Xem bộ luật chấm điểm Đọc đoạn văn & Độc thoại"}</summary>
-            <div class="card-soft stack-sm" style="margin-top:8px; font-size:13px; color:var(--text-muted)">
-              ${
-                isZh
-                  ? `<div>• <strong>四大维度：</strong>正音准确度 (30%) · 朗读完整度 (25%) · 停顿与语调 (25%) · 流畅与节奏 (20%)。</div>
-                     <div>• <strong>长段智能核对：</strong>使用窗口顺序匹配识别长段文字，自动宽容同音字，避免因为中间换气停顿而整段失分。</div>`
-                  : `<div>• <strong>4 tiêu chí riêng cho đoạn văn:</strong> Phát âm & Chính xác (30%) · Độ đầy đủ đoạn đọc (25%) · Ngắt nghỉ & Ngữ điệu (25%) · Nhịp điệu & Trôi chảy (20%).</div>
-                     <div>• <strong>Thuật toán căn chỉnh đoạn dài:</strong> So khớp theo cửa sổ trượt thông minh & tự khoan dung đồng âm (的/得, 在/再), không bị phạt oan khi bạn dừng lấy hơi giữa các câu!</div>`
-              }
+            <summary>${isZh ? "查看语调曲线与评分说明" : "Xem biểu đồ ngữ điệu & tiêu chí chấm điểm"}</summary>
+            <div class="stack-sm" style="margin-top:10px">
+              <canvas id="pitch-canvas" class="pitch-canvas" width="540" height="96"></canvas>
+              <div style="font-size:12.5px; color:var(--text-muted); line-height:1.5">
+                ${
+                  isZh
+                    ? "四大维度：正音准确度 (30%) · 朗读完整度 (25%) · 停顿与语调 (25%) · 流畅与节奏 (20%)。自动宽容常见同音字。"
+                    : "4 tiêu chí: Phát âm chính xác (30%) · Độ đầy đủ (25%) · Ngắt nghỉ & ngữ điệu (25%) · Nhịp trôi chảy (20%). Tự khoan dung chữ đồng âm (的/得, 在/再)."
+                }
+              </div>
             </div>
           </details>
-
-          <div class="row-between">
-            <button type="button" class="btn btn-soft btn-sm" id="btn-mono-prev">${Components.esc(I18N.t("prev_btn"))}</button>
-            <button type="button" class="btn btn-primary btn-sm" id="btn-mono-next">${Components.esc(I18N.t("next_btn"))}</button>
-          </div>
-        </div>
+        </article>
       `;
 
       Components.drawPitchComparison(document.getElementById("pitch-canvas"), SpeechRecorder.pitchPoints, [1, 2, 3, 4, 2, 3]);
       AudioEngine.bindRealAudioPlayers(stage);
       stage.querySelectorAll("[data-lookup-zh]").forEach((el) => el.addEventListener("click", (e) => { e.stopPropagation(); Components.openDictPopover(el.dataset.lookupZh, el); }));
 
-      stage.querySelectorAll("[data-mono-pick]").forEach((b) => {
-        b.addEventListener("click", () => {
-          AudioEngine.stop();
-          HSK4State.drillIdx = Number(b.dataset.monoPick);
-          HSK4State.roleplayRole = null;
-          speechRes = null;
-          SpeechRecorder.pitchPoints = [];
-          draw();
-        });
+      document.getElementById("sel-mono-drill")?.addEventListener("change", (e) => {
+        AudioEngine.stop();
+        HSK4State.drillIdx = Number(e.target.value) || 0;
+        HSK4State.roleplayRole = null;
+        speechRes = null;
+        SpeechRecorder.pitchPoints = [];
+        draw();
+      });
+
+      document.getElementById("btn-mono-py")?.addEventListener("click", () => {
+        HSK4State.textsShowPy = !HSK4State.textsShowPy;
+        draw();
+      });
+      document.getElementById("btn-mono-vi")?.addEventListener("click", () => {
+        HSK4State.textsShowVi = !HSK4State.textsShowVi;
+        draw();
       });
 
       stage.querySelectorAll("[data-role-pick]").forEach((b) => {
@@ -991,28 +1002,6 @@ const HSK4Views = {
         });
       });
 
-      const playChunks = (spd, onlyPartner = false) => {
-        if (isDialogue) {
-          const list = onlyPartner && activeRole
-            ? turns.filter((t) => (isZh ? t.speaker_zh || t.speaker : t.speaker || t.speaker_zh) !== activeRole)
-            : turns;
-          AudioEngine.speakChunks(list.map((t) => ({ text: t.zh })), spd);
-        } else {
-          AudioEngine.speakChunks(sents.map((s) => ({ text: s.zh })), spd, (idx) => {
-            stage.querySelectorAll("[data-mono-chunk]").forEach((el, k) => el.classList.toggle("active-read", k === idx));
-          }, () => stage.querySelectorAll("[data-mono-chunk]").forEach((el) => el.classList.remove("active-read")));
-        }
-      };
-
-      document.getElementById("btn-mono-play")?.addEventListener("click", () => {
-        if (cur.audio_url) AudioEngine.playRealTrack(cur.audio_url, 0.9);
-        else playChunks(0.9);
-      });
-      document.getElementById("btn-mono-slow")?.addEventListener("click", () => {
-        if (cur.audio_url) AudioEngine.playRealTrack(cur.audio_url, 0.75);
-        else playChunks(0.75);
-      });
-      document.getElementById("btn-mono-partner")?.addEventListener("click", () => playChunks(0.92, true));
       document.getElementById("btn-mono-play-mine")?.addEventListener("click", () => {
         if (!SpeechRecorder.playUserAudio()) toast(isZh ? "暂无录音。" : "Chưa có bản ghi âm.");
       });

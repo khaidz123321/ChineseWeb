@@ -2148,6 +2148,157 @@ details.clean-details summary::-webkit-details-marker { display: none; }
   padding: 10px 14px;
 }
 
+/* Clean Minimal Speaking / Shadowing Studio (ELSA + Speechling + Du Chinese inspired) */
+.speak-studio {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 22px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  box-shadow: 0 1px 3px rgba(28, 27, 25, 0.04);
+}
+
+.speak-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.speak-select-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 220px;
+}
+
+.speak-select {
+  flex: 1;
+  min-width: 180px;
+  max-width: 420px;
+  min-height: 36px;
+  height: 36px;
+  padding: 4px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-canvas);
+  font-family: var(--font-ui);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-main);
+  cursor: pointer;
+}
+.speak-select:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+.speak-nav-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  font-size: 17px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.speak-nav-btn:hover {
+  background: #EFECE6;
+  color: var(--text-main);
+}
+
+.speak-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.speak-transcript {
+  border-top: 1px solid #F0EDE7;
+  border-bottom: 1px solid #F0EDE7;
+  padding: 4px 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.speak-line {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 13px 10px;
+  border-bottom: 1px solid #F3F0EA;
+  border-left: 3px solid transparent;
+  transition: opacity 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+.speak-line:last-child { border-bottom: none; }
+.speak-line.is-role-mine {
+  border-left-color: var(--sage);
+  background: #F6FBF8;
+  border-radius: 8px;
+}
+.speak-line.is-dimmed {
+  opacity: 0.45;
+}
+.speak-line.active-read {
+  background: #FFF9F5;
+  border-left-color: var(--primary);
+  border-radius: 8px;
+}
+
+.speak-dock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0 2px;
+}
+
+.speak-dock-hint {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.speak-dock .mic-btn {
+  width: 68px;
+  height: 68px;
+}
+
+.speak-dock .mic-btn.recording {
+  box-shadow: 0 0 0 10px rgba(201, 74, 46, 0.14);
+}
+
+.speak-vu-slim {
+  width: min(260px, 85%);
+  height: 5px;
+  border-radius: 999px;
+  background: #ECE7DD;
+  overflow: hidden;
+}
+
+.speak-vu-slim .vu-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+
+@media (max-width: 640px) {
+  .speak-studio { padding: 16px 15px; }
+  .speak-line { flex-direction: column; gap: 4px; }
+}
+
 @media (max-width: 640px) {
   .unit-header-clean { padding: 14px; }
   .unit-thumb-sm { width: 54px; height: 54px; }
