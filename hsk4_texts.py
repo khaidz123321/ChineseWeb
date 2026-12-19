@@ -220,61 +220,67 @@ BOOK_UNIT_TEXTS = {
         "dialogues": [
             {
                 "id": "u4_d1",
-                "title_zh": "课文一 · 不要经常换工作",
-                "title_vi": "Bài khóa 1 · Đừng nhảy việc liên tục",
-                "setting_zh": "小林劝刚工作不久、抱怨工资少的小李不要太着急赚钱。",
-                "setting_vi": "Tiểu Lâm khuyên Tiểu Lý đừng quá sốt ruột kiếm tiền khi mới đi làm.",
-                "grammar_tags": ["不要太……", "积累经验", "其实"],
+                "title_zh": "课文一 · 小林和王静聊小林的工作",
+                "title_vi": "Bài khóa 1 · Tiểu Lâm và Tiểu Lý nói chuyện về công việc",
+                "setting_zh": "小林和小李聊换工作的事情。",
+                "setting_vi": "Tiểu Lâm khuyên Tiểu Lý đừng quá sốt ruột đổi việc khi mới đi làm.",
+                "grammar_tags": ["以为", "完全", "适应"],
                 "turns": [
-                    {"speaker": "Tiểu Lý", "speaker_zh": "小李", "zh": "我今年已经换了三份工作了，现在的收入还是不高，真想再找一家高薪的公司。", "py": "Wǒ jīnnián yǐjīng huàn le sān fèn gōngzuò le, xiànzài de shōurù háishì bù gāo, zhēn xiǎng zài zhǎo yī jiā gāoxīn de gōngsī.", "vi": "Năm nay mình đổi tới 3 việc rồi mà thu nhập hiện giờ vẫn chưa cao, thật muốn tìm công ty khác lương cao hơn."},
-                    {"speaker": "Tiểu Lâm", "speaker_zh": "小林", "zh": "你不要太着急赚钱。刚到一个新公司，适应环境、学习本领比工资更重要。", "py": "Nǐ búyào tài zháojí zhuànqián. Gāng dào yī gè xīn gōngsī, shìyìng huánjìng, xuéxí běnlǐng bǐ gōngzī gèng zhòngyào.", "vi": "Cậu đừng quá vội kiếm tiền. Mới vào công ty mới, thích nghi môi trường và học kỹ năng quan trọng hơn tiền lương."},
-                    {"speaker": "Tiểu Lý", "speaker_zh": "小李", "zh": "可是我每天工作这么辛苦，当然希望工资高一点儿啊。", "py": "Kěshì wǒ měitiān gōngzuò zhème xīnkǔ, dāngrán xīwàng gōngzī gāo yīdiǎnr a.", "vi": "Nhưng ngày nào mình cũng làm vất vả thế, tất nhiên mong lương cao hơn chút chứ."},
-                    {"speaker": "Tiểu Lâm", "speaker_zh": "小林", "zh": "经常换工作不一定好。先在一个地方坚持两三年，等工作经验丰富了，收入自然会提高的。", "py": "Jīngcháng huàn gōngzuò bù yīdìng hǎo. Xiān zài yī gè dìfang jiānchí liǎng sān nián, děng gōngzuò jīngyàn fēngfù le, shōurù zìrán huì tígāo de.", "vi": "Thường xuyên đổi việc chưa chắc tốt. Cứ kiên trì ở một chỗ 2–3 năm, đợi kinh nghiệm dày dặn rồi thu nhập tự nhiên sẽ tăng."}
+                    {"speaker": "Tiểu Lâm", "speaker_zh": "小林", "zh": "听说你又换工作了？今年已经换了三次工作了吧？", "py": "Tīngshuō nǐ yòu huàn gōngzuò le? Jīnnián yǐjīng huàn le sān cì gōngzuò le ba?", "vi": "Nghe nói cậu lại đổi việc rồi à? Năm nay đã đổi 3 lần rồi nhỉ?"},
+                    {"speaker": "Tiểu Lý", "speaker_zh": "小李", "zh": "别提了！我以为新工作比以前的好，没想到还没有以前好呢。", "py": "Bié tí le! Wǒ yǐwéi xīn gōngzuò bǐ yǐqián de hǎo, méi xiǎngdào hái méiyǒu yǐqián hǎo ne.", "vi": "Đừng nhắc nữa! Mình cứ tưởng việc mới tốt hơn việc cũ, không ngờ còn chẳng bằng trước đây."},
+                    {"speaker": "Tiểu Lâm", "speaker_zh": "小林", "zh": "上次那份工作你只做了两个月就离开了。其实，完全适应一个新的工作需要一年时间，所以，经常换工作不一定好。", "py": "Shàng cì nà fèn gōngzuò nǐ zhǐ zuò le liǎng gè yuè jiù líkāi le. Qíshí, wánquán shìyìng yī gè xīn de gōngzuò xūyào yī nián shíjiān, suǒyǐ, jīngcháng huàn gōngzuò bù yīdìng hǎo.", "vi": "Công việc lần trước cậu làm mới có hai tháng đã nghỉ rồi. Thật ra thích nghi hoàn toàn với việc mới cần 1 năm nên thường xuyên đổi việc chưa chắc tốt."},
+                    {"speaker": "Tiểu Lý", "speaker_zh": "小李", "zh": "我也明白。但是那份工作的收入太少了！", "py": "Wǒ yě míngbai. Dànshì nà fèn gōngzuò de shōurù tài shǎo le!", "vi": "Mình cũng hiểu. Nhưng thu nhập công việc đó ít quá!"},
+                    {"speaker": "Tiểu Lâm", "speaker_zh": "小林", "zh": "你才到新公司，不要太急着赚钱，多学习才是最重要的。", "py": "Nǐ cái dào xīn gōngsī, búyào tài jízhe zhuànqián, duō xuéxí cái shì zuì zhòngyào de.", "vi": "Cậu mới tới công ty mới, đừng quá vội kiếm tiền, học hỏi nhiều mới là quan trọng nhất."},
+                    {"speaker": "Tiểu Lý", "speaker_zh": "小李", "zh": "好。我一定会努力把现在这份工作做好。", "py": "Hǎo. Wǒ yīdìng huì nǔlì bǎ xiànzài zhè fèn gōngzuò zuòhǎo.", "vi": "Ừ. Mình nhất định sẽ cố gắng làm tốt công việc hiện tại."}
                 ]
             },
             {
                 "id": "u4_d2",
-                "title_zh": "课文二 · 加班与时间安排",
-                "title_vi": "Bài khóa 2 · Tăng ca và sắp xếp thời gian",
-                "setting_zh": "王经理提醒小张学会合理安排工作与休息时间。",
-                "setting_vi": "Giám đốc Vương nhắc Tiểu Trương biết sắp xếp thời gian làm việc hợp lý.",
-                "grammar_tags": ["把", "提前", "安排"],
+                "title_zh": "课文二 · 王经理和小李在说工作",
+                "title_vi": "Bài khóa 2 · Giám đốc Vương và Tiểu Lý trao đổi về công việc",
+                "setting_zh": "王经理和小李在说调查工作的安排。",
+                "setting_vi": "Giám đốc Vương hỏi thăm tiến độ khảo sát và chia sẻ mẹo lập kế hoạch.",
+                "grammar_tags": ["原来", "提前", "保证"],
                 "turns": [
-                    {"speaker": "Giám đốc Vương", "speaker_zh": "王经理", "zh": "小张，都晚上八点了，你怎么还在公司加班？", "py": "Xiǎo Zhāng, dōu wǎnshang bā diǎn le, nǐ zěnme hái zài gōngsī jiābān?", "vi": "Tiểu Trương, 8 giờ tối rồi sao cậu vẫn còn ở công ty tăng ca thế?"},
-                    {"speaker": "Tiểu Trương", "speaker_zh": "小张", "zh": "我今天任务有点多，想把明天的材料顺便提前准备好。", "py": "Wǒ jīntiān rènwu yǒudiǎn duō, xiǎng bǎ míngtiān de cáiliào shùnbiàn tíqián zhǔnbèi hǎo.", "vi": "Hôm nay việc của em hơi nhiều, em muốn tiện thể chuẩn bị trước tài liệu ngày mai luôn."},
-                    {"speaker": "Giám đốc Vương", "speaker_zh": "王经理", "zh": "工作努力是好事，不过也要把时间安排好，注意休息，明天才有精神继续工作。", "py": "Gōngzuò nǔlì shì hǎoshì, búguò yě yào bǎ shíjiān ānpái hǎo, zhùyì xiūxi, míngtiān cái yǒu jīngshén jìxù gōngzuò.", "vi": "Chăm chỉ là tốt, nhưng cũng phải sắp xếp thời gian hợp lý và nghỉ ngơi, ngày mai mới có tinh thần làm tiếp."}
+                    {"speaker": "Giám đốc Vương", "speaker_zh": "王经理", "zh": "那份调查还要多长时间才能做完？", "py": "Nà fèn diàochá hái yào duō cháng shíjiān cái néng zuòwán?", "vi": "Bản khảo sát đó còn cần bao lâu nữa mới làm xong?"},
+                    {"speaker": "Tiểu Lý", "speaker_zh": "小李", "zh": "按原来的计划应该是两周，但是我们可以提前完成，周末保证做完。", "py": "Àn yuánlái de jìhuà yīnggāi shì liǎng zhōu, dànshì wǒmen kěyǐ tíqián wánchéng, zhōumò bǎozhèng zuòwán.", "vi": "Theo kế hoạch ban đầu là 2 tuần, nhưng tụi em có thể xong sớm, đảm bảo cuối tuần là xong."},
+                    {"speaker": "Giám đốc Vương", "speaker_zh": "王经理", "zh": "虽然最近工作很忙，但你们也要注意身体啊。", "py": "Suīrán zuìjìn gōngzuò hěn máng, dàn nǐmen yě yào zhùyì shēntǐ a.", "vi": "Tuy dạo này việc bận nhưng các em cũng phải chú ý sức khỏe nhé."},
+                    {"speaker": "Tiểu Lý", "speaker_zh": "小李", "zh": "谢谢您！现在有很多事情等着我做，真不知道该先做哪个好。", "py": "Xièxie nín! Xiànzài yǒu hěn duō shìqing děngzhe wǒ zuò, zhēn bù zhīdào gāi xiān zuò nǎge hǎo.", "vi": "Cảm ơn anh! Giờ nhiều việc chờ quá, thật chẳng biết làm cái nào trước."},
+                    {"speaker": "Giám đốc Vương", "speaker_zh": "王经理", "zh": "每天早上我都把当天计划要做的事情写在笔记本上，提醒自己安排好时间。你也可以试试这样做。", "py": "Měitiān zǎoshang wǒ dōu bǎ dāngtiān jìhuà yào zuò de shìqing xiě zài bǐjìběn shàng, tíxǐng zìjǐ ānpái hǎo shíjiān. Nǐ yě kěyǐ shìshi zhèyàng zuò.", "vi": "Sáng nào anh cũng ghi việc cần làm trong ngày vào sổ tay để nhắc mình sắp xếp thời gian. Em cũng thử xem."},
+                    {"speaker": "Tiểu Lý", "speaker_zh": "小李", "zh": "这个办法真不错！这样我就不会手忙脚乱了。", "py": "Zhège bànfǎ zhēn búcuò! Zhèyàng wǒ jiù búhuì shǒumángjiǎoluàn le.", "vi": "Cách này hay quá! Vậy em sẽ không bị rối tung nữa."}
                 ]
             }
         ],
         "passages": [
             {
                 "id": "u4_p1",
-                "title_zh": "课文四 · 经验是慢慢积累出来的",
-                "title_vi": "Bài đọc 1 · Kinh nghiệm được tích lũy từng ngày",
-                "grammar_tags": ["既然", "只要……就……", "积累"],
-                "keywords": ["赚钱", "经验", "成功", "坚持"],
+                "title_zh": "课文四 · 按照计划顺利完成工作",
+                "title_vi": "Bài khóa 4 · Hoàn thành công việc đúng kế hoạch",
+                "grammar_tags": ["按照", "尽管", "按时"],
+                "keywords": ["计划", "成功", "顺利", "奖金"],
                 "sentences": [
-                    {"zh": "许多刚毕业的年轻人找工作时，最关心的问题往往是工资有多少。", "py": "Xǔduō gāng bìyè de niánqīngrén zhǎo gōngzuò shí, zuì guānxīn de wèntí wǎngwǎng shì gōngzī yǒu duōshao.", "vi": "Nhiều bạn trẻ mới tốt nghiệp khi tìm việc thường quan tâm nhất là lương bao nhiêu."},
-                    {"zh": "其实，工作前两三年最重要的不是马上有很高的收入，而是积累宝贵的经验。", "py": "Qíshí, gōngzuò qián liǎng sān nián zuì zhòngyào de búshì mǎshàng yǒu hěn gāo de shōurù, érshì jīlěi bǎoguì de jīngyàn.", "vi": "Thật ra, 2–3 năm đầu đi làm điều quan trọng nhất không phải thu nhập cao ngay lập tức mà là tích lũy kinh nghiệm quý giá."},
-                    {"zh": "在工作中遇到难题不要害怕，每一次解决问题的过程，都是你提高能力的好机会。", "py": "Zài gōngzuò zhōng yùdào nántí búyào hàipà, měi yī cì jiějué wèntí de guòchéng, dōu shì nǐ tígāo nénglì de hǎo jīhuì.", "vi": "Gặp vấn đề khó trong công việc đừng sợ, mỗi lần giải quyết xong đều là cơ hội tốt để bạn nâng cao năng lực."},
-                    {"zh": "只要你脚踏实地做好眼前的每一件事，以后自然不用担心赚不到钱。", "py": "Zhǐyào nǐ jiǎotàshídì zuòhǎo yǎnqián de měi yī jiàn shì, yǐhòu zìrán búyòng dānxīn zhuàn bu dào qián.", "vi": "Chỉ cần bạn làm chắc chắn từng việc trước mắt, sau này tự nhiên không lo không kiếm được tiền."}
+                    {"zh": "我们今年的工作都已经按照计划完成了。", "py": "Wǒmen jīnnián de gōngzuò dōu yǐjīng ànzhào jìhuà wánchéng le.", "vi": "Công việc năm nay của chúng ta đều đã hoàn thành theo đúng kế hoạch."},
+                    {"zh": "这一段时间，尽管工作很紧张，中间也遇到了很多困难，但是因为有大家的努力，我们成功地解决了问题，顺利地完成了工作，非常感谢大家对我的帮助！", "py": "Zhè yī duàn shíjiān, jǐnguǎn gōngzuò hěn jǐnzhāng, zhōngjiān yě yùdào le hěn duō kùnnan, dànshì yīnwèi yǒu dàjiā de nǔlì, wǒmen chénggōng de jiějué le wèntí, shùnlì de wánchéng le gōngzuò, fēicháng gǎnxiè dàjiā duì wǒ de bāngzhù!", "vi": "Thời gian này dù công việc căng thẳng và gặp nhiều khó khăn, nhưng nhờ mọi người nỗ lực nên chúng ta đã hoàn thành thuận lợi, rất cảm ơn sự giúp đỡ của mọi người!"},
+                    {"zh": "另外，马经理让我告诉大家一个好消息，因为大家按时完成了工作，公司决定这个月给每人多发三千元奖金。", "py": "Lìngwài, Mǎ jīnglǐ ràng wǒ gàosu dàjiā yī gè hǎo xiāoxi, yīnwèi dàjiā ànshí wánchéng le gōngzuò, gōngsī juédìng zhège yuè gěi měi rén duō fā sānqiān yuán jiǎngjīn.", "vi": "Ngoài ra Giám đốc Mã nhờ báo tin vui: vì xong việc đúng hạn nên công ty thưởng thêm mỗi người 3.000 tệ tháng này."},
+                    {"zh": "感谢大家这三个多月的努力工作，希望明年能有更大的成绩！", "py": "Gǎnxiè dàjiā zhè sān gè duō yuè de nǔlì gōngzuò, xīwàng míngnián néng yǒu gèng dà de chéngjì!", "vi": "Cảm ơn mọi người hơn 3 tháng nỗ lực, hy vọng năm sau đạt thành tích lớn hơn!"}
                 ],
-                "summary_vi": "Đừng quá nôn nóng thu nhập ở vạch xuất phát — kinh nghiệm và năng lực thật sự mới là nền tảng vững nhất.",
-                "summary_zh": "职业初期不要太着急赚钱，把每一次挑战变成成长的机会，未来自然收获更多。"
+                "summary_vi": "Lời tổng kết và cảm ơn sau khi cả nhóm vượt khó hoàn thành kế hoạch đúng hạn và được thưởng 3.000 tệ.",
+                "summary_zh": "团队按时顺利完成年度计划，公司决定每人多发三千元奖金以表感谢。"
             },
             {
                 "id": "u4_p2",
-                "title_zh": "课文五 · 工作态度决定成长速度",
-                "title_vi": "Bài đọc 2 · Thái độ làm việc quyết định tốc độ trưởng thành",
-                "grammar_tags": ["尽管", "往往", "态度"],
-                "keywords": ["职业", "认真", "方法", "收获"],
+                "title_zh": "课文五 · 年轻人刚开始工作的时候",
+                "title_vi": "Bài khóa 5 · Khi người trẻ mới bắt đầu đi làm",
+                "grammar_tags": ["不得不", "甚至", "即使……也……"],
+                "keywords": ["工资", "奖金", "方法", "知识"],
                 "sentences": [
-                    {"zh": "同样在一家公司工作，有的人进步很快，有的人却几年都没有变化。", "py": "Tóngyàng zài yī jiā gōngsī gōngzuò, yǒude rén jìnbù hěn kuài, yǒude rén què jǐ nián dōu méiyǒu biànhuà.", "vi": "Cùng làm một công ty, có người tiến bộ rất nhanh, có người mấy năm vẫn chẳng thay đổi."},
-                    {"zh": "这往往跟每个人对待工作的态度有很大关系。", "py": "Zhè wǎngwǎng gēn měi gè rén duìdài gōngzuò de tàidù yǒu hěn dà guānxì.", "vi": "Điều này thường liên quan rất lớn đến thái độ làm việc của mỗi người."},
-                    {"zh": "用心总结经验的人，能从平时的小事里找到更好的方法，工作起来也越来越轻松。", "py": "Yòngxīn zǒngjié jīngyàn de rén, néng cóng píngshí de xiǎoshì lǐ zhǎodào gèng hǎo de fāngfǎ, gōngzuò qǐlái yě yuèláiyuè qīngsōng.", "vi": "Người chịu khó đúc kết kinh nghiệm sẽ tìm ra cách làm hay hơn từ những việc nhỏ hằng ngày."}
+                    {"zh": "年轻人刚开始工作的时候，不要太急着赚钱，不要眼睛里只有工资和奖金。", "py": "Niánqīngrén gāng kāishǐ gōngzuò de shíhou, búyào tài jízhe zhuànqián, búyào yǎnjing lǐ zhǐ yǒu gōngzī hé jiǎngjīn.", "vi": "Người trẻ khi mới đi làm đừng quá vội kiếm tiền, đừng chỉ nhìn vào lương và thưởng."},
+                    {"zh": "在工作的前几年，重要的是丰富自己的工作经验，学习与同事交流的方法，积累专业知识，这些比收入重要多了。", "py": "Zài gōngzuò de qián jǐ nián, zhòngyào de shì fēngfù zìjǐ de gōngzuò jīngyàn, xuéxí yǔ tóngshì jiāoliú de fāngfǎ, jīlěi zhuānyè zhīshi, zhèxiē bǐ shōurù zhòngyào duō le.", "vi": "Những năm đầu đi làm, quan trọng là tích lũy kinh nghiệm, học cách giao tiếp với đồng nghiệp và tích lũy kiến thức chuyên môn."},
+                    {"zh": "但是很多时候，我们不得不去做一些自己不愿意做甚至是非常不喜欢的工作。这时，我们最需要的就是对工作的责任心。", "py": "Dànshì hěn duō shíhou, wǒmen bùdébù qù zuò yīxiē zìjǐ bú yuànyì zuò shènzhì shì fēicháng bù xǐhuan de gōngzuò. Zhè shí, wǒmen zuì xūyào de jiùshì duì gōngzuò de zérènxīn.", "vi": "Nhưng nhiều lúc ta đành phải làm việc mình không thích. Lúc ấy điều cần nhất là tinh thần trách nhiệm."},
+                    {"zh": "一个人即使能力再高，经验再丰富，如果对工作没有责任心，也很难把工作做好。", "py": "Yī gè rén jíshǐ nénglì zài gāo, jīngyàn zài fēngfù, rúguǒ duì gōngzuò méiyǒu zérènxīn, yě hěn nán bǎ gōngzuò zuòhǎo.", "vi": "Dù năng lực cao, kinh nghiệm nhiều đến đâu, thiếu trách nhiệm thì vẫn khó làm tốt công việc."}
                 ],
-                "summary_vi": "Chủ động tổng kết kinh nghiệm từ những việc nhỏ giúp công việc ngày càng hiệu quả và nhàn hơn.",
-                "summary_zh": "认真对待每一件小事并及时总结方法，是职场快速成长的秘诀。"
+                "summary_vi": "Những năm đầu đi làm cần ưu tiên kinh nghiệm, kỹ năng giao tiếp, kiến thức chuyên môn và tinh thần trách nhiệm.",
+                "summary_zh": "工作初期积累经验、学习交流与专业知识比收入更重要，责任心更是做好工作的关键。"
             }
         ]
     },
@@ -282,28 +288,34 @@ BOOK_UNIT_TEXTS = {
         "dialogues": [
             {
                 "id": "u5_d1",
-                "title_zh": "课文一 · 买打折沙发的学问",
-                "title_vi": "Bài khóa 1 · Chọn mua sofa giảm giá",
-                "setting_zh": "王静在家具店选沙发，售货员向她推荐打折款。",
-                "setting_vi": "Vương Tĩnh đi chọn mua sofa ở cửa hàng nội thất.",
-                "grammar_tags": ["打折", "质量", "只买对的"],
+                "title_zh": "课文一 · 王静在家具店买沙发",
+                "title_vi": "Bài khóa 1 · Vương Tĩnh mua sofa ở cửa hàng nội thất",
+                "setting_zh": "王静在家具店买沙发。",
+                "setting_vi": "Vương Tĩnh chọn mua sofa đang giảm giá tại cửa hàng nội thất.",
+                "grammar_tags": ["打折", "肯定", "流行"],
                 "turns": [
-                    {"speaker": "Nhân viên", "speaker_zh": "售货员", "zh": "您好！这几款沙发是今年最流行的样式，今天刚好在打折，比平时便宜一千块呢。", "py": "Nínhǎo! Zhè jǐ kuǎn shāfā shì jīnnián zuì liúxíng de yàngshì, jīntiān gānghǎo zài dǎzhé, bǐ píngshí piányi yīqiān kuài ne.", "vi": "Chào chị! Mấy mẫu sofa này đang thịnh hành nhất năm nay, hôm nay đúng dịp giảm giá, rẻ hơn ngày thường 1.000 tệ đấy ạ."},
-                    {"speaker": "Vương Tĩnh", "speaker_zh": "王静", "zh": "价格倒是挺合适，就是不知道打折以后质量怎么样？", "py": "Jiàgé dàoshì tǐng héshì, jiùshì bù zhīdào dǎzhé yǐhòu zhìliàng zěnmeyàng?", "vi": "Giá thì khá hợp lý, chỉ là không biết sau khi giảm giá chất lượng thế nào?"},
-                    {"speaker": "Nhân viên", "speaker_zh": "售货员", "zh": "您完全可以放心，我们只打价格的折，质量肯定不打折！", "py": "Nín wánquán kěyǐ fàngxīn, wǒmen zhǐ dǎ jiàgé de zhé, zhìliàng kěndìng bù dǎzhé!", "vi": "Chị cứ yên tâm tuyệt đối, bên em chỉ giảm giá chứ chất lượng chắc chắn không giảm!"},
-                    {"speaker": "Vương Tĩnh", "speaker_zh": "王静", "zh": "好，不过我还得看看颜色是不是适合我家客厅。", "py": "Hǎo, búguò wǒ hái děi kànkan yánsè shìbushì shìhé wǒ jiā kètīng.", "vi": "Vâng, nhưng em còn phải xem màu sắc có hợp phòng khách nhà mình không đã."}
+                    {"speaker": "Nhân viên", "speaker_zh": "售货员", "zh": "小姐，您好！您想买什么家具？需要我为您介绍一下吗？", "py": "Xiǎojiě, nínhǎo! Nín xiǎng mǎi shénme jiājù? Xūyào wǒ wèi nín jièshào yīxià ma?", "vi": "Chào chị! Chị muốn mua đồ nội thất gì ạ? Có cần em giới thiệu giúp không?"},
+                    {"speaker": "Vương Tĩnh", "speaker_zh": "王静", "zh": "谢谢。我想买沙发。", "py": "Xièxie. Wǒ xiǎng mǎi shāfā.", "vi": "Cảm ơn. Tôi muốn mua ghế sofa."},
+                    {"speaker": "Nhân viên", "speaker_zh": "售货员", "zh": "您看这个沙发怎么样？现在正在打折，比平时便宜了一千块。", "py": "Nín kàn zhège shāfā zěnmeyàng? Xiànzài zhèngzài dǎzhé, bǐ píngshí piányi le yīqiān kuài.", "vi": "Chị xem bộ sofa này thế nào? Hiện đang giảm giá, rẻ hơn ngày thường 1.000 tệ đấy ạ."},
+                    {"speaker": "Vương Tĩnh", "speaker_zh": "王静", "zh": "价格还可以，就是不知道质量有没有保证。", "py": "Jiàgé hái kěyǐ, jiùshì bù zhīdào zhìliàng yǒu méiyǒu bǎozhèng.", "vi": "Giá cũng tạm ổn, chỉ là không biết chất lượng có đảm bảo không."},
+                    {"speaker": "Nhân viên", "speaker_zh": "售货员", "zh": "您放心，质量肯定不“打折”，这种沙发是今年最流行的。有很多种颜色可以选择，您可以看一下。", "py": "Nín fàngxīn, zhìliàng kěndìng bù “dǎzhé”, zhè zhǒng shāfā shì jīnnián zuì liúxíng de. Yǒu hěn duō zhǒng yánsè kěyǐ xuǎnzé, nín kěyǐ kàn yīxià.", "vi": "Chị yên tâm, chất lượng chắc chắn không “giảm giá” đâu, mẫu này đang thịnh hành nhất năm nay."},
+                    {"speaker": "Vương Tĩnh", "speaker_zh": "王静", "zh": "这个蓝色的看上去不错，就要这个吧。", "py": "Zhège lánsè de kàn shàngqù búcuò, jiù yào zhège ba.", "vi": "Chiếc màu xanh này trông đẹp đấy, lấy chiếc này đi."}
                 ]
             },
             {
                 "id": "u5_d2",
-                "title_zh": "课文三 · 不要因为便宜而浪费",
-                "title_vi": "Bài khóa 3 · Đừng mua chỉ vì thấy rẻ",
-                "setting_zh": "两个朋友逛商场讨论要不要买一件打五折的衣服。",
-                "setting_vi": "Hai người bạn bàn xem có nên mua chiếc áo giảm giá 50% không.",
-                "grammar_tags": ["虽然……但是……", "浪费", "实际需要"],
+                "title_zh": "课文三 · 李进和王静在超市买礼物",
+                "title_vi": "Bài khóa 3 · Lý Tiến và Vương Tĩnh mua quà ở siêu thị",
+                "setting_zh": "李进和王静在超市选送给李老师的礼物。",
+                "setting_vi": "Lý Tiến và Vương Tĩnh bàn xem nên mua rượu vang nào tặng thầy Lý.",
+                "grammar_tags": ["邀请", "广告", "实际"],
                 "turns": [
-                    {"speaker": "Bạn A", "speaker_zh": "朋友甲", "zh": "你看这件衣服现在打五折，真的太划算了，快买一件吧！", "py": "Nǐ kàn zhè jiàn yīfu xiànzài dǎ wǔ zhé, zhēnde tài huásuàn le, kuài mǎi yī jiàn ba!", "vi": "Cậu xem áo này đang giảm 50% kìa, hời quá trời, mua ngay một chiếc đi!"},
-                    {"speaker": "Bạn B", "speaker_zh": "朋友乙", "zh": "虽然它比平时便宜了一半，但是我衣柜里衣服已经够穿了，再买也是浪费钱。", "py": "Suīrán tā bǐ píngshí piányi le yībàn, dànshì wǒ yīguì lǐ yīfu yǐjīng gòu chuān le, zài mǎi yě shì làngfèi qián.", "vi": "Tuy rẻ hơn ngày thường một nửa, nhưng tủ mình đủ áo mặc rồi, mua nữa cũng lãng phí tiền thôi."}
+                    {"speaker": "Lý Tiến", "speaker_zh": "李进", "zh": "李老师邀请咱们去他家做客，给他带点儿什么礼物好呢？", "py": "Lǐ lǎoshī yāoqǐng zánmen qù tā jiā zuòkè, gěi tā dài diǎnr shénme lǐwù hǎo ne?", "vi": "Thầy Lý mời hai đứa mình qua nhà chơi, mang quà gì cho thầy thì hay nhỉ?"},
+                    {"speaker": "Vương Tĩnh", "speaker_zh": "王静", "zh": "他很喜欢葡萄酒，我们就给他买两瓶葡萄酒吧。", "py": "Tā hěn xǐhuan pútaojiǔ, wǒmen jiù gěi tā mǎi liǎng píng pútaojiǔ ba.", "vi": "Thầy rất thích rượu vang nho, tụi mình mua tặng thầy hai chai đi."},
+                    {"speaker": "Lý Tiến", "speaker_zh": "李进", "zh": "可是这里有这么多种，你知道哪种好吗？", "py": "Kěshì zhèlǐ yǒu zhème duō zhǒng, nǐ zhīdào nǎ zhǒng hǎo ma?", "vi": "Nhưng ở đây nhiều loại quá, em có biết loại nào ngon không?"},
+                    {"speaker": "Vương Tĩnh", "speaker_zh": "王静", "zh": "我觉得这种不错，你看它酒瓶做得都这么艺术。而且电视上经常有它的广告，我想味道应该不错。", "py": "Wǒ juéde zhè zhǒng búcuò, nǐ kàn tā jiǔpíng zuò de dōu zhème yìshù. Érqiě diànshì shàng jīngcháng yǒu tā de guǎnggào, wǒ xiǎng wèidào yīnggāi búcuò.", "vi": "Em thấy loại này ổn đấy, chai làm nghệ thuật ghê, lại hay quảng cáo trên TV nữa."},
+                    {"speaker": "Lý Tiến", "speaker_zh": "李进", "zh": "广告只会介绍优点，却不会说它的缺点。实际上，很多东西并不像广告上说的那么好，所以不能完全相信广告。", "py": "Guǎnggào zhǐ huì jièshào yōudiǎn, què búhuì shuō tā de quēdiǎn. Shíjì shàng, hěn duō dōngxi bìng bù xiàng guǎnggào shàng shuō de nàme hǎo, suǒyǐ bù néng wánquán xiāngxìn guǎnggào.", "vi": "Quảng cáo chỉ nói ưu điểm chứ chẳng nói nhược điểm. Thực tế nhiều thứ không tốt như quảng cáo nói."},
+                    {"speaker": "Vương Tĩnh", "speaker_zh": "王静", "zh": "你说的也对。", "py": "Nǐ shuō de yě duì.", "vi": "Anh nói cũng đúng."}
                 ]
             }
         ],
@@ -311,31 +323,32 @@ BOOK_UNIT_TEXTS = {
             {
                 "id": "u5_p1",
                 "title_zh": "课文四 · 只买对的，不买贵的",
-                "title_vi": "Bài đọc 1 · Chỉ mua cái đúng, không mua cái đắt",
-                "grammar_tags": ["并", "考虑", "只买对的"],
-                "keywords": ["打折", "需要", "质量", "合适"],
+                "title_vi": "Bài khóa 4 · Chỉ mua cái đúng, không mua cái đắt",
+                "grammar_tags": ["对……来说", "考虑", "浪费"],
+                "keywords": ["标准", "样子", "年龄", "适合"],
                 "sentences": [
-                    {"zh": "现在商场和网上经常有各种打折活动，很多东西看着非常便宜。", "py": "Xiànzài shāngchǎng hé wǎngshàng jīngcháng yǒu gèzhǒng dǎzhé huódòng, hěn duō dōngxi kànzhe fēicháng piányi.", "vi": "Hiện nay trung tâm thương mại và trên mạng thường có nhiều đợt giảm giá, nhiều món nhìn rất rẻ."},
-                    {"zh": "但是，买东西的时候如果只看价格便宜，买回家以后却一次也不用，其实反而是最大的浪费。", "py": "Dànshì, mǎi dōngxi de shíhou rúguǒ zhǐ kàn jiàgé piányi, mǎi huíjiā yǐhòu què yī cì yě bú yòng, qíshí fǎn'ér shì zuì dà de làngfèi.", "vi": "Nhưng lúc mua đồ nếu chỉ nhìn giá rẻ, mua về rồi chẳng dùng lần nào thì thật ra lại là sự lãng phí lớn nhất."},
-                    {"zh": "另一方面，东西也并不是越贵就越好，贵重的不一定真的适合自己的生活需要。", "py": "Lìng yī fāngmiàn, dōngxi yě bìng búshì yuè guì jiù yuè hǎo, guìzhòng de bù yīdìng zhēnde shìhé zìjǐ de shēnghuó xūyào.", "vi": "Mặt khác, đồ cũng không phải cứ càng đắt càng tốt, món đắt tiền chưa chắc hợp với nhu cầu sống của mình."},
-                    {"zh": "聪明的消费者在花钱前都会先冷静考虑质量与实际用途，做到“只买对的，不买贵的”。", "py": "Cōngmíng de xiāofèizhě zài huāqián qián dōu huì xiān lěngjìng kǎolǜ zhìliàng yǔ shíjì yòngtú, zuòdào “zhǐ mǎi duì de, bù mǎi guì de”.", "vi": "Người tiêu dùng thông minh trước khi tiêu tiền sẽ cân nhắc bình tĩnh chất lượng và công dụng thực tế: “chỉ mua cái đúng, không mua cái đắt”."}
+                    {"zh": "买衣服只考虑价格当然不好，但是只考虑买好看的也不一定好。", "py": "Mǎi yīfu zhǐ kǎolǜ jiàgé dāngrán bù hǎo, dànshì zhǐ kǎolǜ mǎi hǎokàn de yě bù yīdìng hǎo.", "vi": "Mua quần áo chỉ nghĩ tới giá tất nhiên không tốt, nhưng chỉ chọn cái đẹp cũng chưa chắc hay."},
+                    {"zh": "我买衣服的标准是“只买对的，不买贵的”。第一，自己穿着舒服，第二，衣服的质量要好，而且又不能太贵。", "py": "Wǒ mǎi yīfu de biāozhǔn shì “zhǐ mǎi duì de, bù mǎi guì de”. Dì yī, zìjǐ chuānzhe shūfu, dì èr, yīfu de zhìliàng yào hǎo, érqiě yòu bù néng tài guì.", "vi": "Tiêu chuẩn mua quần áo của tôi là “chỉ mua cái đúng, không mua cái đắt”: mặc thoải mái, chất lượng tốt, giá không quá đắt."},
+                    {"zh": "对我来说，衣服的样子流行不流行并不是很重要。", "py": "Duì wǒ láishuō, yīfu de yàngzi liúxíng bù liúxíng bìng búshì hěn zhòngyào.", "vi": "Đối với tôi, kiểu dáng có hợp mốt hay không không phải điều quá quan trọng."},
+                    {"zh": "很多年龄大的人喜欢在打折的时候买便宜的衣服，但对那些衣服是不是适合自己却考虑得不多。这点是我理解不了的，因为如果不适合自己，即使花钱很少，也是一种浪费。", "py": "Hěn duō niánlíng dà de rén xǐhuan zài dǎzhé de shíhou mǎi piányi de yīfu, dàn duì nàxiē yīfu shìbushì shìhé zìjǐ què kǎolǜ de bù duō. Zhè diǎn shì wǒ lǐjiě bù liǎo de, yīnwèi rúguǒ bú shìhé zìjǐ, jíshǐ huā qián hěn shǎo, yě shì yī zhǒng làngfèi.", "vi": "Nhiều người lớn tuổi hay mua đồ rẻ dịp giảm giá nhưng ít cân nhắc có hợp với mình không — nếu không hợp dù rẻ vẫn là lãng phí."}
                 ],
-                "summary_vi": "Tiêu dùng thông minh không chạy theo hàng giảm giá cũng chẳng sính đồ đắt, mà chọn đúng thứ mình cần.",
-                "summary_zh": "理性消费的核心是根据实际需要与质量来做决定，不盲目贪便宜也不攀比高价。"
+                "summary_vi": "Tiêu chuẩn mua quần áo: mặc thoải mái, chất lượng tốt, giá vừa phải — không hợp mình dù rẻ vẫn là lãng phí.",
+                "summary_zh": "“只买对的，不买贵的”：舒服、质量好、价格合理且适合自己，才不会浪费。"
             },
             {
                 "id": "u5_p2",
-                "title_zh": "课文五 · 网上购物的优点与提醒",
-                "title_vi": "Bài đọc 2 · Ưu điểm và lưu ý khi mua hàng online",
-                "grammar_tags": ["不仅……而且……", "仔细"],
-                "keywords": ["网上", "选择", "比较", "符合"],
+                "title_zh": "课文五 · 网上购物",
+                "title_vi": "Bài khóa 5 · Mua sắm trực tuyến",
+                "grammar_tags": ["尤其", "受到", "任何"],
+                "keywords": ["购物", "尤其", "吸引", "寄"],
                 "sentences": [
-                    {"zh": "如今越来越多人喜欢在网上买书、买日用品甚至买水果。", "py": "Rújīn yuèláiyuè duō rén xǐhuan zài wǎngshàng mǎi shū, mǎi rìyòngpǐn shènzhì mǎi shuǐguǒ.", "vi": "Ngày nay càng nhiều người thích mua sách, đồ dùng hằng ngày thậm chí cả hoa quả trên mạng."},
-                    {"zh": "网上购物不仅选择多、不用出门排队，而且能很快比较不同商店的价格和顾客评价。", "py": "Wǎngshàng gòuwù bùjǐn xuǎnzé duō, búyòng chūmén páiduì, érqiě néng hěn kuài bǐjiào bùtóng shāngdiàn de jiàgé hé gùkè píngjià.", "vi": "Mua sắm online không chỉ nhiều lựa chọn, khỏi phải ra ngoài xếp hàng mà còn dễ so sánh giá cả và đánh giá của khách hàng."},
-                    {"zh": "不过下单前还是要仔细看看尺寸、颜色和说明，这样收到的东西才更符合期待。", "py": "Búguò xiàdān qián háishì yào zǐxì kànkan chǐcùn, yánsè hé shuōmíng, zhèyàng shōudào de dōngxi cái gèng fúhé qīdài.", "vi": "Tuy vậy trước khi đặt đơn vẫn nên xem kỹ kích cỡ, màu sắc và mô tả để đồ nhận được đúng như mong đợi."}
+                    {"zh": "现在网上购物变得越来越流行了，年轻人尤其喜欢在网上买东西。", "py": "Xiànzài wǎngshàng gòuwù biànde yuèláiyuè liúxíng le, niánqīngrén yóuqí xǐhuan zài wǎngshàng mǎi dōngxi.", "vi": "Hiện nay mua sắm online ngày càng thịnh hành, giới trẻ đặc biệt thích mua đồ trên mạng."},
+                    {"zh": "在网上几乎什么都可以买到，你可以上网买书、买衣服、买包，还可以买家具、买手机。", "py": "Zài wǎngshàng jīhū shénme dōu kěyǐ mǎidào, nǐ kěyǐ shàngwǎng mǎi shū, mǎi yīfu, mǎi bāo, hái kěyǐ mǎi jiājù, mǎi shǒujī.", "vi": "Trên mạng hầu như thứ gì cũng mua được: sách, quần áo, túi xách, nội thất, điện thoại."},
+                    {"zh": "网上购物能够受到人们的喜爱，原因主要有两个：首先，网上的东西很多，而且比去商店买便宜，这是吸引人们购买的主要原因。", "py": "Wǎngshàng gòuwù nénggòu shòudào rénmen de xǐ'ài, yuányīn zhǔyào yǒu liǎng gè: shǒuxiān, wǎngshàng de dōngxi hěn duō, érqiě bǐ qù shāngdiàn mǎi piányi, zhè shì xīyǐn rénmen gòumǎi de zhǔyào yuányīn.", "vi": "Mua sắm online được yêu thích chủ yếu vì hai lý do: trước hết hàng đa dạng lại rẻ hơn ngoài tiệm."},
+                    {"zh": "其次，人们可以在任何时间上网购买自己喜欢的东西，卖家可以把你买的东西寄到你办公室或者家里，非常方便。", "py": "Qícì, rénmen kěyǐ zài rènhé shíjiān shàngwǎng gòumǎi zìjǐ xǐhuan de dōngxi, màijiā kěyǐ bǎ nǐ mǎi de dōngxi jì dào nǐ bàngōngshì huòzhě jiā lǐ, fēicháng fāngbiàn.", "vi": "Thứ hai, có thể mua bất cứ lúc nào và người bán gửi tận văn phòng hoặc nhà riêng, rất tiện."}
                 ],
-                "summary_vi": "Mua sắm trực tuyến tiện lợi và dễ so sánh, nhưng vẫn cần đọc kỹ thông số và đánh giá trước khi chốt đơn.",
-                "summary_zh": "网购省时方便，下单前仔细核对规格和评价，才能买到真正满意的商品。"
+                "summary_vi": "2 lý do mua sắm online được yêu thích: nhiều mẫu giá rẻ, và mua bất cứ lúc nào giao hàng tận nơi.",
+                "summary_zh": "网购受欢迎的两大原因：商品多且便宜；随时可买并直接寄到家里或办公室。"
             }
         ]
     },
@@ -343,61 +356,66 @@ BOOK_UNIT_TEXTS = {
         "dialogues": [
             {
                 "id": "u6_d1",
-                "title_zh": "课文一 · 去超市忘了买果汁",
-                "title_vi": "Bài khóa 1 · Đi siêu thị quên mua nước ép",
-                "setting_zh": "张远昨晚打不通李进的电话，今天问起原因。",
-                "setting_vi": "Trương Viễn tối qua gọi cho Lý Tiến không được, hôm nay hỏi thăm lý do.",
-                "grammar_tags": ["竟然", "一分钱一分货", "售货员"],
+                "title_zh": "课文一 · 张远和李进聊昨晚的购物经历",
+                "title_vi": "Bài khóa 1 · Trương Viễn và Lý Tiến kể chuyện đi siêu thị tối qua",
+                "setting_zh": "张远和李进聊昨晚去超市买东西的经历。",
+                "setting_vi": "Trương Viễn hỏi Lý Tiến sao tối qua gọi không nghe máy.",
+                "grammar_tags": ["竟然", "打扰", "售货员"],
                 "turns": [
-                    {"speaker": "Trương Viễn", "speaker_zh": "张远", "zh": "昨晚我给你打了三次电话，怎么一直没人接？", "py": "Zuówǎn wǒ gěi nǐ dǎ le sān cì diànhuà, zěnme yīzhí méi rén jiē?", "vi": "Tối qua mình gọi cho cậu 3 cuộc mà sao không thấy ai nghe máy thế?"},
-                    {"speaker": "Lý Tiến", "speaker_zh": "李进", "zh": "真不好意思！我陪妻子去超市买葡萄和果汁，把手机忘在家里了。", "py": "Zhēn bù hǎoyìsi! Wǒ péi qīzi qù chāoshì mǎi pútao hé guǒzhī, bǎ shǒujī wàng zài jiā lǐ le.", "vi": "Ngại quá! Tối qua mình đi siêu thị cùng vợ mua nho với nước ép, để quên điện thoại ở nhà mất."},
-                    {"speaker": "Trương Viễn", "speaker_zh": "张远", "zh": "买到满意的东西了吗？", "py": "Mǎidào mǎnyì de dōngxi le ma?", "vi": "Hai vợ chồng mua được đồ ưng ý chưa?"},
-                    {"speaker": "Lý Tiến", "speaker_zh": "李进", "zh": "售货员特别热情，妻子高高兴兴地买了一条裤子和两双袜子，回到家才发现竟然把果汁忘了！", "py": "Shòuhuòyuán tèbié rèqíng, qīzi gāogāoxìngxìng de mǎi le yī tiáo kùzi hé liǎng shuāng wàzi, huídào jiā cái fāxiàn jìngrán bǎ guǒzhī wàng le!", "vi": "Nhân viên bán hàng nhiệt tình quá, vợ mình vui vẻ mua một cái quần và hai đôi tất, về tới nhà mới phát hiện thế mà lại quên mua nước ép!"}
+                    {"speaker": "Trương Viễn", "speaker_zh": "张远", "zh": "昨天晚上我给你打电话一直没人接，你忙什么呢？", "py": "Zuówǎn wǒ gěi nǐ dǎ diànhuà yīzhí méi rén jiē, nǐ máng shénme ne?", "vi": "Tối qua mình gọi cậu mãi không ai nghe máy, cậu bận gì thế?"},
+                    {"speaker": "Lý Tiến", "speaker_zh": "李进", "zh": "昨天妻子让我陪她去超市买果汁。我把手机忘在家里了。", "py": "Zuótiān qīzi ràng wǒ péi tā qù chāoshì mǎi guǒzhī. Wǒ bǎ shǒujī wàng zài jiā lǐ le.", "vi": "Hôm qua vợ bảo mình đi cùng ra siêu thị mua nước ép. Mình để quên điện thoại ở nhà."},
+                    {"speaker": "Trương Viễn", "speaker_zh": "张远", "zh": "买这么点儿东西也用不了那么长时间啊！", "py": "Mǎi zhème diǎnr dōngxi yě yòng bu liǎo nàme cháng shíjiān a!", "vi": "Mua có chút đồ đó cũng đâu cần lâu tới thế!"},
+                    {"speaker": "Lý Tiến", "speaker_zh": "李进", "zh": "我们先去逛了会儿商场。一进门，售货员就热情地为我们介绍这、介绍那，她买了一条裤子、一件衬衫、两双袜子，然后我们就高高兴兴地回家了。买东西时我只看自己想买的，而且喜欢自己看，自己选，不希望被别人打扰。", "py": "Wǒmen xiān qù guàng le huìr shāngchǎng. Yī jìnmén, shòuhuòyuán jiù rèqíng de wèi wǒmen jièshào zhè, jièshào nà, tā mǎi le yī tiáo kùzi, yī jiàn chènshān, liǎng shuāng wàzi, ránhòu wǒmen jiù gāogāoxìngxìng de huíjiā le. Mǎi dōngxi shí wǒ zhǐ kàn zìjǐ xiǎng mǎi de, érqiě xǐhuan zìjǐ kàn, zìjǐ xuǎn, bù xīwàng bèi biérén dǎrǎo.", "vi": "Tụi mình ghé dạo trung tâm thương mại trước. Vợ mình mua quần, áo sơ mi, 2 đôi tất rồi vui vẻ về nhà. Mình thích tự xem tự chọn, không thích bị làm phiền."},
+                    {"speaker": "Trương Viễn", "speaker_zh": "张远", "zh": "是啊！回家以后，我才发现，竟然忘了去商场的超市买果汁！", "py": "Shì a! Huíjiā yǐhòu, wǒ cái fāxiàn, jìngrán wàng le qù shāngchǎng de chāoshì mǎi guǒzhī!", "vi": "Về đến nhà mới phát hiện thế mà lại quên ghé siêu thị mua nước ép!"}
                 ]
             },
             {
                 "id": "u6_d2",
-                "title_zh": "课文三 · 保证质量与免费修理",
-                "title_vi": "Bài khóa 3 · Đảm bảo chất lượng và bảo hành",
-                "setting_zh": "顾客向商店咨询手机售后服务。",
-                "setting_vi": "Khách hàng hỏi nhân viên cửa hàng về chất lượng và bảo hành điện thoại.",
-                "grammar_tags": ["虽然……但是……", "确实", "值得"],
+                "title_zh": "课文三 · 李进在商场买行李箱",
+                "title_vi": "Bài khóa 3 · Lý Tiến mua vali ở trung tâm thương mại",
+                "setting_zh": "李进在商场挑行李箱，售货员介绍保修活动。",
+                "setting_vi": "Lý Tiến chọn mua vali nhẹ có khuyến mãi và bảo hành 1 năm.",
+                "grammar_tags": ["值得", "免费", "修理"],
                 "turns": [
-                    {"speaker": "Khách hàng", "speaker_zh": "顾客", "zh": "这款手机的价格好像比另一家店稍微贵一点儿？", "py": "Zhè kuǎn shǒujī de jiàgé hǎoxiàng bǐ lìng yī jiā diàn shāowēi guì yīdiǎnr?", "vi": "Mẫu điện thoại này hình như giá đắt hơn tiệm bên kia một chút nhỉ?"},
-                    {"speaker": "Nhân viên", "speaker_zh": "售货员", "zh": "价格虽然高一点，但是质量确实有保证，而且一年内出现任何问题都可以免费修理。", "py": "Jiàgé suīrán gāo yīdiǎn, dànshì zhìliàng quèshí yǒu bǎozhèng, érqiě yī nián nèi chūxiàn rènhé wèntí dōu kěyǐ miǎnfèi xiūlǐ.", "vi": "Giá tuy nhỉnh hơn chút nhưng chất lượng thật sự đảm bảo, lại còn được sửa miễn phí trong vòng một năm nếu gặp bất kỳ lỗi nào."},
-                    {"speaker": "Khách hàng", "speaker_zh": "顾客", "zh": "一分钱一分货，售后服务这么好确实值得买。", "py": "Yī fēn qián yī fēn huò, shòuhòu fúwù zhème hǎo quèshí zhídé mǎi.", "vi": "Tiền nào của nấy thật, dịch vụ hậu mãi tốt thế này đúng là rất đáng mua."}
+                    {"speaker": "Nhân viên", "speaker_zh": "售货员", "zh": "先生，我们店的行李箱都在这里，请问您要什么样的？", "py": "Xiānsheng, wǒmen diàn de xínglixiāng dōu zài zhèlǐ, qǐngwèn nín yào shénme yàng de?", "vi": "Thưa anh, vali của tiệm đều ở đây hết ạ, anh muốn loại thế nào?"},
+                    {"speaker": "Lý Tiến", "speaker_zh": "李进", "zh": "我想买一个轻一点儿的。", "py": "Wǒ xiǎng mǎi yī gè qīng yīdiǎnr de.", "vi": "Tôi muốn mua một chiếc nhẹ một chút."},
+                    {"speaker": "Nhân viên", "speaker_zh": "售货员", "zh": "您看看这个，不管从价格方面看，还是从质量上看，都是值得考虑的。", "py": "Nín kànkan zhège, bùguǎn cóng jiàgé fāngmiàn kàn, háishì cóng zhìliàng shàng kàn, dōu shì zhídé kǎolǜ de.", "vi": "Anh xem chiếc này xem, cả giá lẫn chất lượng đều đáng cân nhắc ạ."},
+                    {"speaker": "Lý Tiến", "speaker_zh": "李进", "zh": "质量是不错，请问这个多少钱？", "py": "Zhìliàng shì búcuò, qǐngwèn zhège duōshao qián?", "vi": "Chất lượng ổn đấy, cho hỏi chiếc này bao nhiêu tiền?"},
+                    {"speaker": "Nhân viên", "speaker_zh": "售货员", "zh": "现在我们商场正好有活动，打完折是999。另外，一年内我们都负责免费修理。", "py": "Xiànzài wǒmen shāngchǎng zhènghǎo yǒu huódòng, dǎwán zhé shì jiǔjiǔjiǔ. Lìngwài, yī nián nèi wǒmen dōu fùzé miǎnfèi xiūlǐ.", "vi": "Hiện trung tâm đang khuyến mãi, giảm còn 999 tệ, bảo hành sửa miễn phí 1 năm ạ."},
+                    {"speaker": "Lý Tiến", "speaker_zh": "李进", "zh": "你们的服务不错，价格也可以，就买这个吧。", "py": "Nǐmen de fúwù búcuò, jiàgé yě kěyǐ, jiù mǎi zhège ba.", "vi": "Dịch vụ tốt, giá hợp lý, lấy chiếc này đi."}
                 ]
             }
         ],
         "passages": [
             {
                 "id": "u6_p1",
-                "title_zh": "课文四 · 一分钱一分货与换季打折",
-                "title_vi": "Bài đọc 1 · Tiền nào của nấy và mẹo săn đồ giao mùa",
-                "grammar_tags": ["确实", "值得", "不过"],
-                "keywords": ["一分钱一分货", "材料", "免费", "修理"],
+                "title_zh": "课文四 · 书店“购书送好礼”活动",
+                "title_vi": "Bài khóa 4 · Khuyến mãi “Mua sách tặng quà” của hiệu sách",
+                "grammar_tags": ["其中", "满", "免费"],
+                "keywords": ["举行", "小说", "会员卡", "获得"],
                 "sentences": [
-                    {"zh": "中国有句俗话说“一分钱一分货”，意思是东西的价格往往和它的质量成正比。", "py": "Zhōngguó yǒu jù súhuà shuō “yī fēn qián yī fēn huò”, yìsi shì dōngxi de jiàgé wǎngwǎng hé tā de zhìliàng chéng zhèngbǐ.", "vi": "Trung Quốc có câu tục ngữ “tiền nào của nấy”, nghĩa là giá cả thường tỷ lệ thuận với chất lượng món đồ."},
-                    {"zh": "如果买一件衣服材料很差，穿两次就坏了，看起来便宜，其实用不了多久。", "py": "Rúguǒ mǎi yī jiàn yīfu cáiliào hěn chà, chuān liǎng cì jiù huài le, kàn qǐlái piányi, qíshí yòng bu liǎo duōjiǔ.", "vi": "Nếu mua chiếc áo chất liệu kém, mặc hai lần đã hỏng thì trông có vẻ rẻ nhưng chẳng dùng được bao lâu."},
-                    {"zh": "相反，正规商店的产品虽然贵些，但不仅用得久，还提供贴心的保修服务，让人很放心。", "py": "Xiāngfǎn, zhèngguī shāngdiàn de chǎnpǐn suīrán guì xiē, dàn bùjǐn yòng de jiǔ, hái tígōng tiēxīn de bǎoxiū fúwù, ràng rén hěn fàngxīn.", "vi": "Ngược lại, sản phẩm ở cửa hàng uy tín tuy đắt hơn chút nhưng dùng bền lâu và có dịch vụ bảo hành chu đáo."},
-                    {"zh": "不过，在季节变化或者商场举行节日活动时，你也能用很低的价格买到又好看又耐用的好货。", "py": "Búguò, zài jìjié biànhuà huòzhě shāngchǎng jǔxíng jiérì huódòng shí, nǐ yě néng yòng hěn dī de jiàgé mǎidào yòu hǎokàn yòu nàiyòng de hǎo huò.", "vi": "Tuy nhiên, vào dịp giao mùa hoặc lễ hội khuyến mãi, bạn vẫn có thể mua được hàng vừa đẹp vừa bền với giá rất mềm."}
+                    {"zh": "顾客朋友们，为了感谢大家的支持，我们书店今天举行“购书送好礼”活动，购书满一百元送一个笔记本，满二百元送一本词典。", "py": "Gùkè péngyoumen, wèile gǎnxiè dàjiā de zhīchí, wǒmen shūdiàn jīntiān jǔxíng “gòushū sòng hǎolǐ” huódòng, gòushū mǎn yībǎi yuán sòng yī gè bǐjìběn, mǎn èrbǎi yuán sòng yī běn cídiǎn.", "vi": "Thưa quý khách, hiệu sách hôm nay tổ chức “Mua sách tặng quà”: đủ 100 tệ tặng sổ tay, đủ 200 tệ tặng từ điển."},
+                    {"zh": "另外，一些图书还有打折活动，其中，小说7.5折，地图8折，留学考试用书6折。", "py": "Lìngwài, yīxiē túshū hái yǒu dǎzhé huódòng, qízhōng, xiǎoshuō qī diǎn wǔ zhé, dìtú bā zhé, liúxué kǎoshì yòngshū liù zhé.", "vi": "Ngoài ra giảm giá: tiểu thuyết 7.5折, bản đồ 8折, sách ôn thi du học 6折."},
+                    {"zh": "如果购书满五百元可免费办会员卡，以后购书可打8折。", "py": "Rúguǒ gòushū mǎn wǔbǎi yuán kě miǎnfèi bàn huìyuánkǎ, yǐhòu gòushū kě dǎ bā zhé.", "vi": "Mua đủ 500 tệ làm thẻ hội viên miễn phí, về sau mua sách giảm còn 80%."},
+                    {"zh": "今天过生日的朋友和所有的小朋友还可以获得一份小礼物。欢迎大家选购。", "py": "Jīntiān guò shēngrì de péngyou hé suǒyǒu de xiǎopéngyou hái kěyǐ huòdé yī fèn xiǎo lǐwù. Huānyíng dàjiā xuǎngòu.", "vi": "Khách sinh nhật hôm nay và tất cả các em nhỏ đều nhận được quà nhỏ."}
                 ],
-                "summary_vi": "Chất lượng đi đôi với giá tiền, nhưng nếu biết canh dịp chuyển mùa hay ưu đãi, bạn vẫn mua được đồ tốt giá hời.",
-                "summary_zh": "好货往往用料实在、服务有保证；遇到换季促销时也是购买高质量商品的好时机。"
+                "summary_vi": "Thông báo ưu đãi tại hiệu sách: tặng sổ/từ điển theo hóa đơn, giảm giá sách theo nhóm, làm thẻ hội viên miễn phí từ 500 tệ.",
+                "summary_zh": "书店满额赠礼、分类打折、满500元免费办会员卡，并赠送生日及小朋友小礼物。"
             },
             {
                 "id": "u6_p2",
-                "title_zh": "课文五 · 好服务留下好口碑",
-                "title_vi": "Bài đọc 2 · Dịch vụ tốt giữ chân khách hàng",
-                "grammar_tags": ["不仅……而且……", "支持"],
-                "keywords": ["顾客", "服务", "信任", "活动"],
+                "title_zh": "课文五 · 一分钱一分货",
+                "title_vi": "Bài khóa 5 · Tiền nào của nấy",
+                "grammar_tags": ["例如", "举办", "降低"],
+                "keywords": ["质量", "情况", "活动", "价格"],
                 "sentences": [
-                    {"zh": "一家商店要想让顾客长期支持，光靠搞一次两次降价活动是不够的。", "py": "Yī jiā shāngdiàn yào xiǎng ràng gùkè chángqī zhīchí, guāng kào gǎo yī cì liǎng cì jiàngjià huódòng shì búgòu de.", "vi": "Một cửa hàng muốn khách hàng ủng hộ lâu dài thì chỉ dựa vào vài đợt giảm giá là chưa đủ."},
-                    {"zh": "真诚热情的服务、对产品问题的及时解决，往往比广告更容易赢得顾客的心。", "py": "Zhēnchéng rèqíng de fúwù, duì chǎnpǐn wèntí de jíshí jiějué, wǎngwǎng bǐ guǎnggào gèng róngyì yíngdé gùkè de xīn.", "vi": "Dịch vụ chân thành nhiệt tình và xử lý kịp thời vấn đề sản phẩm thường dễ chiếm cảm tình của khách hơn quảng cáo."},
-                    {"zh": "只要让顾客觉得钱花得值得，他们自然会介绍身边的朋友一起来。", "py": "Zhǐyào ràng gùkè juéde qián huā de zhídé, tāmen zìrán huì jièshào shēnbiān de péngyou yīqǐ lái.", "vi": "Chỉ cần khách thấy đồng tiền bỏ ra xứng đáng, họ tự nhiên sẽ giới thiệu thêm bạn bè đến cùng."}
+                    {"zh": "人们常说“一分钱一分货”，意思是东西的质量和价格有很大的关系，也可以说“便宜没好货，好货不便宜”。", "py": "Rénmen cháng shuō “yī fēn qián yī fēn huò”, yìsi shì dōngxi de zhìliàng hé jiàgé yǒu hěn dà de guānxì, yě kěyǐ shuō “piányi méi hǎo huò, hǎo huò bù piányi”.", "vi": "Người ta thường nói “tiền nào của nấy”, cũng hay nói “của rẻ không ngon, của ngon không rẻ”."},
+                    {"zh": "一般情况下，你花的钱越多，买的东西也就越好，其实也不一定都是这样的。", "py": "Yībān qíngkuàng xià, nǐ huā de qián yuè duō, mǎi de dōngxi yě jiù yuè hǎo, qíshí yě bù yīdìng dōu shì zhèyàng de.", "vi": "Thông thường bỏ càng nhiều tiền thì đồ mua càng tốt, nhưng thật ra cũng không hẳn lúc nào cũng thế."},
+                    {"zh": "有的时候，质量很好的东西也会很便宜。例如，春天来了，冬天的衣服就会打折，质量很好，还很便宜，花很少的钱就可以买到。", "py": "Yǒu de shíhou, zhìliàng hěn hǎo de dōngxi yě huì hěn piányi. Lìrú, chūntiān lái le, dōngtiān de yīfu jiù huì dǎzhé, zhìliàng hěn hǎo, hái hěn piányi, huā hěn shǎo de qián jiù kěyǐ mǎidào.", "vi": "Đôi khi đồ tốt cũng rất rẻ. Ví dụ xuân đến áo đông giảm giá, vừa tốt vừa rẻ."},
+                    {"zh": "一到节日，商场也会举办各种各样的活动，降低价格，这个时候我们也可以买到又便宜又好的东西。", "py": "Yī dào jiérì, shāngchǎng yě huì jǔbàn gèzhǒng gèyàng de huódòng, jiàngdī jiàgé, zhège shíhou wǒmen yě kěyǐ mǎidào yòu piányi yòu hǎo de dōngxi.", "vi": "Cứ đến dịp lễ, trung tâm thương mại tổ chức nhiều hoạt động hạ giá, lúc ấy ta có thể mua đồ vừa rẻ vừa tốt."}
                 ],
-                "summary_vi": "Sự tận tâm và bảo đảm chất lượng thật sự tạo nên uy tín bền vững hơn mọi lời quảng cáo.",
-                "summary_zh": "真诚的服务与值得信赖的质量，才是一家好店留住回头客的根本。"
+                "summary_vi": "“Tiền nào của nấy” đúng trong phần lớn trường hợp, nhưng dịp giao mùa và lễ hội vẫn có thể mua đồ tốt giá rẻ.",
+                "summary_zh": "通常价高质优，但换季打折和节日促销时也能以低价买到高质量商品。"
             }
         ]
     },

@@ -56,44 +56,50 @@ MISSING_DIALOGUES = {
     }),
     4: (2, {
         "id": "u4_d_k3",
-        "title_zh": "课文三 · 调查任务保证提前完成",
-        "title_vi": "Bài khóa 3 · Đảm bảo hoàn thành sớm bản khảo sát",
-        "setting_zh": "王经理询问小李那份市场调查按照计划还需要多久做完。",
-        "setting_vi": "Giám đốc Vương hỏi Tiểu Lý tiến độ hoàn thành bản khảo sát thị trường.",
-        "grammar_tags": ["原来", "按照", "并不"],
+        "title_zh": "课文三 · 王经理和马经理在说工作",
+        "title_vi": "Bài khóa 3 · Giám đốc Vương và Giám đốc Mã nói chuyện về công việc",
+        "setting_zh": "王经理和马经理在说工作。",
+        "setting_vi": "Giám đốc Vương chúc mừng Giám đốc Mã chốt thành công hợp đồng làm ăn.",
+        "grammar_tags": ["原来", "并", "积累"],
         "turns": [
-            {"speaker": "Giám đốc Vương", "speaker_zh": "王经理", "zh": "小李，上次交给你们的那份市场调查，还要多长时间才能做完？", "py": "Xiǎo Lǐ, shàng cì jiāogěi nǐmen de nà fèn shìchǎng diàochá, hái yào duō cháng shíjiān cái néng zuòwán?", "vi": "Tiểu Lý, bản khảo sát thị trường giao cho các cậu lần trước còn cần bao lâu nữa mới làm xong?"},
-            {"speaker": "Tiểu Lý", "speaker_zh": "小李", "zh": "按照原来的计划应该是两周，不过大家配合得很顺利，我们可以提前完成，保证周末之前把报告发给您。", "py": "Ànzhào yuánlái de jìhuà yīnggāi shì liǎng zhōu, búguò dàjiā pèihé de hěn shùnlì, wǒmen kěyǐ tíqián wánchéng, bǎozhèng zhōumò zhīqián bǎ bàogào fā gěi nín.", "vi": "Theo kế hoạch ban đầu là 2 tuần, nhưng mọi người phối hợp rất suôn sẻ nên tụi em có thể xong sớm, đảm bảo trước cuối tuần gửi báo cáo cho anh."},
-            {"speaker": "Giám đốc Vương", "speaker_zh": "王经理", "zh": "我以为这次数据这么多会很难整理，没想到你们效率这么高！", "py": "Wǒ yǐwéi zhè cì shùjù zhème duō huì hěn nán zhěnglǐ, méi xiǎngdào nǐmen xiàolǜ zhème gāo!", "vi": "Tôi cứ tưởng đợt này nhiều số liệu thế sẽ khó tổng hợp, không ngờ hiệu suất của các cậu cao vậy!"},
-            {"speaker": "Tiểu Lý", "speaker_zh": "小李", "zh": "刚开始确实遇到了一些问题，但找到正确的方法以后并不难。您放心吧！", "py": "Gāng kāishǐ quèshí yùdào le yīxiē wèntí, dàn zhǎodào zhèngquè de fāngfǎ yǐhòu bìng bù nán. Nín fàngxīn ba!", "vi": "Lúc đầu quả thật có gặp vài vướng mắc, nhưng tìm đúng phương pháp rồi thì hoàn toàn không khó ạ. Anh cứ yên tâm!"}
+            {"speaker": "Giám đốc Vương", "speaker_zh": "王经理", "zh": "什么事让你这么高兴啊？", "py": "Shénme shì ràng nǐ zhème gāoxìng a?", "vi": "Chuyện gì mà làm anh vui thế?"},
+            {"speaker": "Giám đốc Mã", "speaker_zh": "马经理", "zh": "我们和上次那个公司的生意终于谈成了。", "py": "Wǒmen hé shàng cì nàge gōngsī de shēngyi zhōngyú tánchéng le.", "vi": "Vụ làm ăn với công ty lần trước tụi tôi cuối cùng đã đàm phán xong rồi."},
+            {"speaker": "Giám đốc Vương", "speaker_zh": "王经理", "zh": "太好了！你工作那么努力，公司会越来越好的。", "py": "Tài hǎo le! Nǐ gōngzuò nàme nǔlì, gōngsī huì yuèláiyuè hǎo de.", "vi": "Tuyệt quá! Anh làm việc chăm chỉ thế, công ty sẽ ngày càng phát triển."},
+            {"speaker": "Giám đốc Mã", "speaker_zh": "马经理", "zh": "我原来以为做生意很简单，后来才发现其实并不容易，现在赚钱越来越难了。", "py": "Wǒ yuánlái yǐwéi zuò shēngyi hěn jiǎndān, hòulái cái fāxiàn qíshí bìng bù róngyì, xiànzài zhuànqián yuèláiyuè nán le.", "vi": "Trước kia tôi cứ tưởng làm ăn đơn giản lắm, sau mới thấy thực ra chẳng dễ chút nào, giờ kiếm tiền ngày càng khó."},
+            {"speaker": "Giám đốc Vương", "speaker_zh": "王经理", "zh": "慢慢来，万事开头难，重要的是要多积累经验。", "py": "Mànmàn lái, wànshì kāitóu nán, zhòngyào de shì yào duō jīlěi jīngyàn.", "vi": "Cứ từ từ, vạn sự khởi đầu nan, quan trọng là tích lũy thêm nhiều kinh nghiệm."},
+            {"speaker": "Giám đốc Mã", "speaker_zh": "马经理", "zh": "我相信经过我们大家的努力，公司的生意会越做越大，一切都会好的。", "py": "Wǒ xiāngxìn jīngguò wǒmen dàjiā de nǔlì, gōngsī de shēngyi huì yuè zuò yuè dà, yīqiè dōu huì hǎo de.", "vi": "Tôi tin qua nỗ lực của mọi người, việc làm ăn sẽ ngày càng lớn mạnh, mọi thứ rồi sẽ ổn."}
         ]
     }),
     5: (1, {
         "id": "u5_d_k2",
-        "title_zh": "课文二 · 顺便买冰箱与家庭花销",
-        "title_vi": "Bài khóa 2 · Tiện thể mua tủ lạnh và chi tiêu gia đình",
-        "setting_zh": "李进和王静在商场逛街，商量要不要趁打折换一台新冰箱。",
-        "setting_vi": "Lý Tiến và Vương Tĩnh ở trung tâm thương mại bàn chuyện mua tủ lạnh mới.",
+        "title_zh": "课文二 · 王静和李进在商场买东西",
+        "title_vi": "Bài khóa 2 · Vương Tĩnh và Lý Tiến mua đồ ở trung tâm thương mại",
+        "setting_zh": "王静和李进在商场买东西。",
+        "setting_vi": "Vương Tĩnh và Lý Tiến bàn chuyện mua thêm tủ lạnh mới.",
         "grammar_tags": ["顺便", "再说", "光"],
         "turns": [
-            {"speaker": "Vương Tĩnh", "speaker_zh": "王静", "zh": "你看，前面家电区今天也在搞打折活动！咱们家那台旧冰箱声音太大了，要不顺便买一台新的吧？", "py": "Nǐ kàn, qiánmiàn jiādiàn qū jīntiān yě zài gǎo dǎzhé huódòng! Zánmen jiā nà tái jiù bīngxiāng shēngyīn tài dà le, yàobu shùnbiàn mǎi yī tái xīn de ba?", "vi": "Anh nhìn kìa, khu điện máy phía trước hôm nay cũng giảm giá! Cái tủ lạnh cũ nhà mình kêu to quá, hay tiện thể mua luôn cái mới nhé?"},
-            {"speaker": "Lý Tiến", "speaker_zh": "李进", "zh": "今天买的东西已经够多了，再说这个月咱们家的花销已经超过五千块了。", "py": "Jīntiān mǎi de dōngxi yǐjīng gòu duō le, zàishuō zhè gè yuè zánmen jiā de huāxiāo yǐjīng chāoguò wǔqiān kuài le.", "vi": "Hôm nay mua đủ nhiều đồ rồi, hơn nữa tháng này chi tiêu nhà mình đã vượt quá 5.000 tệ rồi đấy."},
-            {"speaker": "Vương Tĩnh", "speaker_zh": "王静", "zh": "怎么可能花这么多？你是不是算错了？", "py": "Zěnme kěnéng huā zhème duō? Nǐ shìbushì suàn cuò le?", "vi": "Làm sao tiêu nhiều thế được? Anh có tính nhầm không đấy?"},
-            {"speaker": "Lý Tiến", "speaker_zh": "李进", "zh": "肯定没算错，上个星期光买那套新沙发就花了两千多，冰箱还是等下个月发了工资再考虑吧。", "py": "Kěndìng méi suàn cuò, shàng gè xīngqī guāng mǎi nà tào xīn shāfā jiù huā le liǎngqiān duō, bīngxiāng háishì děng xià gè yuè fā le gōngzī zài kǎolǜ ba.", "vi": "Chắc chắn không nhầm đâu, tuần trước riêng mua bộ sofa mới đã tốn hơn 2.000 tệ rồi, tủ lạnh cứ đợi tháng sau lĩnh lương hẵng tính nhé."}
+            {"speaker": "Vương Tĩnh", "speaker_zh": "王静", "zh": "咱家的冰箱太旧了，商场正好打折，我们顺便也买一台吧。", "py": "Zán jiā de bīngxiāng tài jiù le, shāngchǎng zhènghǎo dǎzhé, wǒmen shùnbiàn yě mǎi yī tái ba.", "vi": "Tủ lạnh nhà mình cũ quá rồi, trung tâm đúng dịp giảm giá, tụi mình tiện mua luôn một chiếc nhé."},
+            {"speaker": "Lý Tiến", "speaker_zh": "李进", "zh": "今天买的东西太多了。再说，这个月家里已经花了五千多了。", "py": "Jīntiān mǎi de dōngxi tài duō le. Zàishuō, zhège yuè jiā lǐ yǐjīng huā le wǔqiān duō le.", "vi": "Hôm nay mua nhiều đồ quá rồi. Hơn nữa tháng này nhà mình đã tiêu hơn 5.000 tệ rồi đấy."},
+            {"speaker": "Vương Tĩnh", "speaker_zh": "王静", "zh": "这么多？你不会是记错了吧？", "py": "Zhème duō? Nǐ búhuì shì jìcuò le ba?", "vi": "Nhiều thế à? Anh không nhớ nhầm đấy chứ?"},
+            {"speaker": "Lý Tiến", "speaker_zh": "李进", "zh": "没错。上个星期光买沙发就花了两千多。", "py": "Méi cuò. Shàng gè xīngqī guāng mǎi shāfā jiù huā le liǎngqiān duō.", "vi": "Không nhầm đâu. Tuần trước riêng mua sofa đã tốn hơn 2.000 rồi."},
+            {"speaker": "Vương Tĩnh", "speaker_zh": "王静", "zh": "但是咱家的冰箱实在太旧了，制冷效果也不太好了，还是买个新的吧。", "py": "Dànshì zán jiā de bīngxiāng shízài tài jiù le, zhìlěng xiàoguǒ yě bù tài hǎo le, háishi mǎi gè xīn de ba.", "vi": "Nhưng tủ lạnh nhà mình thật sự cũ quá, hiệu quả làm lạnh cũng kém rồi, vẫn nên mua chiếc mới đi anh."},
+            {"speaker": "Lý Tiến", "speaker_zh": "李进", "zh": "那好吧，我带的现金不够，用你的信用卡吧。", "py": "Nà hǎo ba, wǒ dài de xiànjīn búgòu, yòng nǐ de xìnyòngkǎ ba.", "vi": "Thôi được vậy, anh mang không đủ tiền mặt, dùng thẻ tín dụng của em nhé."}
         ]
     }),
     6: (1, {
         "id": "u6_d_k2",
-        "title_zh": "课文二 · 买新鲜西红柿：贵两倍的道理",
-        "title_vi": "Bài khóa 2 · Mua cà chua tươi: Lý do đắt gấp đôi",
-        "setting_zh": "王静在生鲜商店买西红柿，和售货员聊价格与品质。",
-        "setting_vi": "Vương Tĩnh mua cà chua ở cửa hàng thực phẩm và hỏi vì sao giá cao gấp đôi.",
-        "grammar_tags": ["倍", "百分之百", "值得"],
+        "title_zh": "课文二 · 王静在商店买西红柿",
+        "title_vi": "Bài khóa 2 · Vương Tĩnh mua cà chua ở cửa hàng",
+        "setting_zh": "王静在商店买西红柿。",
+        "setting_vi": "Vương Tĩnh thắc mắc vì sao cà chua sạch đắt gấp đôi hôm qua.",
+        "grammar_tags": ["竟然", "倍", "百分之百"],
         "turns": [
-            {"speaker": "Nhân viên", "speaker_zh": "售货员", "zh": "来看看刚到的西红柿吧，特别新鲜！您可以先尝尝味道。", "py": "Lái kànkan gāng dào de xīhóngshì ba, tèbié xīnxiān! Nín kěyǐ xiān chángchang wèidao.", "vi": "Ghé xem cà chua vừa mới về đi chị, tươi cực kỳ! Chị có thể nếm thử vị trước ạ."},
-            {"speaker": "Vương Tĩnh", "speaker_zh": "王静", "zh": "味道确实挺甜的，多少钱一斤？", "py": "Wèidao quèshí tǐng tián de, duōshao qián yī jīn?", "vi": "Vị quả thật rất ngọt, bao nhiêu tiền một cân (500g) thế?"},
-            {"speaker": "Nhân viên", "speaker_zh": "售货员", "zh": "这种绿色有机西红柿十二块钱一斤，百分之百不用化肥，对皮肤和健康都很有好处。", "py": "Zhè zhǒng lǜsè yǒujī xīhóngshì shí'èr kuài qián yī jīn, bǎifēnzhībǎi búyòng huàféi, duì pífū hé jiànkāng dōu hěn yǒu hǎochu.", "vi": "Loại cà chua hữu cơ sạch này 12 tệ một cân, 100% không dùng phân hóa học, rất có lợi cho làn da và sức khỏe."},
-            {"speaker": "Vương Tĩnh", "speaker_zh": "王静", "zh": "怎么比旁边普通西红柿贵了差不多两倍？不过一分钱一分货，给我来三斤吧，一共多少钱？", "py": "Zěnme bǐ pángbiān pǔtōng xīhóngshì guì le chàbuduō liǎng bèi? Búguò yī fēn qián yī fēn huò, gěi wǒ lái sān jīn ba, yīgòng duōshao qián?", "vi": "Sao đắt gần gấp đôi cà chua thường bên cạnh vậy? Nhưng tiền nào của nấy, lấy cho tôi 3 cân nhé, tổng cộng bao nhiêu tiền?"}
+            {"speaker": "Vương Tĩnh", "speaker_zh": "王静", "zh": "西红柿新鲜吗？怎么卖？", "py": "Xīhóngshì xīnxiān ma? Zěnme mài?", "vi": "Cà chua có tươi không? Bán thế nào ạ?"},
+            {"speaker": "Nhân viên", "speaker_zh": "售货员", "zh": "七块钱一斤，您放心，保证百分之百新鲜。", "py": "Qī kuài qián yī jīn, nín fàngxīn, bǎozhèng bǎifēnzhībǎi xīnxiān.", "vi": "7 tệ một cân (500g), chị yên tâm, đảm bảo 100% tươi ngon ạ."},
+            {"speaker": "Vương Tĩnh", "speaker_zh": "王静", "zh": "怎么这么贵啊！我记得昨天还三块五一斤呢，今天价格竟然是昨天的两倍。", "py": "Zěnme zhème guì a! Wǒ jìde zuótiān hái sān kuài wǔ yī jīn ne, jīntiān jiàgé jìngrán shì zuótiān de liǎng bèi.", "vi": "Sao đắt thế! Tôi nhớ hôm qua còn 3 tệ rưỡi một cân, hôm nay giá thế mà gấp đôi hôm qua."},
+            {"speaker": "Nhân viên", "speaker_zh": "售货员", "zh": "您问的那是普通的，这是“绿色”的。一分钱一分货，这种新鲜西红柿，每天吃一两个，对皮肤好，有好处。", "py": "Nín wèn de nà shì pǔtōng de, zhè shì “lǜsè” de. Yī fēn qián yī fēn huò, zhè zhǒng xīnxiān xīhóngshì, měitiān chī yī liǎng gè, duì pífū hǎo, yǒu hǎochu.", "vi": "Cái chị hỏi là loại thường, còn đây là rau sạch “hữu cơ”. Tiền nào của nấy, ăn 1–2 quả mỗi ngày rất tốt cho da và sức khỏe ạ."},
+            {"speaker": "Vương Tĩnh", "speaker_zh": "王静", "zh": "那好吧，那我先买一些尝尝。", "py": "Nà hǎo ba, nà wǒ xiān mǎi yīxiē chángchang.", "vi": "Thôi được, vậy tôi mua ít ăn thử trước."},
+            {"speaker": "Nhân viên", "speaker_zh": "售货员", "zh": "好，给您西红柿，一共两斤，十四块钱。", "py": "Hǎo, gěi nín xīhóngshì, yīgòng liǎng jīn, shísì kuài qián.", "vi": "Vâng, cà chua của chị đây, tổng cộng 2 cân, 14 tệ ạ."}
         ]
     }),
     7: (1, {
