@@ -220,7 +220,7 @@ BOOK_UNIT_TEXTS = {
         "dialogues": [
             {
                 "id": "u4_d1",
-                "title_zh": "课文一 · 小林和王静聊小林的工作",
+                "title_zh": "课文一 · 小林和小李聊换工作的事情",
                 "title_vi": "Bài khóa 1 · Tiểu Lâm và Tiểu Lý nói chuyện về công việc",
                 "setting_zh": "小林和小李聊换工作的事情。",
                 "setting_vi": "Tiểu Lâm khuyên Tiểu Lý đừng quá sốt ruột đổi việc khi mới đi làm.",

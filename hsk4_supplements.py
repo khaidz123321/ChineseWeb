@@ -172,169 +172,217 @@ MISSING_DIALOGUES = {
 
 # Interactive Comprehension Questions (根据课文内容回答问题) for all 50 texts (keyed by text id)
 TEXT_QUESTIONS = {
-    # Unit 1 (Aligned verbatim to 《HSK标准教程 4上》 Lesson 1)
-    "u1_d1": [
-        {"q_zh": "王静和男朋友李进是怎么认识的？", "q_vi": "Vương Tĩnh và bạn trai Lý Tiến quen nhau trong dịp nào?", "options_zh": ["在一次足球比赛中认识的", "在同一个法律班认识的", "在朋友家里认识的"], "options_vi": ["Trong một trận đấu bóng đá", "Trong cùng lớp học luật", "Ở nhà một người bạn"], "answer_idx": 0},
-        {"q_zh": "王静为什么喜欢李进？", "q_vi": "Vì sao Vương Tĩnh thích Lý Tiến?", "options_zh": ["他不仅足球踢得好，性格也不错", "他学的是法律专业", "他和王静是同班同学"], "options_vi": ["Anh ấy không những đá bóng giỏi mà tính cách cũng tốt", "Anh ấy học chuyên ngành luật", "Anh ấy là bạn cùng lớp với Vương Tĩnh"], "answer_idx": 0},
+    # Unit 1 (10 official-aligned questions, 2 per Kewen — balanced A/B/C)
+    'u1_d1': [
+        {'q_zh': '王静和男朋友李进是怎么认识的？', 'q_vi': 'Vương Tĩnh và bạn trai Lý Tiến quen nhau trong dịp nào?', 'options_zh': ['在朋友家里认识的', '在同一个法律班认识的', '在一次足球比赛中认识的'], 'options_vi': ['Ở nhà một người bạn', 'Trong cùng lớp học luật', 'Trong một trận đấu bóng đá'], 'answer_idx': 2},
+        {'q_zh': '王静为什么喜欢李进？', 'q_vi': 'Vì sao Vương Tĩnh thích Lý Tiến?', 'options_zh': ['他学的是法律专业', '他不仅足球踢得好，性格也不错', '他和王静是同班同学'], 'options_vi': ['Anh ấy học chuyên ngành luật', 'Anh ấy không những đá bóng giỏi mà tính cách cũng tốt', 'Anh ấy là bạn cùng lớp với Vương Tĩnh'], 'answer_idx': 1},
     ],
-    "u1_d_k2": [
-        {"q_zh": "王静和男朋友认识多久了？什么时候结婚？", "q_vi": "Vương Tĩnh và bạn trai quen nhau bao lâu và khi nào kết hôn?", "options_zh": ["才认识一个月，下个月五号结婚", "认识快十年了，今年六月结婚", "认识一年了，明年春节结婚"], "options_vi": ["Mới quen một tháng, mùng 5 tháng sau kết hôn", "Quen gần 10 năm, tháng 6 năm nay cưới", "Quen 1 năm, Tết năm sau cưới"], "answer_idx": 0},
+    'u1_d_k2': [
+        {'q_zh': '王静和男朋友认识多久了？什么时候结婚？', 'q_vi': 'Vương Tĩnh và bạn trai quen nhau bao lâu và khi nào kết hôn?', 'options_zh': ['认识一年了，明年春节结婚', '认识快十年了，今年六月结婚', '才认识一个月，下个月五号结婚'], 'options_vi': ['Quen 1 năm, Tết năm sau cưới', 'Quen gần 10 năm, tháng 6 năm nay cưới', 'Mới quen một tháng, mùng 5 tháng sau kết hôn'], 'answer_idx': 2},
+        {'q_zh': '王静和男朋友有哪些共同的爱好？', 'q_vi': 'Vương Tĩnh và bạn trai có những sở thích chung nào?', 'options_zh': ['一起看电影、逛街、画画', '一起看书、旅游、游泳', '一起打球、唱歌、做菜'], 'options_vi': ['Cùng xem phim, dạo phố, vẽ tranh', 'Cùng đọc sách, du lịch, bơi lội', 'Cùng chơi bóng, hát hò, nấu ăn'], 'answer_idx': 2},
     ],
-    "u1_d2": [
-        {"q_zh": "李老师认为两个人在一起时间长了，怎样才能更好地生活？", "q_vi": "Thầy Lý cho rằng khi ở cạnh nhau lâu, làm sao để chung sống tốt hơn?", "options_zh": ["只有接受了对方的缺点", "只要每天保持新鲜感", "尽量少见面聊天"], "options_vi": ["Phải chấp nhận khuyết điểm của đối phương", "Chỉ cần ngày nào cũng giữ cảm giác mới lạ", "Cố gắng ít gặp nhau trò chuyện"], "answer_idx": 0},
+    'u1_d2': [
+        {'q_zh': '李老师认为两个人在一起时间长了，怎样才能更好地生活？', 'q_vi': 'Thầy Lý cho rằng khi ở cạnh nhau lâu, làm sao để chung sống tốt hơn?', 'options_zh': ['尽量少见面聊天', '只要每天保持新鲜感', '只有接受了对方的缺点'], 'options_vi': ['Cố gắng ít gặp nhau trò chuyện', 'Chỉ cần ngày nào cũng giữ cảm giác mới lạ', 'Phải chấp nhận khuyết điểm của đối phương'], 'answer_idx': 2},
+        {'q_zh': '李老师和妻子到6月9号结婚多少年了？', 'q_vi': 'Thầy Lý và vợ đến mùng 9/6 kết hôn được bao nhiêu năm?', 'options_zh': ['结婚五年了', '结婚十年了', '结婚二十年了'], 'options_vi': ['Kết hôn 5 năm rồi', 'Kết hôn 10 năm rồi', 'Kết hôn 20 năm rồi'], 'answer_idx': 2},
     ],
-    "u1_p1": [
-        {"q_zh": "中年人觉得什么是浪漫？", "q_vi": "Người trung niên thấy điều gì là lãng mạn?", "options_zh": ["即使加班到零点，到家时家里也还亮着灯", "她想要月亮时不会给她星星", "每天一起唱歌做菜"], "options_vi": ["Dù tăng ca tới 12 giờ đêm về nhà vẫn còn đèn sáng", "Khi cô ấy muốn mặt trăng thì không đưa ngôi sao", "Ngày nào cũng cùng hát và nấu ăn"], "answer_idx": 0},
+    'u1_p1': [
+        {'q_zh': '中年人觉得什么是浪漫？', 'q_vi': 'Người trung niên thấy điều gì là lãng mạn?', 'options_zh': ['她想要月亮时不会给她星星', '即使加班到零点，到家时家里也还亮着灯', '每天一起唱歌做菜'], 'options_vi': ['Khi cô ấy muốn mặt trăng thì không đưa ngôi sao', 'Dù tăng ca tới 12 giờ đêm về nhà vẫn còn đèn sáng', 'Ngày nào cũng cùng hát và nấu ăn'], 'answer_idx': 1},
+        {'q_zh': '老年人认为什么是浪漫？', 'q_vi': 'Người lớn tuổi cho rằng điều gì là lãng mạn?', 'options_zh': ['想要月亮时不给星星', '晚上加班到零点', '和你一起慢慢变老'], 'options_vi': ['Muốn mặt trăng không đưa ngôi sao', 'Tăng ca tới nửa đêm', 'Cùng em chậm rãi già đi'], 'answer_idx': 2},
     ],
-    "u1_p2": [
-        {"q_zh": "课文五里的“我丈夫”是个什么样的人？", "q_vi": "Người chồng trong Bài khóa 5 có tính cách thế nào?", "options_zh": ["很幽默，脾气也不错", "经常因为小事红脸", "性格非常严肃"], "options_vi": ["Rất hài hước và tính tình cũng tốt", "Thường đỏ mặt cãi nhau vì chuyện nhỏ", "Tính cách rất nghiêm nghị"], "answer_idx": 0},
+    'u1_p2': [
+        {'q_zh': '课文五里的“我丈夫”是个什么样的人？', 'q_vi': 'Người chồng trong Bài khóa 5 có tính cách thế nào?', 'options_zh': ['很幽默，脾气也不错', '经常因为小事红脸', '性格非常严肃'], 'options_vi': ['Rất hài hước và tính tình cũng tốt', 'Thường đỏ mặt cãi nhau vì chuyện nhỏ', 'Tính cách rất nghiêm nghị'], 'answer_idx': 0},
+        {'q_zh': '作者和丈夫结婚快十年了，他们俩关系怎么样？', 'q_vi': 'Tác giả và chồng cưới gần 10 năm, mối quan hệ hai người thế nào?', 'options_zh': ['很少一起聊天交流', '经常吵架，脾气都不好', '几乎没因什么事红过脸，很多人都羡慕'], 'options_vi': ['Ít trò chuyện trao đổi', 'Thường cãi nhau, tính nóng', 'Hầu như chưa cãi nhau đỏ mặt bao giờ, nhiều người ngưỡng mộ'], 'answer_idx': 2},
     ],
-    # Unit 2 (Aligned verbatim to 《HSK标准教程 4上》 Lesson 2)
-    "u2_d1": [
-        {"q_zh": "马克和他新交的中国朋友是在哪儿认识的？", "q_vi": "Marco và người bạn Trung Quốc mới quen nhau ở đâu?", "options_zh": ["在图书馆认识的", "在足球场认识的", "在地铁站认识的"], "options_vi": ["Ở thư viện", "Ở sân bóng đá", "Ở ga tàu điện ngầm"], "answer_idx": 0},
+    # Unit 2 (10 official-aligned questions, 2 per Kewen — balanced A/B/C)
+    'u2_d1': [
+        {'q_zh': '马克和他新交的中国朋友是在哪儿认识的？', 'q_vi': 'Marco và người bạn Trung Quốc mới quen nhau ở đâu?', 'options_zh': ['在地铁站认识的', '在足球场认识的', '在图书馆认识的'], 'options_vi': ['Ở ga tàu điện ngầm', 'Ở sân bóng đá', 'Ở thư viện'], 'answer_idx': 2},
+        {'q_zh': '马克和中国朋友平时常一起做什么？', 'q_vi': 'Marco và bạn Trung Quốc bình thường hay làm gì cùng nhau?', 'options_zh': ['看书、逛街、踢足球，还发幽默短信', '游泳、唱歌、做饭', '打网球、爬山、看电影'], 'options_vi': ['Đọc sách, dạo phố, đá bóng, nhắn tin hài hước', 'Bơi, hát, nấu ăn', 'Chơi tennis, leo núi, xem phim'], 'answer_idx': 0},
     ],
-    "u2_d_k2": [
-        {"q_zh": "小林今天早上在地铁站遇到了谁？", "q_vi": "Sáng nay Tiểu Lâm tình cờ gặp ai ở ga tàu điện ngầm?", "options_zh": ["王静（从上海来旅游）", "张远（从国外飞回来）", "李老师"], "options_vi": ["Vương Tĩnh (từ Thượng Hải ra du lịch)", "Trương Viễn (từ nước ngoài bay về)", "Thầy Lý"], "answer_idx": 0},
+    'u2_d_k2': [
+        {'q_zh': '小林今天早上在地铁站遇到了谁？', 'q_vi': 'Sáng nay Tiểu Lâm tình cờ gặp ai ở ga tàu điện ngầm?', 'options_zh': ['王静（从上海来旅游）', '张远（从国外飞回来）', '李老师'], 'options_vi': ['Vương Tĩnh (từ Thượng Hải ra du lịch)', 'Trương Viễn (từ nước ngoài bay về)', 'Thầy Lý'], 'answer_idx': 0},
+        {'q_zh': '星期天的同学聚会在哪儿举行？几点开始？', 'q_vi': 'Buổi họp lớp Chủ nhật tổ chức ở đâu và mấy giờ?', 'options_zh': ['地铁站旁边的公园，七点', '学校门口那个饭店，六点半', '公司会议室，八点'], 'options_vi': ['Công viên gần ga tàu điện, 7 giờ', 'Nhà hàng cổng trường, 6 giờ rưỡi', 'Phòng họp công ty, 8 giờ'], 'answer_idx': 1},
     ],
-    "u2_d2": [
-        {"q_zh": "孙月看到照片后打算一会儿做什么？", "q_vi": "Sau khi xem ảnh, Tôn Nguyệt định lát nữa làm gì?", "options_zh": ["给去南方工作的大学好朋友打个电话", "买一张去南方的机票", "重新拍一张照片"], "options_vi": ["Gọi điện cho bạn thân thời đại học ở miền Nam", "Mua vé máy bay vào miền Nam", "Chụp lại một tấm ảnh mới"], "answer_idx": 0},
+    'u2_d2': [
+        {'q_zh': '孙月看到照片后打算一会儿做什么？', 'q_vi': 'Sau khi xem ảnh, Tôn Nguyệt định lát nữa làm gì?', 'options_zh': ['买一张去南方的机票', '给去南方工作的大学好朋友打个电话', '重新拍一张照片'], 'options_vi': ['Mua vé máy bay vào miền Nam', 'Gọi điện cho bạn thân thời đại học ở miền Nam', 'Chụp lại một tấm ảnh mới'], 'answer_idx': 1},
+        {'q_zh': '王静看到大学照片时有什么感觉？', 'q_vi': 'Khi nhìn ảnh thời đại học, Vương Tĩnh cảm thấy thế nào?', 'options_zh': ['想起快乐的日子，好像重新回到了校园', '觉得自己变化很大很伤心', '后悔当年没多学习'], 'options_vi': ['Nhớ lại ngày vui, như được quay về trường cũ', 'Thấy buồn vì thay đổi nhiều', 'Hối hận hồi xưa không học thêm'], 'answer_idx': 0},
     ],
-    "u2_p1": [
-        {"q_zh": "根据课文四，为什么脾气不好的人很难交朋友？", "q_vi": "Theo Bài khóa 4, vì sao người nóng tính khó kết bạn?", "options_zh": ["没有人喜欢跟总是容易生气的人在一起", "他们不愿意去图书馆", "他们说话太小声"], "options_vi": ["Không ai thích ở cạnh người lúc nào cũng dễ nổi giận", "Họ không chịu đi thư viện", "Họ nói quá nhỏ"], "answer_idx": 0},
+    'u2_p1': [
+        {'q_zh': '根据课文四，为什么脾气不好的人很难交朋友？', 'q_vi': 'Theo Bài khóa 4, vì sao người nóng tính khó kết bạn?', 'options_zh': ['他们不愿意去图书馆', '没有人喜欢跟总是容易生气的人在一起', '他们说话太小声'], 'options_vi': ['Họ không chịu đi thư viện', 'Không ai thích ở cạnh người lúc nào cũng dễ nổi giận', 'Họ nói quá nhỏ'], 'answer_idx': 1},
+        {'q_zh': '除了好脾气，还要怎么做才容易交到朋友？', 'q_vi': 'Ngoài tính tình tốt, cần làm gì thêm để dễ kết bạn?', 'options_zh': ['尽量少和别人说话', '经常跟周围的人交流', '每天只发短信不见面'], 'options_vi': ['Cố gắng ít nói chuyện với người khác', 'Thường xuyên giao lưu trò chuyện với mọi người xung quanh', 'Ngày nào cũng chỉ nhắn tin'], 'answer_idx': 1},
     ],
-    "u2_p2": [
-        {"q_zh": "作者认为“真正的朋友”在遇到困难时会怎么做？", "q_vi": "Tác giả cho rằng bạn chân chính sẽ làm gì khi ta gặp khó khăn?", "options_zh": ["站出来，及时给你帮助", "像陌生人一样不管不问", "只给你发幽默短信"], "options_vi": ["Đứng ra kịp thời giúp đỡ", "Lờ đi như người lạ", "Chỉ gửi tin nhắn hài hước"], "answer_idx": 0},
+    'u2_p2': [
+        {'q_zh': '作者认为“真正的朋友”在遇到困难时会怎么做？', 'q_vi': 'Tác giả cho rằng bạn chân chính sẽ làm gì khi ta gặp khó khăn?', 'options_zh': ['只给你发幽默短信', '像陌生人一样不管不问', '站出来，及时给你帮助'], 'options_vi': ['Chỉ gửi tin nhắn hài hước', 'Lờ đi như người lạ', 'Đứng ra kịp thời giúp đỡ'], 'answer_idx': 2},
+        {'q_zh': '当你无聊或难过时，真正的朋友会怎么做？', 'q_vi': 'Khi bạn buồn chán hoặc khó chịu, người bạn chân chính sẽ làm gì?', 'options_zh': ['把问题留给你自己解决', '让你一个人待在家里', '陪在你身边，想办法让你感到幸福'], 'options_vi': ['Để bạn tự xoay xở', 'Để bạn ở nhà một mình', 'Ở bên cạnh bạn, tìm cách giúp bạn thấy hạnh phúc'], 'answer_idx': 2},
     ],
-    # Unit 3 (Aligned verbatim to 《HSK标准教程 4上》 Lesson 3)
-    "u3_d1": [
-        {"q_zh": "小雨觉得上午面试的问题怎么样？", "q_vi": "Tiểu Vũ cảm thấy các câu hỏi phỏng vấn sáng nay thế nào?", "options_zh": ["都挺容易的，就是有点儿紧张", "太难了，完全不会回答", "只有一道专业题"], "options_vi": ["Đều khá dễ, chỉ hơi căng thẳng chút", "Khó quá, hoàn toàn không biết trả lời", "Chỉ có 1 câu chuyên môn"], "answer_idx": 0},
+    # Unit 3 (10 official-aligned questions, 2 per Kewen — balanced A/B/C)
+    'u3_d1': [
+        {'q_zh': '小雨觉得上午面试的问题怎么样？', 'q_vi': 'Tiểu Vũ cảm thấy các câu hỏi phỏng vấn sáng nay thế nào?', 'options_zh': ['都挺容易的，就是有点儿紧张', '太难了，完全不会回答', '只有一道专业题'], 'options_vi': ['Đều khá dễ, chỉ hơi căng thẳng chút', 'Khó quá, hoàn toàn không biết trả lời', 'Chỉ có 1 câu chuyên môn'], 'answer_idx': 0},
+        {'q_zh': '3月15号上午8点在学校体育馆有什么活动？', 'q_vi': '8 giờ sáng ngày 15/3 ở nhà thi đấu trường có hoạt động gì?', 'options_zh': ['一场足球比赛', '一个提供很多工作机会的招聘会', '一次毕业同学聚会'], 'options_vi': ['Một trận đá bóng', 'Một buổi hội chợ tuyển dụng nhiều cơ hội việc làm', 'Một buổi họp lớp tốt nghiệp'], 'answer_idx': 1},
     ],
-    "u3_d_k2": [
-        {"q_zh": "这次来应聘的一共有多少人？马经理看中了几个？", "q_vi": "Đợt này tổng cộng bao nhiêu người ứng tuyển và sếp Mã chọn mấy người?", "options_zh": ["一共有15人，有两个不错", "一共有30人，一个也没选", "一共有5人，全部录用"], "options_vi": ["Tổng cộng 15 người, có 2 người khá ổn", "Tổng cộng 30 người, không chọn ai", "Tổng cộng 5 người, nhận cả 5"], "answer_idx": 0},
+    'u3_d_k2': [
+        {'q_zh': '这次来应聘的一共有多少人？马经理看中了几个？', 'q_vi': 'Đợt này tổng cộng bao nhiêu người ứng tuyển và sếp Mã chọn mấy người?', 'options_zh': ['一共有5人，全部录用', '一共有30人，一个也没选', '一共有15人，有两个不错'], 'options_vi': ['Tổng cộng 5 người, nhận cả 5', 'Tổng cộng 30 người, không chọn ai', 'Tổng cộng 15 người, có 2 người khá ổn'], 'answer_idx': 2},
+        {'q_zh': '这次招聘本来是谁负责的？为什么换成了小林？', 'q_vi': 'Đợt tuyển dụng vốn ai phụ trách? Sao lại đổi sang Tiểu Lâm?', 'options_zh': ['本来是小李，因为他突然生病住院了', '本来是王静，因为她去上海了', '本来是马经理，因为他出差了'], 'options_vi': ['Vốn là Tiểu Lý, vì anh đột nhiên ốm nhập viện', 'Vốn là Vương Tĩnh, vì cô đi Thượng Hải', 'Vốn là sếp Mã, vì anh đi công tác'], 'answer_idx': 0},
     ],
-    "u3_d2": [
-        {"q_zh": "王静为什么很喜欢现在当律师的工作？", "q_vi": "Vì sao Vương Tĩnh rất thích công việc luật sư hiện tại?", "options_zh": ["学的是法律专业，同事喜欢她，收入也不错", "离家里非常近，不用加班", "不需要经常跟客户见面"], "options_vi": ["Học đúng ngành luật, đồng nghiệp quý, thu nhập tốt", "Rất gần nhà, không phải tăng ca", "Không cần gặp khách hàng nhiều"], "answer_idx": 0},
+    'u3_d2': [
+        {'q_zh': '王静为什么很喜欢现在当律师的工作？', 'q_vi': 'Vì sao Vương Tĩnh rất thích công việc luật sư hiện tại?', 'options_zh': ['离家里非常近，不用加班', '学的是法律专业，同事喜欢她，收入也不错', '不需要经常跟客户见面'], 'options_vi': ['Rất gần nhà, không phải tăng ca', 'Học đúng ngành luật, đồng nghiệp quý, thu nhập tốt', 'Không cần gặp khách hàng nhiều'], 'answer_idx': 1},
+        {'q_zh': '王静大学毕业后去了哪儿做什么工作？', 'q_vi': 'Sau khi tốt nghiệp đại học, Vương Tĩnh đi đâu làm nghề gì?', 'options_zh': ['留在北京当医生', '去上海当律师', '去南方当老师'], 'options_vi': ['Ở lại Bắc Kinh làm bác sĩ', 'Vào Thượng Hải làm luật sư', 'Vào miền Nam làm giáo viên'], 'answer_idx': 1},
     ],
-    "u3_p1": [
-        {"q_zh": "课文四认为面试中最重要的是什么？", "q_vi": "Bài khóa 4 cho rằng điều quan trọng nhất khi phỏng vấn là gì?", "options_zh": ["回答问题要诚实", "说话速度越快越好", "穿最贵的衣服"], "options_vi": ["Trả lời câu hỏi phải trung thực", "Nói càng nhanh càng tốt", "Mặc quần áo đắt nhất"], "answer_idx": 0},
+    'u3_p1': [
+        {'q_zh': '课文四认为面试中最重要的是什么？', 'q_vi': 'Bài khóa 4 cho rằng điều quan trọng nhất khi phỏng vấn là gì?', 'options_zh': ['回答问题要诚实', '说话速度越快越好', '穿最贵的衣服'], 'options_vi': ['Trả lời câu hỏi phải trung thực', 'Nói càng nhanh càng tốt', 'Mặc quần áo đắt nhất'], 'answer_idx': 0},
+        {'q_zh': '去面试时，穿衣服和回答问题要注意什么？', 'q_vi': 'Khi đi phỏng vấn, ăn mặc và trả lời câu hỏi cần chú ý gì?', 'options_zh': ['穿休闲装，说话越快越好', '穿正式的衣服，说话别太快、声音别太小', '穿打折衣服，声音越小越好'], 'options_vi': ['Mặc đồ thoải mái, nói càng nhanh càng tốt', 'Mặc đồ lịch sự, nói không quá nhanh và không quá nhỏ', 'Mặc đồ giảm giá, nói thật nhỏ'], 'answer_idx': 1},
     ],
-    "u3_p2": [
-        {"q_zh": "第一印象会影响什么？", "q_vi": "Ấn tượng đầu tiên sẽ ảnh hưởng đến điều gì?", "options_zh": ["别人以后对你的感觉和判断", "你大学的专业成绩", "公司的招聘时间"], "options_vi": ["Cảm giác và phán đoán của người khác về bạn sau này", "Điểm chuyên ngành đại học của bạn", "Thời gian tuyển dụng của công ty"], "answer_idx": 0},
+    'u3_p2': [
+        {'q_zh': '第一印象会影响什么？', 'q_vi': 'Ấn tượng đầu tiên sẽ ảnh hưởng đến điều gì?', 'options_zh': ['公司的招聘时间', '你大学的专业成绩', '别人以后对你的感觉和判断'], 'options_vi': ['Thời gian tuyển dụng của công ty', 'Điểm chuyên ngành đại học của bạn', 'Cảm giác và phán đoán của người khác về bạn sau này'], 'answer_idx': 2},
+        {'q_zh': '关于“第一印象”，短文说了什么？', 'q_vi': 'Về ấn tượng đầu tiên, đoạn văn nói điều gì?', 'options_zh': ['一定是完全正确的', '不总是对的，但如果想改变却很困难', '随时都可以轻松改变'], 'options_vi': ['Luôn luôn hoàn toàn đúng', 'Không phải lúc nào cũng đúng, nhưng muốn thay đổi rất khó', 'Lúc nào cũng đổi dễ dàng'], 'answer_idx': 1},
     ],
-    # Unit 4 (Aligned verbatim to 《HSK标准教程 4上》 Lesson 4)
-    "u4_d1": [
-        {"q_zh": "小李今年已经换了几次工作？小林认为完全适应新工作需要多久？", "q_vi": "Năm nay Tiểu Lý đã đổi việc mấy lần? Tiểu Lâm cho rằng thích nghi hoàn toàn việc mới cần bao lâu?", "options_zh": ["今年换了三次；完全适应需要一年时间", "换了一次；需要一个月", "换了五次；需要半年"], "options_vi": ["Năm nay đổi 3 lần; cần 1 năm để thích nghi hoàn toàn", "Đổi 1 lần; cần 1 tháng", "Đổi 5 lần; cần nửa năm"], "answer_idx": 0},
+    # Unit 4 (10 official-aligned questions, 2 per Kewen — balanced A/B/C)
+    'u4_d1': [
+        {'q_zh': '小李今年已经换了几次工作？小林认为完全适应新工作需要多久？', 'q_vi': 'Năm nay Tiểu Lý đã đổi việc mấy lần? Tiểu Lâm cho rằng thích nghi hoàn toàn việc mới cần bao lâu?', 'options_zh': ['换了一次；需要一个月', '今年换了三次；完全适应需要一年时间', '换了五次；需要半年'], 'options_vi': ['Đổi 1 lần; cần 1 tháng', 'Năm nay đổi 3 lần; cần 1 năm để thích nghi hoàn toàn', 'Đổi 5 lần; cần nửa năm'], 'answer_idx': 1},
+        {'q_zh': '小林对刚到新公司的小李有什么建议？', 'q_vi': 'Tiểu Lâm khuyên Tiểu Lý mới tới công ty mới điều gì?', 'options_zh': ['做两个月不满意就换', '马上找收入更高的工作', '不要太急着赚钱，多学习才是最重要的'], 'options_vi': ['Làm 2 tháng không thích là nghỉ', 'Tìm ngay việc lương cao hơn', 'Đừng quá vội kiếm tiền, học hỏi nhiều mới quan trọng nhất'], 'answer_idx': 2},
     ],
-    "u4_d2": [
-        {"q_zh": "王经理每天早上用什么办法安排工作？", "q_vi": "Giám đốc Vương dùng cách nào mỗi sáng để sắp xếp công việc?", "options_zh": ["把当天计划要做的事情写在笔记本上", "把工作全部交给同事", "晚上通宵加班"], "options_vi": ["Ghi việc dự định làm trong ngày vào sổ tay", "Giao hết việc cho đồng nghiệp", "Thức xuyên đêm làm việc"], "answer_idx": 0},
+    'u4_d2': [
+        {'q_zh': '王经理每天早上用什么办法安排工作？', 'q_vi': 'Giám đốc Vương dùng cách nào mỗi sáng để sắp xếp công việc?', 'options_zh': ['把当天计划要做的事情写在笔记本上', '把工作全部交给同事', '晚上通宵加班'], 'options_vi': ['Ghi việc dự định làm trong ngày vào sổ tay', 'Giao hết việc cho đồng nghiệp', 'Thức xuyên đêm làm việc'], 'answer_idx': 0},
+        {'q_zh': '那份调查按原计划需要多久？小李保证什么时候做完？', 'q_vi': 'Bản khảo sát theo kế hoạch cũ mất bao lâu? Tiểu Lý đảm bảo bao giờ xong?', 'options_zh': ['原计划两周，保证周末提前做完', '原计划一个月，保证下个月做完', '原计划三天，需要推迟一周'], 'options_vi': ['Kế hoạch cũ 2 tuần, đảm bảo xong sớm cuối tuần', 'Kế hoạch cũ 1 tháng, tháng sau xong', 'Kế hoạch cũ 3 ngày, hoãn 1 tuần'], 'answer_idx': 0},
     ],
-    "u4_d_k3": [
-        {"q_zh": "马经理今天为什么这么高兴？", "q_vi": "Hôm nay vì sao Giám đốc Mã lại vui đến thế?", "options_zh": ["和上次那个公司的生意终于谈成了", "马上要放长假了", "公司新招了十个人"], "options_vi": ["Vụ làm ăn với công ty lần trước cuối cùng đã đàm phán xong", "Sắp được nghỉ dài ngày", "Công ty mới tuyển 10 người"], "answer_idx": 0},
+    'u4_d_k3': [
+        {'q_zh': '马经理今天为什么这么高兴？', 'q_vi': 'Hôm nay vì sao Giám đốc Mã lại vui đến thế?', 'options_zh': ['马上要放长假了', '和上次那个公司的生意终于谈成了', '公司新招了十个人'], 'options_vi': ['Sắp được nghỉ dài ngày', 'Vụ làm ăn với công ty lần trước cuối cùng đã đàm phán xong', 'Công ty mới tuyển 10 người'], 'answer_idx': 1},
+        {'q_zh': '王经理建议马经理做生意时重要的是什么？', 'q_vi': 'Giám đốc Vương khuyên Giám đốc Mã điều gì quan trọng khi làm ăn?', 'options_zh': ['慢慢来，重要的是多积累经验', '不要跟大公司合作', '只做最简单的生意'], 'options_vi': ['Cứ từ từ, quan trọng là tích lũy thêm nhiều kinh nghiệm', 'Đừng hợp tác với công ty lớn', 'Chỉ làm việc đơn giản nhất'], 'answer_idx': 0},
     ],
-    "u4_p1": [
-        {"q_zh": "因为大家按时完成了工作，公司决定发多少奖金？", "q_vi": "Vì mọi người hoàn thành công việc đúng hạn, công ty thưởng thêm bao nhiêu tiền?", "options_zh": ["这个月给每人多发三千元奖金", "每人发五百元购物卡", "给每人放三天假"], "options_vi": ["Tháng này thưởng thêm mỗi người 3.000 tệ", "Mỗi người 500 tệ phiếu mua sắm", "Nghỉ phép 3 ngày"], "answer_idx": 0},
+    'u4_p1': [
+        {'q_zh': '因为大家按时完成了工作，公司决定发多少奖金？', 'q_vi': 'Vì mọi người hoàn thành công việc đúng hạn, công ty thưởng thêm bao nhiêu tiền?', 'options_zh': ['给每人放三天假', '每人发五百元购物卡', '这个月给每人多发三千元奖金'], 'options_vi': ['Nghỉ phép 3 ngày', 'Mỗi người 500 tệ phiếu mua sắm', 'Tháng này thưởng thêm mỗi người 3.000 tệ'], 'answer_idx': 2},
+        {'q_zh': '这几个月的团队工作过程怎么样？', 'q_vi': 'Quá trình làm việc mấy tháng vừa qua của cả nhóm thế nào?', 'options_zh': ['非常轻松，没有遇到任何困难', '尽管很紧张遇到很多困难，但顺利完成了', '因为太难没有按时完成'], 'options_vi': ['Rất nhàn, không gặp khó khăn nào', 'Dù căng thẳng gặp nhiều khó khăn nhưng vẫn hoàn thành thuận lợi', 'Khó quá nên không xong đúng hạn'], 'answer_idx': 1},
     ],
-    "u4_p2": [
-        {"q_zh": "短文认为做不喜欢的工作时，我们最需要什么？", "q_vi": "Đoạn văn cho rằng khi làm việc mình không thích, ta cần nhất điều gì?", "options_zh": ["对工作的责任心", "更高的工资和奖金", "经常换新公司"], "options_vi": ["Tinh thần trách nhiệm với công việc", "Lương thưởng cao hơn", "Thường xuyên đổi công ty mới"], "answer_idx": 0},
+    'u4_p2': [
+        {'q_zh': '短文认为做不喜欢的工作时，我们最需要什么？', 'q_vi': 'Đoạn văn cho rằng khi làm việc mình không thích, ta cần nhất điều gì?', 'options_zh': ['对工作的责任心', '更高的工资和奖金', '经常换新公司'], 'options_vi': ['Tinh thần trách nhiệm với công việc', 'Lương thưởng cao hơn', 'Thường xuyên đổi công ty mới'], 'answer_idx': 0},
+        {'q_zh': '在工作的前几年，什么比收入重要多了？', 'q_vi': 'Trong mấy năm đầu đi làm, điều gì quan trọng hơn thu nhập rất nhiều?', 'options_zh': ['尽量多请假休息', '马上买大房子和好车', '丰富经验、学习与同事交流、积累专业知识'], 'options_vi': ['Xin nghỉ phép càng nhiều càng tốt', 'Mua ngay nhà to xe đẹp', 'Tích lũy kinh nghiệm, học giao tiếp đồng nghiệp, kiến thức chuyên môn'], 'answer_idx': 2},
     ],
-    # Unit 5 (Aligned verbatim to 《HSK标准教程 4上》 Lesson 5)
-    "u5_d1": [
-        {"q_zh": "王静最后决定买什么颜色的沙发？", "q_vi": "Cuối cùng Vương Tĩnh quyết định mua chiếc sofa màu gì?", "options_zh": ["蓝色的沙发", "红色的沙发", "白色的沙发"], "options_vi": ["Chiếc sofa màu xanh dương", "Chiếc màu đỏ", "Chiếc màu trắng"], "answer_idx": 0},
+    # Unit 5 (10 official-aligned questions, 2 per Kewen — balanced A/B/C)
+    'u5_d1': [
+        {'q_zh': '王静最后决定买什么颜色的沙发？', 'q_vi': 'Cuối cùng Vương Tĩnh quyết định mua chiếc sofa màu gì?', 'options_zh': ['蓝色的沙发', '红色的沙发', '白色的沙发'], 'options_vi': ['Chiếc sofa màu xanh dương', 'Chiếc màu đỏ', 'Chiếc màu trắng'], 'answer_idx': 0},
+        {'q_zh': '这个沙发现在打折，比平时便宜多少钱？', 'q_vi': 'Chiếc sofa này đang giảm giá, rẻ hơn ngày thường bao nhiêu?', 'options_zh': ['比平时便宜了一千块', '比平时便宜了两百块', '比平时便宜了五千块'], 'options_vi': ['Rẻ hơn ngày thường 1.000 tệ', 'Rẻ hơn 200 tệ', 'Rẻ hơn 5.000 tệ'], 'answer_idx': 0},
     ],
-    "u5_d_k2": [
-        {"q_zh": "这个月家里已经花了多少钱？最后他们打算怎么付冰箱的钱？", "q_vi": "Tháng này nhà họ đã tiêu bao nhiêu? Cuối cùng họ trả tiền tủ lạnh bằng cách nào?", "options_zh": ["已经花了五千多；用王静的信用卡付", "花了两千多；用现金付", "花了一千块；先不买了"], "options_vi": ["Đã tiêu hơn 5.000 tệ; dùng thẻ tín dụng của Vương Tĩnh", "Tiêu hơn 2.000 tệ; trả tiền mặt", "Tiêu 1.000 tệ; tạm không mua"], "answer_idx": 0},
+    'u5_d_k2': [
+        {'q_zh': '这个月家里已经花了多少钱？最后他们打算怎么付冰箱的钱？', 'q_vi': 'Tháng này nhà họ đã tiêu bao nhiêu? Cuối cùng họ trả tiền tủ lạnh bằng cách nào?', 'options_zh': ['花了两千多；用现金付', '已经花了五千多；用王静的信用卡付', '花了一千块；先不买了'], 'options_vi': ['Tiêu hơn 2.000 tệ; trả tiền mặt', 'Đã tiêu hơn 5.000 tệ; dùng thẻ tín dụng của Vương Tĩnh', 'Tiêu 1.000 tệ; tạm không mua'], 'answer_idx': 1},
+        {'q_zh': '王静为什么坚持想买一台新冰箱？', 'q_vi': 'Vì sao Vương Tĩnh muốn mua tủ lạnh mới?', 'options_zh': ['朋友推荐了一款打折冰箱', '家里没有冰箱', '旧冰箱太旧，制冷效果不太好了'], 'options_vi': ['Bạn giới thiệu mẫu giảm giá', 'Nhà chưa có tủ lạnh', 'Tủ lạnh cũ quá rồi, hiệu quả làm lạnh kém'], 'answer_idx': 2},
     ],
-    "u5_d2": [
-        {"q_zh": "李进为什么说不能完全相信广告？", "q_vi": "Vì sao Lý Tiến nói không thể tin hoàn toàn vào quảng cáo?", "options_zh": ["广告只会介绍优点，不会说缺点", "广告上的葡萄酒太贵了", "李老师不喜欢喝酒"], "options_vi": ["Quảng cáo chỉ nói ưu điểm, không nói nhược điểm", "Rượu vang trên quảng cáo đắt quá", "Thầy Lý không thích uống rượu"], "answer_idx": 0},
+    'u5_d2': [
+        {'q_zh': '李进为什么说不能完全相信广告？', 'q_vi': 'Vì sao Lý Tiến nói không thể tin hoàn toàn vào quảng cáo?', 'options_zh': ['李老师不喜欢喝酒', '广告上的葡萄酒太贵了', '广告只会介绍优点，不会说缺点'], 'options_vi': ['Thầy Lý không thích uống rượu', 'Rượu vang trên quảng cáo đắt quá', 'Quảng cáo chỉ nói ưu điểm, không nói nhược điểm'], 'answer_idx': 2},
+        {'q_zh': '李进和王静打算给李老师买什么礼物？', 'q_vi': 'Lý Tiến và Vương Tĩnh định mua quà gì tặng thầy Lý?', 'options_zh': ['两瓶葡萄酒', '一台新手机', '一盒巧克力'], 'options_vi': ['Hai chai rượu vang nho', 'Một chiếc điện thoại mới', 'Một hộp sô-cô-la'], 'answer_idx': 0},
     ],
-    "u5_p1": [
-        {"q_zh": "作者认为即使花钱很少，什么时候也是一种浪费？", "q_vi": "Tác giả cho rằng dù tốn ít tiền nhưng khi nào vẫn là lãng phí?", "options_zh": ["如果衣服不适合自己", "如果是网上买的衣服", "如果是冬天买的衣服"], "options_vi": ["Nếu quần áo không phù hợp với mình", "Nếu mua qua mạng", "Nếu mua vào mùa đông"], "answer_idx": 0},
+    'u5_p1': [
+        {'q_zh': '作者认为即使花钱很少，什么时候也是一种浪费？', 'q_vi': 'Tác giả cho rằng dù tốn ít tiền nhưng khi nào vẫn là lãng phí?', 'options_zh': ['如果衣服不适合自己', '如果是网上买的衣服', '如果是冬天买的衣服'], 'options_vi': ['Nếu quần áo không phù hợp với mình', 'Nếu mua qua mạng', 'Nếu mua vào mùa đông'], 'answer_idx': 0},
+        {'q_zh': '作者买衣服的标准是什么？', 'q_vi': 'Tiêu chuẩn mua quần áo của tác giả là gì?', 'options_zh': ['只挑最流行最贵的牌子', '穿着舒服、质量要好、不能太贵', '越便宜越好，不管质量'], 'options_vi': ['Chỉ chọn hiệu đắt và mốt nhất', 'Mặc thoải mái, chất lượng tốt, không quá đắt', 'Càng rẻ càng tốt, không cần chất lượng'], 'answer_idx': 1},
     ],
-    "u5_p2": [
-        {"q_zh": "短文提到的网上购物受欢迎的两大原因是什么？", "q_vi": "Hai lý do chính khiến mua sắm online được yêu thích trong bài là gì?", "options_zh": ["东西多且比商店便宜，随时可买并直接寄到", "质量百分之百最好，永远不退货", "只能买书和衣服"], "options_vi": ["Nhiều hàng lại rẻ hơn tiệm, mua lúc nào cũng được và giao tận nơi", "Chất lượng 100% tốt nhất, không bao giờ đổi trả", "Chỉ mua được sách và quần áo"], "answer_idx": 0},
+    'u5_p2': [
+        {'q_zh': '短文提到的网上购物受欢迎的两大原因是什么？', 'q_vi': 'Hai lý do chính khiến mua sắm online được yêu thích trong bài là gì?', 'options_zh': ['质量百分之百最好，永远不退货', '东西多且比商店便宜，随时可买并直接寄到', '只能买书和衣服'], 'options_vi': ['Chất lượng 100% tốt nhất, không bao giờ đổi trả', 'Nhiều hàng lại rẻ hơn tiệm, mua lúc nào cũng được và giao tận nơi', 'Chỉ mua được sách và quần áo'], 'answer_idx': 1},
+        {'q_zh': '在网上买的东西怎么送到顾客手里？', 'q_vi': 'Đồ mua trên mạng được giao đến cho khách bằng cách nào?', 'options_zh': ['顾客必须自己去仓库拿', '卖家直接寄到办公室或者家里', '只能寄到学校门口'], 'options_vi': ['Khách phải tự ra kho lấy', 'Người bán gửi trực tiếp tới văn phòng hoặc nhà riêng', 'Chỉ gửi tới cổng trường'], 'answer_idx': 1},
     ],
-    # Unit 6 (Aligned verbatim to 《HSK标准教程 4上》 Lesson 6)
-    "u6_d1": [
-        {"q_zh": "李进和妻子昨天去商场，回家后发现忘了买什么？", "q_vi": "Lý Tiến và vợ hôm qua đi mua sắm, về nhà mới phát hiện quên mua gì?", "options_zh": ["果汁", "裤子和衬衫", "两双袜子"], "options_vi": ["Nước ép trái cây", "Quần và áo sơ mi", "Hai đôi tất"], "answer_idx": 0},
+    # Unit 6 (10 official-aligned questions, 2 per Kewen — balanced A/B/C)
+    'u6_d1': [
+        {'q_zh': '李进和妻子昨天去商场，回家后发现忘了买什么？', 'q_vi': 'Lý Tiến và vợ hôm qua đi mua sắm, về nhà mới phát hiện quên mua gì?', 'options_zh': ['两双袜子', '裤子和衬衫', '果汁'], 'options_vi': ['Hai đôi tất', 'Quần và áo sơ mi', 'Nước ép trái cây'], 'answer_idx': 2},
+        {'q_zh': '张远昨晚给李进打电话为什么没人接？', 'q_vi': 'Tối qua Trương Viễn gọi Lý Tiến sao không ai nghe máy?', 'options_zh': ['李进陪妻子去逛商场，把手机忘在家里了', '李进手机没电关机了', '李进一直在公司加班'], 'options_vi': ['Lý Tiến đi dạo trung tâm với vợ, quên điện thoại ở nhà', 'Điện thoại hết pin sập nguồn', 'Lý Tiến tăng ca suốt ở công ty'], 'answer_idx': 0},
     ],
-    "u6_d_k2": [
-        {"q_zh": "王静最后买了多少西红柿？一共多少钱？", "q_vi": "Cuối cùng Vương Tĩnh mua bao nhiêu cà chua và hết bao nhiêu tiền?", "options_zh": ["一共两斤，十四块钱", "一共一斤，七块钱", "一共两斤，七块钱"], "options_vi": ["Tổng 2 cân (1kg), 14 tệ", "Tổng 1 cân, 7 tệ", "Tổng 2 cân, 7 tệ"], "answer_idx": 0},
+    'u6_d_k2': [
+        {'q_zh': '王静最后买了多少西红柿？一共多少钱？', 'q_vi': 'Cuối cùng Vương Tĩnh mua bao nhiêu cà chua và hết bao nhiêu tiền?', 'options_zh': ['一共一斤，七块钱', '一共两斤，十四块钱', '一共两斤，七块钱'], 'options_vi': ['Tổng 1 cân, 7 tệ', 'Tổng 2 cân (1kg), 14 tệ', 'Tổng 2 cân, 7 tệ'], 'answer_idx': 1},
+        {'q_zh': '今天这种“绿色”西红柿多少钱一斤？比昨天贵多少？', 'q_vi': 'Cà chua sạch hôm nay bao nhiêu một cân và đắt hơn hôm qua thế nào?', 'options_zh': ['七块钱一斤，价格是昨天的两倍', '三块五一斤，和昨天一样', '十四块钱一斤，比昨天便宜'], 'options_vi': ['7 tệ một cân, gấp đôi hôm qua', '3 tệ rưỡi một cân, bằng hôm qua', '14 tệ một cân, rẻ hơn hôm qua'], 'answer_idx': 0},
     ],
-    "u6_d2": [
-        {"q_zh": "李进买的行李箱打完折多少钱？保修服务是什么？", "q_vi": "Chiếc vali Lý Tiến mua sau giảm giá bao nhiêu tiền và bảo hành thế nào?", "options_zh": ["999元，一年内免费修理", "1500元，半年免费换新", "500元，不负责修理"], "options_vi": ["999 tệ, sửa miễn phí trong 1 năm", "1500 tệ, đổi mới miễn phí nửa năm", "500 tệ, không bảo hành"], "answer_idx": 0},
+    'u6_d2': [
+        {'q_zh': '李进买的行李箱打完折多少钱？保修服务是什么？', 'q_vi': 'Chiếc vali Lý Tiến mua sau giảm giá bao nhiêu tiền và bảo hành thế nào?', 'options_zh': ['1500元，半年免费换新', '999元，一年内免费修理', '500元，不负责修理'], 'options_vi': ['1500 tệ, đổi mới miễn phí nửa năm', '999 tệ, sửa miễn phí trong 1 năm', '500 tệ, không bảo hành'], 'answer_idx': 1},
+        {'q_zh': '李进想买什么样的行李箱？', 'q_vi': 'Lý Tiến muốn mua chiếc vali như thế nào?', 'options_zh': ['一个最便宜不用保修的', '一个最大最重的', '一个轻一点儿的'], 'options_vi': ['Một chiếc rẻ nhất không bảo hành', 'Một chiếc to và nặng nhất', 'Một chiếc nhẹ một chút'], 'answer_idx': 2},
     ],
-    "u6_p1": [
-        {"q_zh": "在书店活动中，购书满多少钱可以免费办会员卡？", "q_vi": "Trong chương trình ở hiệu sách, mua đủ bao nhiêu tiền được làm thẻ hội viên miễn phí?", "options_zh": ["购书满五百元", "购书满一百元", "购书满二百元"], "options_vi": ["Đủ 500 tệ", "Đủ 100 tệ", "Đủ 200 tệ"], "answer_idx": 0},
+    'u6_p1': [
+        {'q_zh': '在书店活动中，购书满多少钱可以免费办会员卡？', 'q_vi': 'Trong chương trình ở hiệu sách, mua đủ bao nhiêu tiền được làm thẻ hội viên miễn phí?', 'options_zh': ['购书满二百元', '购书满一百元', '购书满五百元'], 'options_vi': ['Đủ 200 tệ', 'Đủ 100 tệ', 'Đủ 500 tệ'], 'answer_idx': 2},
+        {'q_zh': '书店活动中，留学考试用书打几折？', 'q_vi': 'Trong khuyến mãi hiệu sách, sách ôn thi du học giảm còn mấy phần (mấy 折)?', 'options_zh': ['打7.5折（便宜25%）', '打6折（便宜40%）', '打8折（便宜20%）'], 'options_vi': ['Còn 7.5 折 (giảm 25%)', 'Còn 6 折 (giảm 40%)', 'Còn 8 折 (giảm 20%)'], 'answer_idx': 1},
     ],
-    "u6_p2": [
-        {"q_zh": "什么时候质量很好的东西也会很便宜？", "q_vi": "Khi nào đồ chất lượng tốt cũng có giá rất rẻ?", "options_zh": ["换季打折或节日商场举办降价活动时", "每天上午开门前", "买得越少越便宜"], "options_vi": ["Dịp giao mùa giảm giá hoặc lễ hội khuyến mãi của trung tâm", "Mỗi sáng trước khi mở cửa", "Mua càng ít càng rẻ"], "answer_idx": 0},
+    'u6_p2': [
+        {'q_zh': '什么时候质量很好的东西也会很便宜？', 'q_vi': 'Khi nào đồ chất lượng tốt cũng có giá rất rẻ?', 'options_zh': ['买得越少越便宜', '每天上午开门前', '换季打折或节日商场举办降价活动时'], 'options_vi': ['Mua càng ít càng rẻ', 'Mỗi sáng trước khi mở cửa', 'Dịp giao mùa giảm giá hoặc lễ hội khuyến mãi của trung tâm'], 'answer_idx': 2},
+        {'q_zh': '“一分钱一分货”是什么意思？', 'q_vi': 'Câu “一分钱一分货” có nghĩa là gì?', 'options_zh': ['花钱越多一定买不到好货', '所有便宜东西质量都更好', '东西的质量和价格有很大的关系'], 'options_vi': ['Càng đắt càng không tốt', 'Mọi đồ rẻ đều tốt hơn', 'Chất lượng và giá cả có quan hệ mật thiết'], 'answer_idx': 2},
     ],
-    # Unit 7 (Aligned verbatim to 《HSK标准教程 4上》 Lesson 7)
-    "u7_d1": [
-        {"q_zh": "小林觉得自己为什么流鼻血？小李得了什么病？", "q_vi": "Tiểu Lâm nghĩ vì sao mình chảy máu cam? Tiểu Lý bị gì?", "options_zh": ["不习惯北方干燥气候；小李感冒了", "昨天打球撞到了；小李发烧住院", "看电脑太久；小李眼睛疼"], "options_vi": ["Chưa quen khí hậu khô phương Bắc; Tiểu Lý bị cảm", "Va chạm khi chơi bóng; Tiểu Lý nằm viện", "Xem máy tính lâu; Tiểu Lý đau mắt"], "answer_idx": 0},
+    # Unit 7 (10 official-aligned questions, 2 per Kewen — balanced A/B/C)
+    'u7_d1': [
+        {'q_zh': '小林觉得自己为什么流鼻血？小李得了什么病？', 'q_vi': 'Tiểu Lâm nghĩ vì sao mình chảy máu cam? Tiểu Lý bị gì?', 'options_zh': ['看电脑太久；小李眼睛疼', '昨天打球撞到了；小李发烧住院', '不习惯北方干燥气候；小李感冒了'], 'options_vi': ['Xem máy tính lâu; Tiểu Lý đau mắt', 'Va chạm khi chơi bóng; Tiểu Lý nằm viện', 'Chưa quen khí hậu khô phương Bắc; Tiểu Lý bị cảm'], 'answer_idx': 2},
+        {'q_zh': '小林建议小李春天预防感冒要注意什么？', 'q_vi': 'Tiểu Lâm khuyên Tiểu Lý mùa xuân phòng cảm cần chú ý gì?', 'options_zh': ['不要开窗户，整天开空调', '每天少喝水少穿衣服', '多注意保暖，经常打开窗户换空气'], 'options_vi': ['Đóng kín cửa bật điều hòa cả ngày', 'Uống ít nước mặc ít đồ', 'Chú ý giữ ấm, thường mở cửa sổ đổi không khí'], 'answer_idx': 2},
     ],
-    "u7_d_k2": [
-        {"q_zh": "医生让小雨以后不要再做什么？小夏怎么劝他？", "q_vi": "Bác sĩ bảo Tiểu Vũ đừng làm gì nữa? Tiểu Hạ khuyên sao?", "options_zh": ["不要再抽烟；抽烟害己又影响周围人健康", "不要再跑步；多喝热水", "不要再加班；早点睡觉"], "options_vi": ["Đừng hút thuốc nữa; hút thuốc hại mình và ảnh hưởng người quanh mình", "Đừng chạy bộ nữa; uống nhiều nước nóng", "Đừng tăng ca nữa; ngủ sớm"], "answer_idx": 0},
+    'u7_d_k2': [
+        {'q_zh': '医生让小雨以后不要再做什么？小夏怎么劝他？', 'q_vi': 'Bác sĩ bảo Tiểu Vũ đừng làm gì nữa? Tiểu Hạ khuyên sao?', 'options_zh': ['不要再加班；早点睡觉', '不要再跑步；多喝热水', '不要再抽烟；抽烟害己又影响周围人健康'], 'options_vi': ['Đừng tăng ca nữa; ngủ sớm', 'Đừng chạy bộ nữa; uống nhiều nước nóng', 'Đừng hút thuốc nữa; hút thuốc hại mình và ảnh hưởng người quanh mình'], 'answer_idx': 2},
+        {'q_zh': '小雨以前明明知道抽烟不好，为什么还是抽？', 'q_vi': 'Tiểu Vũ biết hút thuốc không tốt nhưng trước kia sao vẫn hút?', 'options_zh': ['觉得抽烟可以治咳嗽', '觉得抽烟这个动作看上去很帅', '家人特别支持他抽烟'], 'options_vi': ['Tưởng hút thuốc chữa được ho', 'Thấy động tác hút thuốc trông rất ngầu', 'Người nhà rất ủng hộ'], 'answer_idx': 1},
     ],
-    "u7_d2": [
-        {"q_zh": "研究发现如果人一天静坐超过多少小时会影响健康？", "q_vi": "Nghiên cứu thấy ngồi yên quá mấy tiếng mỗi ngày sẽ ảnh hưởng sức khỏe?", "options_zh": ["超过6小时", "超过1小时", "超过2小时"], "options_vi": ["Quá 6 tiếng", "Quá 1 tiếng", "Quá 2 tiếng"], "answer_idx": 0},
+    'u7_d2': [
+        {'q_zh': '研究发现如果人一天静坐超过多少小时会影响健康？', 'q_vi': 'Nghiên cứu thấy ngồi yên quá mấy tiếng mỗi ngày sẽ ảnh hưởng sức khỏe?', 'options_zh': ['超过1小时', '超过6小时', '超过2小时'], 'options_vi': ['Quá 1 tiếng', 'Quá 6 tiếng', 'Quá 2 tiếng'], 'answer_idx': 1},
+        {'q_zh': '医生建议长时间看电脑的人怎么保护眼睛？', 'q_vi': 'Bác sĩ khuyên người dùng máy tính lâu làm sao để bảo vệ mắt?', 'options_zh': ['每小时休息一下，多向远处和绿色植物看看', '每天只看黑色屏幕', '吃晚饭后马上去睡觉'], 'options_vi': ['Mỗi tiếng nghỉ chút, nhìn ra xa và ngắm cây xanh', 'Chỉ nhìn màn hình màu đen', 'Ăn tối xong đi ngủ ngay'], 'answer_idx': 0},
     ],
-    "u7_p1": [
-        {"q_zh": "教授用数字比喻健康时，“1”代表什么？", "q_vi": "Khi giáo sư ví von bằng con số, số “1” đại diện cho điều gì?", "options_zh": ["健康（没有1，多少0也没用）", "工作收入", "好朋友"], "options_vi": ["Sức khỏe (không có số 1 thì bao nhiêu số 0 cũng vô ích)", "Thu nhập công việc", "Bạn tốt"], "answer_idx": 0},
+    'u7_p1': [
+        {'q_zh': '教授用数字比喻健康时，“1”代表什么？', 'q_vi': 'Khi giáo sư ví von bằng con số, số “1” đại diện cho điều gì?', 'options_zh': ['健康（没有1，多少0也没用）', '工作收入', '好朋友'], 'options_vi': ['Sức khỏe (không có số 1 thì bao nhiêu số 0 cũng vô ích)', 'Thu nhập công việc', 'Bạn tốt'], 'answer_idx': 0},
+        {'q_zh': '现在人们认识到，什么是“真正的健康”？', 'q_vi': 'Ngày nay mọi người nhận ra thế nào là “sức khỏe thật sự”?', 'options_zh': ['每天吃很多保健品', '只要平时不感冒发烧', '只有身体和精神都健康'], 'options_vi': ['Ngày nào cũng uống thực phẩm chức năng', 'Chỉ cần không cảm sốt', 'Chỉ khi cả cơ thể và tinh thần đều khỏe'], 'answer_idx': 2},
     ],
-    "u7_p2": [
-        {"q_zh": "作者对医生那句话里的哪一条完全同意？", "q_vi": "Tác giả hoàn toàn đồng ý với vế nào trong câu nói của bác sĩ?", "options_zh": ["最好的运动是散步", "最好的医生是自己", "最好的药是时间"], "options_vi": ["Vận động tốt nhất là đi bộ", "Bác sĩ tốt nhất là chính mình", "Thuốc tốt nhất là thời gian"], "answer_idx": 0},
+    'u7_p2': [
+        {'q_zh': '作者对医生那句话里的哪一条完全同意？', 'q_vi': 'Tác giả hoàn toàn đồng ý với vế nào trong câu nói của bác sĩ?', 'options_zh': ['最好的运动是散步', '最好的医生是自己', '最好的药是时间'], 'options_vi': ['Vận động tốt nhất là đi bộ', 'Bác sĩ tốt nhất là chính mình', 'Thuốc tốt nhất là thời gian'], 'answer_idx': 0},
+        {'q_zh': '晚饭后一家人一起散步有哪些好处？', 'q_vi': 'Cả nhà cùng đi dạo sau bữa tối có lợi ích gì?', 'options_zh': ['能活动身体、加深感情，烦恼也跑掉了', '比跑步更辛苦更累', '会让家人越来越少交流'], 'options_vi': ['Vận động cơ thể, gắn bó tình cảm và xua tan phiền muộn', 'Mệt hơn cả chạy bộ', 'Làm gia đình ít nói chuyện hơn'], 'answer_idx': 0},
     ],
-    # Unit 8 (Aligned verbatim to 《HSK标准教程 4上》 Lesson 8)
-    "u8_d1": [
-        {"q_zh": "高老师的巧克力是从哪儿来的？听说伤心时吃巧克力有什么用？", "q_vi": "Sô-cô-la của thầy Cao từ đâu có? Ăn lúc buồn có tác dụng gì?", "options_zh": ["女儿从国外带回来的礼物；使人心情愉快", "自己超市买的；让人想睡觉", "亲戚送的；帮助减肥"], "options_vi": ["Quà con gái mang từ nước ngoài về; giúp tâm trạng vui vẻ", "Tự mua siêu thị; dễ ngủ", "Người thân tặng; giúp giảm cân"], "answer_idx": 0},
+    # Unit 8 (10 official-aligned questions, 2 per Kewen — balanced A/B/C)
+    'u8_d1': [
+        {'q_zh': '高老师的巧克力是从哪儿来的？听说伤心时吃巧克力有什么用？', 'q_vi': 'Sô-cô-la của thầy Cao từ đâu có? Ăn lúc buồn có tác dụng gì?', 'options_zh': ['亲戚送的；帮助减肥', '自己超市买的；让人想睡觉', '女儿从国外带回来的礼物；使人心情愉快'], 'options_vi': ['Người thân tặng; giúp giảm cân', 'Tự mua siêu thị; dễ ngủ', 'Quà con gái mang từ nước ngoài về; giúp tâm trạng vui vẻ'], 'answer_idx': 2},
+        {'q_zh': '为什么很多女性喜欢吃巧克力？', 'q_vi': 'Vì sao nhiều phụ nữ thích ăn sô-cô-la?', 'options_zh': ['巧克力大多是甜的，很多女性喜欢吃甜食', '因为巧克力可以减肥', '因为巧克力很便宜'], 'options_vi': ['Sô-cô-la đa phần ngọt, nhiều phụ nữ thích đồ ngọt', 'Vì ăn sô-cô-la giúp giảm cân', 'Vì sô-cô-la rất rẻ'], 'answer_idx': 0},
     ],
-    "u8_d_k2": [
-        {"q_zh": "这段时间小夏经常一个人坐在房间里做什么？马克怎么劝他？", "q_vi": "Dạo này Tiểu Hạ hay ngồi một mình trong phòng làm gì? Marco khuyên sao?", "options_zh": ["回忆上次足球比赛；过去的让它过去，好好准备下次", "看电视休息；多吃巧克力", "写工作报告；换个地方住"], "options_vi": ["Nhớ lại trận bóng trước; chuyện qua rồi hãy để qua, lo chuẩn bị trận tới", "Xem TV nghỉ ngơi; ăn thêm sô-cô-la", "Viết báo cáo; chuyển chỗ ở"], "answer_idx": 0},
+    'u8_d_k2': [
+        {'q_zh': '这段时间小夏经常一个人坐在房间里做什么？马克怎么劝他？', 'q_vi': 'Dạo này Tiểu Hạ hay ngồi một mình trong phòng làm gì? Marco khuyên sao?', 'options_zh': ['写工作报告；换个地方住', '看电视休息；多吃巧克力', '回忆上次足球比赛；过去的让它过去，好好准备下次'], 'options_vi': ['Viết báo cáo; chuyển chỗ ở', 'Xem TV nghỉ ngơi; ăn thêm sô-cô-la', 'Nhớ lại trận bóng trước; chuyện qua rồi hãy để qua, lo chuẩn bị trận tới'], 'answer_idx': 2},
+        {'q_zh': '小夏觉得上次足球比赛怎么样？', 'q_vi': 'Tiểu Hạ cảm thấy thế nào về trận bóng lần trước?', 'options_zh': ['觉得要是再努力一点，一定能多进一个球', '觉得自己踢得非常完美', '已经完全忘了那场比赛'], 'options_vi': ['Giá như cố thêm chút thì chắc ghi thêm 1 bàn', 'Thấy mình đá hoàn hảo lắm', 'Đã quên sạch trận đó'], 'answer_idx': 0},
     ],
-    "u8_d2": [
-        {"q_zh": "遇到堵车时，出租车师傅是怎么调节心情的？", "q_vi": "Khi gặp tắc đường, bác tài xế điều chỉnh tâm trạng thế nào?", "options_zh": ["休息一下，听听自己喜欢的音乐", "不停按喇叭抱怨", "马上停车不开了"], "options_vi": ["Nghỉ ngơi chút, nghe bản nhạc mình thích", "Bấm còi than phiền liên tục", "Dừng xe không chạy nữa"], "answer_idx": 0},
+    'u8_d2': [
+        {'q_zh': '遇到堵车时，出租车师傅是怎么调节心情的？', 'q_vi': 'Khi gặp tắc đường, bác tài xế điều chỉnh tâm trạng thế nào?', 'options_zh': ['马上停车不开了', '不停按喇叭抱怨', '休息一下，听听自己喜欢的音乐'], 'options_vi': ['Dừng xe không chạy nữa', 'Bấm còi than phiền liên tục', 'Nghỉ ngơi chút, nghe bản nhạc mình thích'], 'answer_idx': 2},
+        {'q_zh': '马克去大使馆，为什么司机走另外一条路？', 'q_vi': 'Marco đi đại sứ quán, sao bác tài lại đi đường khác?', 'options_zh': ['那条路景色更美但远一倍', '司机记错了大使馆的地址', '上班时间前面有点儿堵车，距离差不多'], 'options_vi': ['Đường đó đẹp hơn nhưng xa gấp đôi', 'Tài xế nhớ nhầm địa chỉ', 'Giờ đi làm phía trước hơi tắc đường, quãng đường tương đương'], 'answer_idx': 2},
     ],
-    "u8_p1": [
-        {"q_zh": "根据课文四，遇到无法改变的“窗外样子”时，我们可以选择什么？", "q_vi": "Theo Bài khóa 4, khi không đổi được cảnh ngoài cửa sổ, ta có thể chọn gì?", "options_zh": ["选择站在能够带给我们快乐的窗户前", "把所有窗户都关上", "天天坐在屋里烦恼"], "options_vi": ["Chọn đứng trước khung cửa sổ mang lại niềm vui", "Đóng kín mọi cửa sổ", "Suốt ngày ngồi buồn rầu"], "answer_idx": 0},
+    'u8_p1': [
+        {'q_zh': '根据课文四，遇到无法改变的“窗外样子”时，我们可以选择什么？', 'q_vi': 'Theo Bài khóa 4, khi không đổi được cảnh ngoài cửa sổ, ta có thể chọn gì?', 'options_zh': ['选择站在能够带给我们快乐的窗户前', '把所有窗户都关上', '天天坐在屋里烦恼'], 'options_vi': ['Chọn đứng trước khung cửa sổ mang lại niềm vui', 'Đóng kín mọi cửa sổ', 'Suốt ngày ngồi buồn rầu'], 'answer_idx': 0},
+        {'q_zh': '课文四说生活中缺少的是什么？', 'q_vi': 'Bài khóa 4 nói cuộc sống thiếu điều gì?', 'options_zh': ['缺少贵重的礼物', '缺少漂亮的风景', '缺少发现美的眼睛'], 'options_vi': ['Thiếu quà tặng đắt tiền', 'Thiếu phong cảnh đẹp', 'Thiếu đôi mắt phát hiện ra cái đẹp'], 'answer_idx': 2},
     ],
-    "u8_p2": [
-        {"q_zh": "根据课文五，哪种颜色容易让人感到舒服、安静下来？", "q_vi": "Theo Bài khóa 5, màu nào dễ khiến người ta thoải mái, bình tĩnh lại?", "options_zh": ["蓝色", "红色", "黑色"], "options_vi": ["Màu xanh dương", "Màu đỏ", "Màu đen"], "answer_idx": 0},
+    'u8_p2': [
+        {'q_zh': '根据课文五，哪种颜色容易让人感到舒服、安静下来？', 'q_vi': 'Theo Bài khóa 5, màu nào dễ khiến người ta thoải mái, bình tĩnh lại?', 'options_zh': ['蓝色', '红色', '黑色'], 'options_vi': ['Màu xanh dương', 'Màu đỏ', 'Màu đen'], 'answer_idx': 0},
+        {'q_zh': '喜欢穿白色衣服的女孩子通常有什么性格特点？', 'q_vi': 'Bạn gái thích mặc đồ trắng thường có tính cách gì?', 'options_zh': ['性格非常伤心难过', '性格比较阳光，生活态度积极向上', '性格比较害羞安静'], 'options_vi': ['Tính cách hay buồn bã', 'Tính cách tươi vui lạc quan, thái độ sống tích cực', 'Tính cách rụt rè ít nói'], 'answer_idx': 1},
     ],
-    # Unit 9 (Aligned verbatim to 《HSK标准教程 4上》 Lesson 9)
-    "u9_d1": [
-        {"q_zh": "孙月减肥一个月轻了多少？最后她把饼干和巧克力怎么处理了？", "q_vi": "Tôn Nguyệt giảm cân 1 tháng nhẹ mấy ký? Cuối cùng cô xử lý chỗ bánh thế nào?", "options_zh": ["只轻了一公斤；全送给王静了", "轻了五公斤；全吃完了", "没轻；扔掉了"], "options_vi": ["Chỉ nhẹ 1kg; tặng hết cho Vương Tĩnh", "Nhẹ 5kg; ăn hết sạch", "Không giảm; vứt đi"], "answer_idx": 0},
+    # Unit 9 (10 official-aligned questions, 2 per Kewen — balanced A/B/C)
+    'u9_d1': [
+        {'q_zh': '孙月减肥一个月轻了多少？最后她把饼干和巧克力怎么处理了？', 'q_vi': 'Tôn Nguyệt giảm cân 1 tháng nhẹ mấy ký? Cuối cùng cô xử lý chỗ bánh thế nào?', 'options_zh': ['只轻了一公斤；全送给王静了', '轻了五公斤；全吃完了', '没轻；扔掉了'], 'options_vi': ['Chỉ nhẹ 1kg; tặng hết cho Vương Tĩnh', 'Nhẹ 5kg; ăn hết sạch', 'Không giảm; vứt đi'], 'answer_idx': 0},
+        {'q_zh': '王静认为怎样才能减肥成功？', 'q_vi': 'Vương Tĩnh cho rằng làm sao mới giảm cân thành công?', 'options_zh': ['少吃多运动，而且要坚持才会慢慢有效果', '一个月不吃任何东西', '多吃饼干和巧克力'], 'options_vi': ['Ăn ít tập nhiều và phải kiên trì mới có hiệu quả dần', 'Nhịn ăn hoàn toàn một tháng', 'Ăn thêm bánh quy sô-cô-la'], 'answer_idx': 0},
     ],
-    "u9_d_k2": [
-        {"q_zh": "张远能多次拿国际网球大奖的秘诀是什么？", "q_vi": "Bí quyết giúp Trương Viễn giành nhiều giải quần vợt quốc tế là gì?", "options_zh": ["不管春夏秋冬，练习从来没有休息过一天", "天生比别人聪明不用练", "运气一直很好"], "options_vi": ["Bất kể 4 mùa, chưa từng nghỉ tập một ngày nào", "Bẩm sinh thông minh khỏi cần tập", "May mắn luôn mỉm cười"], "answer_idx": 0},
+    'u9_d_k2': [
+        {'q_zh': '张远能多次拿国际网球大奖的秘诀是什么？', 'q_vi': 'Bí quyết giúp Trương Viễn giành nhiều giải quần vợt quốc tế là gì?', 'options_zh': ['天生比别人聪明不用练', '不管春夏秋冬，练习从来没有休息过一天', '运气一直很好'], 'options_vi': ['Bẩm sinh thông minh khỏi cần tập', 'Bất kể 4 mùa, chưa từng nghỉ tập một ngày nào', 'May mắn luôn mỉm cười'], 'answer_idx': 1},
+        {'q_zh': '李进听完张远的话，觉得自己以前没注意到什么？', 'q_vi': 'Nghe Trương Viễn kể xong, Lý Tiến thấy trước đây mình chưa chú ý điều gì?', 'options_zh': ['没注意到张远拿过多少奖', '没注意到张远成功前留下的汗水', '没注意到张远喜欢什么运动'], 'options_vi': ['Không biết cậu ấy đạt bao nhiêu giải', 'Chưa chú ý tới giọt mồ hôi trước khi thành công', 'Không biết cậu ấy thích môn gì'], 'answer_idx': 1},
     ],
-    "u9_d2": [
-        {"q_zh": "王红毕业后放弃了什么工作，后来成了什么？", "q_vi": "Sau khi tốt nghiệp Vương Hồng bỏ nghề gì và sau đó trở thành ai?", "options_zh": ["放弃了律师工作，成为有名的作家", "放弃了老师工作，成为网球教练", "放弃了翻译工作，成为经理"], "options_vi": ["Bỏ nghề luật sư, trở thành nhà văn nổi tiếng", "Bỏ nghề giáo, làm HLV tennis", "Bỏ nghề phiên dịch, làm giám đốc"], "answer_idx": 0},
+    'u9_d2': [
+        {'q_zh': '王红毕业后放弃了什么工作，后来成了什么？', 'q_vi': 'Sau khi tốt nghiệp Vương Hồng bỏ nghề gì và sau đó trở thành ai?', 'options_zh': ['放弃了老师工作，成为网球教练', '放弃了律师工作，成为有名的作家', '放弃了翻译工作，成为经理'], 'options_vi': ['Bỏ nghề giáo, làm HLV tennis', 'Bỏ nghề luật sư, trở thành nhà văn nổi tiếng', 'Bỏ nghề phiên dịch, làm giám đốc'], 'answer_idx': 1},
+        {'q_zh': '小林认为人们怎样能更容易取得成功？', 'q_vi': 'Tiểu Lâm cho rằng làm sao người ta dễ thành công hơn?', 'options_zh': ['找到正确的方法，再加上自己的努力', '什么事都不要放弃', '靠运气不用努力'], 'options_vi': ['Tìm đúng phương pháp cộng thêm nỗ lực bản thân', 'Chuyện gì cũng không được bỏ', 'Dựa vào may mắn không cần cố'], 'answer_idx': 0},
     ],
-    "u9_p1": [
-        {"q_zh": "为什么短文说不要太看重结果？", "q_vi": "Vì sao đoạn văn nói đừng quá đặt nặng kết quả?", "options_zh": ["太看重结果会带来压力，努力的过程中已学到很多", "只要不关心结果就会变有钱", "失败了什么也没用"], "options_vi": ["Đặt nặng kết quả gây áp lực, quá trình nỗ lực đã giúp ta học được nhiều", "Chỉ cần mặc kệ kết quả sẽ giàu", "Thất bại chẳng ích gì"], "answer_idx": 0},
+    'u9_p1': [
+        {'q_zh': '为什么短文说不要太看重结果？', 'q_vi': 'Vì sao đoạn văn nói đừng quá đặt nặng kết quả?', 'options_zh': ['只要不关心结果就会变有钱', '太看重结果会带来压力，努力的过程中已学到很多', '失败了什么也没用'], 'options_vi': ['Chỉ cần mặc kệ kết quả sẽ giàu', 'Đặt nặng kết quả gây áp lực, quá trình nỗ lực đã giúp ta học được nhiều', 'Thất bại chẳng ích gì'], 'answer_idx': 1},
+        {'q_zh': '只要我们真正努力过了，即使失败也没关系的原因是什么？', 'q_vi': 'Vì sao chỉ cần ta đã thật sự cố gắng rồi thì dù thất bại cũng học được nhiều?', 'options_zh': ['因为很快就会有人帮忙成功', '因为失败的人不用负责任', '因为在努力的过程中，已经学到了很多东西'], 'options_vi': ['Vì sẽ có người làm giúp ngay', 'Vì người thất bại không phải chịu trách nhiệm', 'Vì trong quá trình nỗ lực ta đã học được rất nhiều điều'], 'answer_idx': 2},
     ],
-    "u9_p2": [
-        {"q_zh": "成功的人遇到困难和普通人有什么不同？", "q_vi": "Khi gặp khó khăn, người thành công khác người thường ở điểm nào?", "options_zh": ["想办法解决，并认真总结失败经验", "遇到困难就选择放弃", "假装没有看到困难"], "options_vi": ["Tìm cách giải quyết và nghiêm túc đúc kết kinh nghiệm từ thất bại", "Gặp khó là bỏ cuộc ngay", "Giả vờ không thấy khó khăn"], "answer_idx": 0},
+    'u9_p2': [
+        {'q_zh': '成功的人遇到困难和普通人有什么不同？', 'q_vi': 'Khi gặp khó khăn, người thành công khác người thường ở điểm nào?', 'options_zh': ['想办法解决，并认真总结失败经验', '遇到困难就选择放弃', '假装没有看到困难'], 'options_vi': ['Tìm cách giải quyết và nghiêm túc đúc kết kinh nghiệm từ thất bại', 'Gặp khó là bỏ cuộc ngay', 'Giả vờ không thấy khó khăn'], 'answer_idx': 0},
+        {'q_zh': '“阳光总在风雨后”想告诉我们什么道理？', 'q_vi': 'Câu “阳光总在风雨后” muốn nhắn nhủ bài học gì?', 'options_zh': ['成功的人从来不会遇到困难', '下雨天不要出门散步', '经历困难并勇敢面对，才能见到成功和彩虹'], 'options_vi': ['Người thành công không bao giờ gặp khó', 'Trời mưa đừng ra ngoài đi dạo', 'Trải qua khó khăn và dũng cảm đối mặt mới thấy thành công và cầu vồng'], 'answer_idx': 2},
     ],
-    # Unit 10 (Aligned verbatim to 《HSK标准教程 4上》 Lesson 10)
-    "u10_d1": [
-        {"q_zh": "王静虽然又忙又辛苦，但为什么还是觉得很幸福？", "q_vi": "Vương Tĩnh tuy bận rộn vất vả nhưng vì sao vẫn thấy rất hạnh phúc?", "options_zh": ["有母亲和孩子陪伴，让她有了努力的方向", "她马上要去旅游一个月", "她刚换了一份轻松的工作"], "options_vi": ["Có mẹ và con bên cạnh, cho cô phương hướng cố gắng", "Cô sắp đi du lịch một tháng", "Cô mới đổi việc nhàn"], "answer_idx": 0},
+    # Unit 10 (10 official-aligned questions, 2 per Kewen — balanced A/B/C)
+    'u10_d1': [
+        {'q_zh': '王静虽然又忙又辛苦，但为什么还是觉得很幸福？', 'q_vi': 'Vương Tĩnh tuy bận rộn vất vả nhưng vì sao vẫn thấy rất hạnh phúc?', 'options_zh': ['她马上要去旅游一个月', '有母亲和孩子陪伴，让她有了努力的方向', '她刚换了一份轻松的工作'], 'options_vi': ['Cô sắp đi du lịch một tháng', 'Có mẹ và con bên cạnh, cho cô phương hướng cố gắng', 'Cô mới đổi việc nhàn'], 'answer_idx': 1},
+        {'q_zh': '孙月为什么邀请王静礼拜天去逛街？', 'q_vi': 'Vì sao Tôn Nguyệt rủ Vương Tĩnh Chủ nhật đi dạo phố?', 'options_zh': ['想给自己买新冰箱', '想给丈夫买个生日礼物', '想去公司参加面试'], 'options_vi': ['Muốn mua tủ lạnh mới', 'Muốn mua quà sinh nhật cho chồng', 'Muốn đi phỏng vấn ở công ty'], 'answer_idx': 1},
     ],
-    "u10_d_k2": [
-        {"q_zh": "李老师为什么说高老师其实也很幸福？", "q_vi": "Vì sao thầy Lý nói cô Cao thật ra cũng rất hạnh phúc?", "options_zh": ["女儿漂亮又优秀，硕士毕业后当翻译并懂事送礼物", "高老师刚当上教授", "高老师刚买了一套大房子"], "options_vi": ["Con gái xinh đẹp ưu tú, tốt nghiệp thạc sĩ làm phiên dịch và hiếu thảo tặng quà", "Cô Cao mới làm giáo sư", "Cô Cao mới mua nhà to"], "answer_idx": 0},
+    'u10_d_k2': [
+        {'q_zh': '李老师为什么说高老师其实也很幸福？', 'q_vi': 'Vì sao thầy Lý nói cô Cao thật ra cũng rất hạnh phúc?', 'options_zh': ['女儿漂亮又优秀，硕士毕业后当翻译并懂事送礼物', '高老师刚当上教授', '高老师刚买了一套大房子'], 'options_vi': ['Con gái xinh đẹp ưu tú, tốt nghiệp thạc sĩ làm phiên dịch và hiếu thảo tặng quà', 'Cô Cao mới làm giáo sư', 'Cô Cao mới mua nhà to'], 'answer_idx': 0},
+        {'q_zh': '高老师的女儿刚拿到第一个月工资时做了什么？', 'q_vi': 'Con gái cô Cao đã làm gì khi mới nhận tháng lương đầu tiên?', 'options_zh': ['马上把钱全部存进银行', '一个人出国旅游去了', '兴奋地拉着父母去商场买礼物'], 'options_vi': ['Gửi hết tiền vào ngân hàng ngay', 'Đi du lịch nước ngoài một mình', 'Phấn khởi kéo bố mẹ ra trung tâm mua quà'], 'answer_idx': 2},
     ],
-    "u10_d2": [
-        {"q_zh": "在小雨看来，选择职业时什么才是关键？", "q_vi": "Theo Tiểu Vũ, điều gì mới là then chốt khi chọn nghề nghiệp?", "options_zh": ["兴趣才是关键", "赚钱多少最重要", "工作时间越短越好"], "options_vi": ["Sở thích mới là then chốt", "Kiếm bao nhiêu tiền quan trọng nhất", "Giờ làm càng ngắn càng tốt"], "answer_idx": 0},
+    'u10_d2': [
+        {'q_zh': '在小雨看来，选择职业时什么才是关键？', 'q_vi': 'Theo Tiểu Vũ, điều gì mới là then chốt khi chọn nghề nghiệp?', 'options_zh': ['赚钱多少最重要', '兴趣才是关键', '工作时间越短越好'], 'options_vi': ['Kiếm bao nhiêu tiền quan trọng nhất', 'Sở thích mới là then chốt', 'Giờ làm càng ngắn càng tốt'], 'answer_idx': 1},
+        {'q_zh': '小雨觉得什么样的日常场景就很幸福？', 'q_vi': 'Tiểu Vũ cảm thấy khung cảnh đời thường nào đã rất hạnh phúc rồi?', 'options_zh': ['只看工资不关心健康', '每天买很多最贵的名牌衣服', '下班洗热水澡，躺床上看书听音乐困了就睡'], 'options_vi': ['Chỉ nhìn lương không quan tâm sức khỏe', 'Ngày nào cũng mua đồ hiệu đắt tiền', 'Tan làm tắm nước nóng, nằm đọc sách nghe nhạc buồn ngủ thì ngủ'], 'answer_idx': 2},
     ],
-    "u10_p1": [
-        {"q_zh": "根据课文四，为什么说“有钱不一定幸福，没钱也很难幸福”？", "q_vi": "Theo Bài khóa 4, vì sao nói “có tiền chưa chắc hạnh phúc, không tiền cũng khó hạnh phúc”?", "options_zh": ["时间感情买不到；缺钱生病时连健康都难保证", "富人都喜欢当穷人", "钱可以买到所有东西"], "options_vi": ["Thời gian tình cảm không mua được; thiếu tiền ốm đau khó đảm bảo sức khỏe", "Người giàu đều thích nghèo", "Tiền mua được mọi thứ"], "answer_idx": 0},
+    'u10_p1': [
+        {'q_zh': '根据课文四，为什么说“有钱不一定幸福，没钱也很难幸福”？', 'q_vi': 'Theo Bài khóa 4, vì sao nói “có tiền chưa chắc hạnh phúc, không tiền cũng khó hạnh phúc”?', 'options_zh': ['时间感情买不到；缺钱生病时连健康都难保证', '富人都喜欢当穷人', '钱可以买到所有东西'], 'options_vi': ['Thời gian tình cảm không mua được; thiếu tiền ốm đau khó đảm bảo sức khỏe', 'Người giàu đều thích nghèo', 'Tiền mua được mọi thứ'], 'answer_idx': 0},
+        {'q_zh': '下面哪件事是短文提到的“不能用钱买到的东西”？', 'q_vi': 'Điều nào dưới đây đoạn văn nêu là thứ “không thể mua bằng tiền”?', 'options_zh': ['好手机和好汽车', '大房子和漂亮衣服', '时间、感情、生活经历'], 'options_vi': ['Điện thoại xịn và ô tô đẹp', 'Nhà to và quần áo đẹp', 'Thời gian, tình cảm, trải nghiệm sống'], 'answer_idx': 2},
     ],
-    "u10_p2": [
-        {"q_zh": "课文五说“小时候的幸福”和“长大后的幸福”分别是什么？", "q_vi": "Bài khóa 5 nói hạnh phúc thuở nhỏ và khi lớn lên lần lượt là gì?", "options_zh": ["小时候是一件东西，长大后是一种态度", "小时候是赚钱，长大后是吃糖", "幸福有一个标准答案"], "options_vi": ["Thuở nhỏ là một món đồ, lớn lên là một thái độ sống", "Nhỏ là kiếm tiền, lớn là ăn kẹo", "Hạnh phúc có một đáp án chuẩn"], "answer_idx": 0},
+    'u10_p2': [
+        {'q_zh': '课文五说“小时候的幸福”和“长大后的幸福”分别是什么？', 'q_vi': 'Bài khóa 5 nói hạnh phúc thuở nhỏ và khi lớn lên lần lượt là gì?', 'options_zh': ['小时候是赚钱，长大后是吃糖', '小时候是一件东西，长大后是一种态度', '幸福有一个标准答案'], 'options_vi': ['Nhỏ là kiếm tiền, lớn là ăn kẹo', 'Thuở nhỏ là một món đồ, lớn lên là một thái độ sống', 'Hạnh phúc có một đáp án chuẩn'], 'answer_idx': 1},
+        {'q_zh': '根据课文五，怎样才能发现属于自己的幸福？', 'q_vi': 'Theo Bài khóa 5, làm sao để tìm thấy hạnh phúc của riêng mình?', 'options_zh': ['只要用心去找，就一定能发现它', '照搬别人唯一的标准答案', '工资一定要越来越高'], 'options_vi': ['Chỉ cần để tâm tìm kiếm nhất định sẽ thấy', 'Sao chép đáp án chuẩn duy nhất của người khác', 'Lương bắt buộc phải ngày càng cao'], 'answer_idx': 0},
     ],
 }
-
 
 # Official Textbook Sections: 热身 (Warmup) + 扩展·词语搭配 (Collocations) + 文化 (Culture) for Units 1..10
 UNIT_EXTRAS = {

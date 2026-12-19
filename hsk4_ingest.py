@@ -1233,6 +1233,7 @@ def ingest_hsk4_curriculum(db_path: str | None = None, force: bool = False) -> d
         and bool(u2_wb[1].get("questions"))
         and bool(u2_wb[2].get("questions"))
         and (u2_wb[1]["questions"][0].get("type") == "mcq")
+        and (len(u1_dls[1].get("questions") or []) >= 2)
     )
     if (
         existing_vocab > 0
