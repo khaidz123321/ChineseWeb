@@ -1221,7 +1221,12 @@ def ingest_hsk4_curriculum(db_path: str | None = None, force: bool = False) -> d
     u1_tx = json.loads((u1_row["texts_json"] if u1_row else "") or "{}")
     u1_dls = u1_tx.get("dialogues", [])
     u1_dl_count = len(u1_dls)
-    u1_has_audio = bool(u1_dls and u1_dls[0].get("audio_url") and len(u1_tx.get("workbook_audio") or []) == 3)
+    u1_has_audio = bool(
+        u1_dls
+        and u1_dls[0].get("audio_url")
+        and len(u1_tx.get("workbook_audio") or []) == 3
+        and bool((u1_tx.get("workbook_audio") or [{}])[0].get("questions"))
+    )
     if (
         existing_vocab > 0
         and existing_core >= 280
