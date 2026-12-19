@@ -52,7 +52,7 @@ def build_pages():
     )
     html = html.replace(
         '<script src="./static/js/api.js',
-        '<script src="./static/js/static_adapter.js?v=23"></script>\n  <script src="./static/js/api.js',
+        '<script src="./static/js/static_adapter.js?v=24"></script>\n  <script src="./static/js/api.js',
     )
     with open(os.path.join(DIST_DIR, "index.html"), "w", encoding="utf-8") as f:
         f.write(html)

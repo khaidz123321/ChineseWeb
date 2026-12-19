@@ -1076,18 +1076,76 @@ const HSK4Views = {
       stage.innerHTML = `<div class="card center"><p style="color:var(--text-muted)">${isZh ? "暂无练习册原版录音" : "Chưa có bản thu âm Sách bài tập cho bài này."}</p></div>`;
       return;
     }
+    const letters = ["A", "B", "C", "D"];
     stage.innerHTML = `
       <div class="stack-md">
         <div class="align-note-bar">
           ${
             isZh
-              ? "🎧 严格遵循《HSK标准教程4上》练习册原版听力录音（共3部分，100%真人原声，不使用AI合成语音）。"
-              : "🎧 Bám sát 100% Sách bài tập <strong>Giáo trình chuẩn HSK 4 · Tập 1</strong> — toàn bộ là <strong>bản thu âm người thật gốc (MP3)</strong>, tuyệt đối không dùng giọng AI đọc bài nghe. Phần câu hỏi tự bịa ngoài sách đã được gỡ bỏ."
+              ? "🎧 严格遵循《HSK标准教程4上》练习册原版听力录音与原题（100%真人原声，不使用AI合成语音）。"
+              : "🎧 Bám sát <strong>《HSK标准教程 4上 练习册》</strong> — toàn bộ là <strong>MP3 gốc người thật</strong> kèm <strong>câu hỏi đúng sách bài tập</strong> (không tự bịa câu hỏi, không dùng giọng AI)."
           }
         </div>
         ${tracks
-          .map(
-            (tr, idx) => `
+          .map((tr, idx) => {
+            const qs = tr.questions || [];
+            const trKey = `wbq-${tr.unit_no || unitNo}-${tr.part}-${idx}`;
+            const quizHtml = qs.length
+              ? `
+                <div class="wb-quiz" data-wb-quiz="${trKey}">
+                  <div class="wb-quiz-head">
+                    <span class="wb-quiz-title">${isZh ? `练习册原题（${qs.length}题）` : `Câu hỏi gốc Sách bài tập (${qs.length} câu)`}</span>
+                    <div class="row-gap" style="gap:8px; flex-wrap:wrap">
+                      <span class="wb-quiz-score" id="${trKey}-score">0/${qs.length}</span>
+                      <button type="button" class="btn-ghost-sm" data-wb-reveal="${trKey}">${isZh ? "显示答案" : "Xem đáp án"}</button>
+                      <button type="button" class="btn-ghost-sm" data-wb-reset="${trKey}">${isZh ? "重做" : "Làm lại"}</button>
+                    </div>
+                  </div>
+                  <div class="wb-quiz-list">
+                    ${qs
+                      .map((q, qi) => {
+                        if (q.type === "tf") {
+                          return `
+                            <div class="wb-q-item" data-qi="${qi}" data-type="tf" data-ans="${q.answer ? "1" : "0"}">
+                              <div class="wb-q-top">
+                                <span class="wb-q-num">${q.num}.</span>
+                                <span class="wb-q-stmt">☆ ${Components.esc(q.statement)}</span>
+                                <div class="wb-tf-btns">
+                                  <button type="button" class="wb-opt-btn" data-val="1">√</button>
+                                  <button type="button" class="wb-opt-btn" data-val="0">×</button>
+                                </div>
+                              </div>
+                              <div class="wb-q-meta" hidden>
+                                <div class="wb-q-exp">${Components.esc(isZh ? q.explain_zh || "" : q.explain_vi || "")}</div>
+                                ${
+                                  q.transcript
+                                    ? `<details class="wb-q-tr"><summary>${isZh ? "听力原文" : "Lời thoại gốc (transcript)"}</summary><p>${Components.esc(q.transcript)}</p></details>`
+                                    : ""
+                                }
+                              </div>
+                            </div>`;
+                        }
+                        return `
+                          <div class="wb-q-item" data-qi="${qi}" data-type="mcq" data-ans="${q.answer}">
+                            <div class="wb-q-top">
+                              <span class="wb-q-num">${q.num}.</span>
+                              <div class="wb-mcq-grid">
+                                ${(q.options || [])
+                                  .map(
+                                    (opt, oi) =>
+                                      `<button type="button" class="wb-opt-btn wb-mcq-btn" data-val="${oi}"><strong>${letters[oi]}.</strong> ${Components.esc(opt)}</button>`
+                                  )
+                                  .join("")}
+                              </div>
+                            </div>
+                          </div>`;
+                      })
+                      .join("")}
+                  </div>
+                </div>`
+              : `<div class="wb-quiz-empty">${isZh ? "本部分请对照纸质练习册音频作答（暂未录入原版选择题选项）。" : "Phần này nghe trực tiếp trên MP3 gốc và đối chiếu Sách bài tập giấy (chưa nhập đủ lựa chọn A/B/C/D gốc, không tự bịa câu hỏi)."}</div>`;
+
+            return `
             <article class="wb-track-card">
               <div class="row-between" style="flex-wrap:wrap; gap:8px">
                 <div>
@@ -1101,12 +1159,83 @@ const HSK4Views = {
                 id: `wb-audio-${tr.unit_no || unitNo}-${tr.part}-${idx}`,
                 badge: isZh ? "练习册原版真人录音" : "Thu âm gốc Sách bài tập (MP3 chuẩn)",
               })}
-            </article>`
-          )
+              ${quizHtml}
+            </article>`;
+          })
           .join("")}
       </div>
     `;
     AudioEngine.bindRealAudioPlayers(stage);
+
+    stage.querySelectorAll("[data-wb-quiz]").forEach((quizEl) => {
+      const trKey = quizEl.dataset.wbQuiz;
+      const items = [...quizEl.querySelectorAll(".wb-q-item")];
+      const scoreEl = document.getElementById(`${trKey}-score`);
+
+      const updateScore = () => {
+        let correct = 0;
+        let answered = 0;
+        items.forEach((it) => {
+          const picked = it.dataset.picked;
+          if (picked !== undefined) {
+            answered++;
+            if (picked === it.dataset.ans) correct++;
+          }
+        });
+        if (scoreEl) {
+          scoreEl.textContent = isZh
+            ? `${correct}/${items.length} 正确`
+            : `${correct}/${items.length} đúng${answered ? "" : ""}`;
+        }
+      };
+
+      const paintItem = (it, picked) => {
+        it.dataset.picked = String(picked);
+        const ans = it.dataset.ans;
+        it.querySelectorAll(".wb-opt-btn").forEach((b) => {
+          b.classList.remove("is-correct", "is-wrong");
+          if (b.dataset.val === ans) b.classList.add("is-correct");
+          else if (b.dataset.val === String(picked) && String(picked) !== ans) b.classList.add("is-wrong");
+        });
+        const meta = it.querySelector(".wb-q-meta");
+        if (meta) meta.hidden = false;
+      };
+
+      items.forEach((it) => {
+        it.querySelectorAll(".wb-opt-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const val = btn.dataset.val;
+            paintItem(it, val);
+            updateScore();
+            const ok = val === it.dataset.ans;
+            API.logSkillAttempt({ skill: "listening", score: ok ? 100 : 40, is_correct: ok }).catch(() => {});
+          });
+        });
+      });
+
+      quizEl.querySelector(`[data-wb-reveal="${trKey}"]`)?.addEventListener("click", () => {
+        items.forEach((it) => {
+          const ans = it.dataset.ans;
+          it.querySelectorAll(".wb-opt-btn").forEach((b) => {
+            if (b.dataset.val === ans) b.classList.add("is-correct");
+          });
+          const meta = it.querySelector(".wb-q-meta");
+          if (meta) meta.hidden = false;
+        });
+      });
+
+      quizEl.querySelector(`[data-wb-reset="${trKey}"]`)?.addEventListener("click", () => {
+        items.forEach((it) => {
+          delete it.dataset.picked;
+          it.querySelectorAll(".wb-opt-btn").forEach((b) => b.classList.remove("is-correct", "is-wrong"));
+          const meta = it.querySelector(".wb-q-meta");
+          if (meta) meta.hidden = true;
+        });
+        updateScore();
+      });
+
+      updateScore();
+    });
   },
 
   renderUnitPracticeTab(body, data) {

@@ -2142,6 +2142,78 @@ details.clean-details summary::-webkit-details-marker { display: none; }
 }
 .wb-track-card:last-child { border-bottom: none; }
 
+.wb-quiz {
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px dashed #E8E3D9;
+}
+.wb-quiz-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.wb-quiz-title { font-size: 13.5px; font-weight: 700; color: var(--text); }
+.wb-quiz-score {
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #F4F0E8;
+  color: var(--primary);
+}
+.wb-quiz-list { display: flex; flex-direction: column; gap: 8px; }
+.wb-q-item {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #FAF8F4;
+  border: 1px solid #EBE6DC;
+}
+.wb-q-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.wb-q-num { font-weight: 700; color: var(--primary); min-width: 24px; }
+.wb-q-stmt { flex: 1 1 220px; font-size: 15px; color: var(--text); }
+.wb-tf-btns { display: flex; gap: 8px; }
+.wb-mcq-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+}
+.wb-opt-btn {
+  padding: 6px 14px;
+  border-radius: 10px;
+  border: 1px solid #DDD6C9;
+  background: #FFFFFF;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.wb-opt-btn:hover { border-color: var(--primary); }
+.wb-mcq-btn { text-align: left; font-weight: 500; }
+.wb-opt-btn.is-correct { background: #E6F6EC; border-color: #2F9E5B; color: #1E6B3D; }
+.wb-opt-btn.is-wrong { background: #FDECEC; border-color: #D9534F; color: #A93226; }
+.wb-q-meta {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #EBE6DC;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.wb-q-tr summary { cursor: pointer; color: var(--primary); font-weight: 600; margin-top: 4px; }
+.wb-q-tr p { margin: 6px 0 0; color: var(--text); line-height: 1.6; }
+.wb-quiz-empty {
+  margin-top: 6px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  color: #6B6254;
+  background: #FAF8F4;
+}
+
 .align-note-bar {
   font-size: 13.5px;
   line-height: 1.5;
