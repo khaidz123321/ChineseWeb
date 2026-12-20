@@ -1270,21 +1270,19 @@ def _build_dynamic_listening(conn, unit_no: int = 0) -> list[dict]:
 
 
 def _build_stroke_chars(conn, unit_no: int = 0) -> list[dict]:
-    """Return unique characters from the official unit's core 生词 (all 315 core words covered)."""
+    """Return unique characters strictly from the official unit's core 生词 (TEXTBOOK_CORE_VOCAB), in textbook order."""
+    from hsk4_grammar_full import TEXTBOOK_CORE_VOCAB
     chars = []
     seen = set()
-    if unit_no > 0:
-        core_words = conn.execute(
-            """
-            SELECT hanzi, pinyin, han_viet, meaning_vi, radicals, mnemonic_vi, mnemonic_zh
-            FROM hsk_vocab
-            WHERE unit_no = ? AND is_core = 1
-            ORDER BY frequency ASC
-            """,
-            (unit_no,),
-        ).fetchall()
-        for cw in core_words:
-            for ch in cw["hanzi"]:
+    unit_list = [unit_no] if unit_no in TEXTBOOK_CORE_VOCAB else list(range(1, 11))
+    for u_no in unit_list:
+        for w_hz in TEXTBOOK_CORE_VOCAB.get(u_no, []):
+            cw = conn.execute(
+                "SELECT hanzi, pinyin, han_viet, meaning_vi, radicals, mnemonic_vi, mnemonic_zh FROM hsk_vocab WHERE hanzi = ? LIMIT 1",
+                (w_hz,),
+            ).fetchone()
+            cw_d = dict(cw) if cw else {"hanzi": w_hz, "pinyin": "", "han_viet": "", "meaning_vi": "", "radicals": "", "mnemonic_vi": "", "mnemonic_zh": ""}
+            for ch in w_hz:
                 if "\u4e00" <= ch <= "\u9fff" and ch not in seen:
                     seen.add(ch)
                     row = conn.execute(
@@ -1293,59 +1291,33 @@ def _build_stroke_chars(conn, unit_no: int = 0) -> list[dict]:
                     ).fetchone()
                     if row:
                         item = dict(row)
-                        item["source_word"] = cw["hanzi"]
-                        item["source_meaning"] = cw["meaning_vi"]
+                        item["unit_no"] = u_no
+                        item["source_word"] = w_hz
+                        item["source_meaning"] = cw_d["meaning_vi"]
                         if not item.get("radicals"):
-                            item["radicals"] = cw["radicals"]
+                            item["radicals"] = cw_d["radicals"]
                         if not item.get("mnemonic_vi"):
-                            item["mnemonic_vi"] = cw["mnemonic_vi"]
+                            item["mnemonic_vi"] = cw_d["mnemonic_vi"]
                         if not item.get("mnemonic_zh"):
-                            item["mnemonic_zh"] = cw["mnemonic_zh"]
+                            item["mnemonic_zh"] = cw_d["mnemonic_zh"]
                         chars.append(item)
                     else:
                         chars.append({
                             "hanzi": ch,
-                            "pinyin": cw["pinyin"],
+                            "unit_no": u_no,
+                            "pinyin": cw_d["pinyin"],
                             "tone_numbers": "",
-                            "han_viet": cw["han_viet"],
-                            "meaning_vi": cw["meaning_vi"],
+                            "han_viet": cw_d["han_viet"],
+                            "meaning_vi": cw_d["meaning_vi"],
                             "radical": "",
-                            "radicals": cw["radicals"],
-                            "mnemonic_vi": cw["mnemonic_vi"],
-                            "mnemonic_zh": cw["mnemonic_zh"],
-                            "source_word": cw["hanzi"],
-                            "source_meaning": cw["meaning_vi"],
+                            "radicals": cw_d["radicals"],
+                            "mnemonic_vi": cw_d["mnemonic_vi"],
+                            "mnemonic_zh": cw_d["mnemonic_zh"],
+                            "source_word": w_hz,
+                            "source_meaning": cw_d["meaning_vi"],
                         })
-    if not chars:
-        for r in conn.execute(
-            """
-            SELECT hanzi, pinyin, tone_numbers, han_viet, meaning_vi, radical, radicals, mnemonic_vi, mnemonic_zh
-            FROM hsk_vocab
-            WHERE is_core = 1
-            ORDER BY unit_no ASC, frequency ASC
-            LIMIT 45
-            """
-        ).fetchall():
-            for ch in r["hanzi"]:
-                if "\u4e00" <= ch <= "\u9fff" and ch not in seen:
-                    seen.add(ch)
-                    chars.append({
-                        "hanzi": ch,
-                        "pinyin": r["pinyin"],
-                        "tone_numbers": r["tone_numbers"],
-                        "han_viet": r["han_viet"],
-                        "meaning_vi": r["meaning_vi"],
-                        "radical": r["radical"],
-                        "radicals": r["radicals"],
-                        "mnemonic_vi": r["mnemonic_vi"],
-                        "mnemonic_zh": r["mnemonic_zh"],
-                        "source_word": r["hanzi"],
-                        "source_meaning": r["meaning_vi"],
-                    })
-                if len(chars) >= 60:
-                    break
-            if len(chars) >= 60:
-                break
+        if unit_no > 0:
+            break
     return chars
 
 
@@ -1635,7 +1607,13 @@ def api_get_skill(skill: str):
             "workbook_audio": workbook_audio,
             "workbook_reading": workbook_reading,
             "workbook_writing": workbook_writing,
-            "stats": _skill_stats_for_user(conn, u["id"], unit_no=unit_no)[skill],
+            "stats": (
+                {"total_items": len(workbook_reading) * 21, "completed_items": 0, "pct": 0}
+                if skill == "reading" and workbook_reading
+                else {"total_items": len(workbook_writing) * 7, "completed_items": 0, "pct": 0}
+                if skill == "writing" and workbook_writing
+                else _skill_stats_for_user(conn, u["id"], unit_no=unit_no)[skill]
+            ),
         }
     finally:
         conn.close()

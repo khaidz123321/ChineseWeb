@@ -13,7 +13,7 @@
 
   function loadBundle() {
     if (!bundlePromise) {
-      bundlePromise = fetch("./static/data/bundle.json?v=32")
+      bundlePromise = fetch("./static/data/bundle.json?v=33")
         .then((r) => {
           if (!r.ok) throw new Error("Không tải được dữ liệu tĩnh HánXuôi.");
           return r.json();
@@ -471,12 +471,18 @@
           (det.texts.passages || []).forEach((ps) => dyn.push({ kind: "passage", unit_no: u.unit_no, unit_title_zh: u.title_zh, unit_title_vi: u.title_vi, ...ps }));
         }
       }
-      if (sk === "writing" && dyn.length > 60) {
+      if (sk === "writing" && unitFilter === 0 && dyn.length > 0) {
+        // Keep exact unique chars from the core vocabulary order across lessons
         const seenCh = new Set();
-        dyn = dyn.filter((c) => (seenCh.has(c.hanzi) ? false : (seenCh.add(c.hanzi), true))).slice(0, 60);
+        dyn = dyn.filter((c) => (seenCh.has(c.hanzi) ? false : (seenCh.add(c.hanzi), true)));
       }
       const dn = items.filter((it) => it.completed).length;
-      return { skill: sk, unit_no: unitFilter, units: unitsList, items, dynamic_drills: dyn, workbook_audio: workbookAudio, workbook_reading: workbookReading, workbook_writing: workbookWriting, stats: { total_items: items.length, completed_items: dn, pct: Math.round((dn / Math.max(1, items.length)) * 100) } };
+      const realStats = sk === "reading"
+        ? { total_items: workbookReading.length * 21, completed_items: 0, pct: 0 }
+        : sk === "writing"
+          ? { total_items: workbookWriting.length * 7, completed_items: 0, pct: 0 }
+          : { total_items: items.length, completed_items: dn, pct: Math.round((dn / Math.max(1, items.length)) * 100) };
+      return { skill: sk, unit_no: unitFilter, units: unitsList, items, dynamic_drills: dyn, workbook_audio: workbookAudio, workbook_reading: workbookReading, workbook_writing: workbookWriting, stats: realStats };
     }
     if (p === "/api/hsk4/vocab") {
       const qTxt = (q.get("q") || "").trim().toLowerCase();

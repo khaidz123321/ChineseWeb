@@ -1832,7 +1832,7 @@ const HSK4Views = {
             <div class="row" style="flex:1; min-width:240px">
               <span style="font-size:13.5px; font-weight:700; white-space:nowrap">📚 ${isZh ? "按教材筛选：" : "Lọc theo giáo trình:"}</span>
               <select class="select" id="sk-unit-filter" style="max-width:340px; min-height:38px; padding:6px 12px">
-                <option value="0" ${uFilter === 0 ? "selected" : ""}>${Components.esc(I18N.t("all_chapters_filter"))} (30 ${isZh ? "题" : "bài"})</option>
+                <option value="0" ${uFilter === 0 ? "selected" : ""}>${Components.esc(I18N.t("all_chapters_filter"))} (${skill === "reading" ? (isZh ? "210题" : "210 câu") : skill === "writing" ? (isZh ? "70题" : "70 câu") : skill === "listening" ? (isZh ? "220题" : "220 câu") : (isZh ? "50篇" : "50 bài")})</option>
                 ${units
                   .map(
                     (un) =>
@@ -1853,8 +1853,8 @@ const HSK4Views = {
             ${
               skill === "writing"
                 ? `<div class="subtabs">
-                     <button type="button" class="subtab ${HSK4State.skillSubMode === "exam" ? "active" : ""}" data-submode="exam">${Components.esc(I18N.t("mode_exam_write"))} (${data.items.length})</button>
-                     <button type="button" class="subtab ${HSK4State.skillSubMode === "stroke" ? "active" : ""}" data-submode="stroke">${Components.esc(I18N.t("mode_stroke_write"))}</button>
+                     <button type="button" class="subtab ${HSK4State.skillSubMode === "exam" ? "active" : ""}" data-submode="exam">${isZh ? `练习册 · 书写 (${data.stats.total_items}题)` : `Sách bài tập · Viết (${data.stats.total_items} câu)`}</button>
+                     <button type="button" class="subtab ${HSK4State.skillSubMode === "stroke" ? "active" : ""}" data-submode="stroke">${isZh ? `生词笔顺 (${data.dynamic_drills.length}字)` : `Tập viết từ mới (${data.dynamic_drills.length} chữ)`}</button>
                    </div>`
                 : ""
             }
@@ -2846,7 +2846,10 @@ const HSK4Views = {
 
         ${renderRulesDetails()}
 
-        <div class="stroke-chars-wrap">${chars.map((c, i) => `<button type="button" class="p-pill ${!this._extraRuleChar && i === HSK4State.strokeIdx % chars.length ? "active" : ""}" data-tz-pick="${i}" style="min-height:38px; padding:4px 11px"><span class="p-zh" style="font-size:20px">${Components.esc(c.hanzi)}</span></button>`).join("")}</div>
+        <div style="width:100%; text-align:left; font-size:12.5px; font-weight:700; color:var(--text-muted)">
+          ${isZh ? `点击本课生词练习对应汉字笔顺（共 ${chars.length} 个不重复生字）：` : `Chọn chữ thuộc danh sách từ mới chính thức của bài (${chars.length} chữ Hán đơn không trùng):`}
+        </div>
+        <div class="stroke-chars-wrap">${chars.map((c, i) => `<button type="button" class="p-pill ${!this._extraRuleChar && i === HSK4State.strokeIdx % chars.length ? "active" : ""}" data-tz-pick="${i}" title="${Components.esc((c.source_word || "") + (c.source_meaning ? " · " + c.source_meaning : ""))}" style="min-height:42px; padding:4px 10px; gap:2px"><span class="p-zh" style="font-size:20px">${Components.esc(c.hanzi)}</span>${c.source_word ? `<span style="font-size:10px; color:var(--text-muted); line-height:1">${Components.esc(c.source_word)}</span>` : ""}</button>`).join("")}</div>
       </div>
     `;
 

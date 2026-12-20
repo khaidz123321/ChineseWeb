@@ -52,7 +52,7 @@ def build_pages():
     )
     html = html.replace(
         '<script src="./static/js/api.js',
-        '<script src="./static/js/static_adapter.js?v=32"></script>\n  <script src="./static/js/api.js',
+        '<script src="./static/js/static_adapter.js?v=33"></script>\n  <script src="./static/js/api.js',
     )
     with open(os.path.join(DIST_DIR, "index.html"), "w", encoding="utf-8") as f:
         f.write(html)
@@ -163,7 +163,14 @@ def build_pages():
         assert u_detail["texts"].get("tb_compare"), f"Unit {uno_str} missing tb_compare"
         assert u_detail["texts"].get("tb_extension"), f"Unit {uno_str} missing tb_extension"
         assert len(u_detail["grammar"]) == 5, f"Unit {uno_str} expected 5 grammar points"
+    assert sum(1 for v in hsk4_vocab if v["is_core"] == 1) == 315, "Expected EXACTLY 315 core vocab rows"
     assert sum(1 for v in hsk4_vocab if v["is_core"] == 1 and v["mnemonic_vi"]) == 315, "Expected 315/315 core mnemonics"
+    from hsk4_grammar_full import TEXTBOOK_CORE_VOCAB
+    for uno_str, u_detail in units.items():
+        uno_i = int(uno_str)
+        allowed_chars = {c for w in TEXTBOOK_CORE_VOCAB[uno_i] for c in w if "\u4e00" <= c <= "\u9fff"}
+        for sc in u_detail["stroke_chars"]:
+            assert sc["hanzi"] in allowed_chars, f"U{uno_i} leaked non-core char {sc['hanzi']}!"
     assert os.path.exists(os.path.join(DIST_DIR, "static", "img", "wb_write", "u1_q49.jpg"))
     assert len(hsk4_vocab) >= 3300
     assert os.path.exists(os.path.join(DIST_DIR, "static", "data", "strokes.json"))

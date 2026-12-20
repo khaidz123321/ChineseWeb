@@ -1242,7 +1242,9 @@ def ingest_hsk4_curriculum(db_path: str | None = None, force: bool = False) -> d
         and bool(u1_tx.get("tb_compare"))
         and bool(u1_tx.get("tb_extension"))
         and "七夕" in ((u1_tx.get("culture") or {}).get("title_zh") or "")
-        and conn.execute("SELECT COUNT(*) AS c FROM hsk_vocab WHERE is_core = 1 AND mnemonic_vi != ''").fetchone()["c"] >= 315
+        and conn.execute("SELECT COUNT(*) AS c FROM hsk_vocab WHERE is_core = 1").fetchone()["c"] == 315
+        and conn.execute("SELECT COUNT(*) AS c FROM hsk_vocab WHERE is_core = 1 AND mnemonic_vi != ''").fetchone()["c"] == 315
+        and conn.execute("SELECT COUNT(*) AS c FROM hsk_grammar WHERE pattern = '可是' AND unit_no = 9").fetchone()["c"] == 1
     )
     if (
         existing_vocab > 0
@@ -1344,6 +1346,8 @@ def ingest_hsk4_curriculum(db_path: str | None = None, force: bool = False) -> d
     inserted_vocab = 0
     seen_hanzi = set()
     cur = conn.cursor()
+    # Reset stale is_core flags from any prior ingestion so ONLY official TEXTBOOK_CORE_VOCAB (315 words) stays is_core = 1
+    cur.execute("UPDATE hsk_vocab SET is_core = 0")
     for item, h2, h3 in filtered:
         hanzi = item["s"]
         seen_hanzi.add(hanzi)
