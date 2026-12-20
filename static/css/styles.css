@@ -2826,3 +2826,71 @@ details.clean-details summary::-webkit-details-marker { display: none; }
   width: 100%;
 }
 
+/* Official textbook 练一练 (per-grammar) & 练习 2 groups */
+.gp-practise-box {
+  padding: 13px 15px;
+  border-radius: 14px;
+  background: #FBF4F6;
+  border: 1px solid #E8D0D6;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.gp-practise-item {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg-surface);
+  border: 1px solid #EFE0E4;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.gp-cue {
+  display: inline-block;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--primary);
+  margin-left: 4px;
+}
+.gp-input-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.gp-input {
+  flex: 1;
+  min-width: 180px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: #fff;
+  font-family: var(--font-zh);
+  font-size: 14.5px;
+  color: var(--text-main);
+}
+.gp-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(176, 98, 114, 0.16);
+}
+.gp-sample {
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #F8EEF0;
+  border: 1px dashed #DCBCC3;
+  line-height: 1.55;
+}
+.lx2-group-head {
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--primary);
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: #F8EEF0;
+  align-self: flex-start;
+}
+

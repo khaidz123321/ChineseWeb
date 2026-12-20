@@ -335,6 +335,9 @@ const HSK4Views = {
     const segButtons = [
       ...(warmup ? [{ key: "warmup", label: isZh ? "热身" : "Khởi động" }] : []),
       ...allTexts.map((_, k) => ({ key: `k${k}`, label: isZh ? `课文${zhNums[k] || k + 1}` : `Bài khóa ${k + 1}` })),
+      ...(txObj.tb_lianxi2 || txObj.tb_compare || txObj.tb_extension
+        ? [{ key: "exercises", label: isZh ? "课后练习" : "Bài tập (练习)" }]
+        : []),
       ...(collocations.length || culture ? [{ key: "culture", label: isZh ? "搭配与文化" : "Từ ghép & Văn hóa" }] : []),
     ];
 
@@ -473,6 +476,32 @@ const HSK4Views = {
           }
         });
       });
+      return;
+    }
+
+    // ---- Mode B2: Official Post-Lesson Exercises (练习 2 · 比一比 · 扩展做一做) ----
+    if (sec === "exercises" && (txObj.tb_lianxi2 || txObj.tb_compare || txObj.tb_extension)) {
+      body.innerHTML = `
+        <div class="stack-md">
+          ${toolbarHtml}
+          <article class="textbook-card">
+            <div class="reader-sheet-head" style="padding-bottom:12px">
+              <div>
+                <h3 style="margin:0; font-size:20px">${isZh ? `第${data.unit.unit_no}课 · 课后练习（练习 2 / 比一比 / 扩展）` : `Bài ${data.unit.unit_no} · Bài tập giáo trình (练习 2 / 比一比 / 扩展)`}</h3>
+                <div style="font-size:13px; color:var(--text-muted); margin-top:3px">${isZh ? "100% 源自《HSK标准教程 4上》课本原题" : "100% nguyên văn bài tập trong sách 《HSK标准教程 4上》"}</div>
+              </div>
+            </div>
+            <div id="unit-texts-exercises-mount" class="stack-md"></div>
+            <div class="reader-sheet-foot">
+              <button type="button" class="link-quiet" data-tx-sec="k${allTexts.length - 1}">${isZh ? `‹ 返回课文${zhNums[allTexts.length - 1] || allTexts.length}` : `‹ Về Bài khóa ${allTexts.length}`}</button>
+              ${collocations.length || culture ? `<button type="button" class="link-quiet" data-tx-sec="culture">${isZh ? "搭配与文化 ›" : "Từ ghép & Văn hóa ›"}</button>` : ""}
+            </div>
+          </article>
+        </div>
+      `;
+      this._bindReaderCommonEvents(body, data, allTexts);
+      const exMount = document.getElementById("unit-texts-exercises-mount");
+      if (exMount) this.renderOfficialTextbookDrills(exMount, txObj, data.unit.unit_no);
       return;
     }
 
@@ -640,7 +669,7 @@ const HSK4Views = {
            <div class="kewen-qa-kicker">${isZh ? "根据课文内容回答问题" : "Câu hỏi theo bài khóa (根据课文内容回答问题)"}</div>
            ${questions
              .map((q, qi) => {
-               const opts = isZh ? (q.options_zh || []) : (q.options_vi || q.options_zh || []);
+               const opts = q.options_zh || [];
                return `
                <div class="stack-sm" data-kqa-box="${qi}" data-kqa-ans="${q.answer_idx}">
                  <div class="row-between" style="gap:8px">
@@ -652,7 +681,7 @@ const HSK4Views = {
                  </div>
                  <div class="kewen-qa-opts">
                    ${opts
-                     .map((opt, oi) => `<button type="button" class="kewen-qa-opt" data-kqa-opt="${oi}">${String.fromCharCode(65 + oi)}. ${Components.esc(opt)}</button>`)
+                     .map((opt, oi) => `<button type="button" class="kewen-qa-opt" data-kqa-opt="${oi}" style="font-family:var(--font-zh)">${String.fromCharCode(65 + oi)}. ${Components.esc(opt)}</button>`)
                      .join("")}
                  </div>
                  <div class="kqa-msg" style="font-size:13px; font-weight:600; display:none"></div>
@@ -707,7 +736,9 @@ const HSK4Views = {
     AudioEngine.bindRealAudioPlayers(body);
 
     body.querySelectorAll("[data-kqa-box]").forEach((box) => {
+      const qi = Number(box.dataset.kqaBox);
       const ansIdx = Number(box.dataset.kqaAns);
+      const qObj = questions[qi] || {};
       const msg = box.querySelector(".kqa-msg");
       box.querySelectorAll("[data-kqa-opt]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -719,9 +750,11 @@ const HSK4Views = {
           if (msg) {
             msg.style.display = "block";
             msg.style.color = ok ? "var(--sage)" : "var(--primary)";
+            const ansZh = (qObj.options_zh || [])[ansIdx] || "";
+            const ansVi = !isZh && (qObj.options_vi || [])[ansIdx] ? ` (${qObj.options_vi[ansIdx]})` : "";
             msg.textContent = ok
-              ? (isZh ? "✓ 回答正确！" : "✓ Chính xác!")
-              : (isZh ? "✕ 还不太对，再看看上面的课文吧。" : "✕ Chưa đúng, hãy xem lại nội dung bài khóa phía trên nhé.");
+              ? (isZh ? `✓ 回答正确！${ansZh}` : `✓ Chính xác! ${ansZh}${ansVi}`)
+              : (isZh ? "✕ 还不太对，再看看上面的课文吧。" : `✕ Chưa đúng — xem lại bài khóa phía trên nhé.`);
           }
         });
       });
@@ -763,7 +796,9 @@ const HSK4Views = {
     });
     document.getElementById("btn-tx-next")?.addEventListener("click", () => {
       AudioEngine.stop();
-      if (idx === allTexts.length - 1 && (collocations.length || culture)) {
+      if (idx === allTexts.length - 1 && (txObj.tb_lianxi2 || txObj.tb_compare || txObj.tb_extension)) {
+        HSK4State.activeTextSec = "exercises";
+      } else if (idx === allTexts.length - 1 && (collocations.length || culture)) {
         HSK4State.activeTextSec = "culture";
       } else {
         HSK4State.activeTextIdx = (idx + 1) % allTexts.length;
@@ -1408,6 +1443,7 @@ const HSK4Views = {
         const expText = isZh ? (g.explanation_zh || "") : g.explanation_vi;
         const formText = isZh ? (g.formula_zh || "") : g.formula;
         const qz = g.quiz && g.quiz.q_zh ? g.quiz : null;
+        const pr = g.quiz && g.quiz.practise && (g.quiz.practise.items || []).length ? g.quiz.practise : null;
         return `
           <article class="grammar-clean-card">
             <div class="row-between" style="align-items:flex-start; gap:10px">
@@ -1433,9 +1469,43 @@ const HSK4Views = {
             ${!isZh && g.vi_trap ? `<div style="font-size:13px; color:#8A391E; background:#FFF7F2; border:1px solid #F3D5C3; padding:8px 12px; border-radius:10px">💡 <strong>Lưu ý tránh nhầm:</strong> ${Components.esc(g.vi_trap)}</div>` : ""}
 
             ${
+              pr
+                ? `<div class="gp-practise-box" data-gp-box="${gi}">
+                     <div class="row-between" style="gap:8px; margin-bottom:4px">
+                       <div class="kewen-qa-kicker" style="margin:0">${isZh ? `练一练 · ${Components.esc(pr.mode || "完成句子")}` : `Luyện tập SGK (练一练 · ${Components.esc(pr.mode || "完成句子")})`}</div>
+                       <span class="pill" style="font-size:11px">${pr.items.length} ${isZh ? "题" : "câu"}</span>
+                     </div>
+                     <div class="stack-sm">
+                       ${pr.items
+                         .map(
+                           (it, ii) => `
+                           <div class="gp-practise-item" data-gp-item="${ii}">
+                             <div style="font-family:var(--font-zh); font-size:16px; line-height:1.65">
+                               <strong>(${it.no})</strong> ${this.makeClickableZh(it.prompt)}
+                               <span class="gp-cue">（${Components.esc(it.cue)}）</span>
+                             </div>
+                             <div class="gp-input-row">
+                               <input type="text" class="gp-input" placeholder="${isZh ? "在此输入你的句子…" : "Tự viết câu hoàn chỉnh tại đây…"}" />
+                               <button type="button" class="btn btn-soft btn-sm" data-gp-toggle="${gi}-${ii}">${isZh ? "参考答案" : "Gợi ý"}</button>
+                             </div>
+                             <div class="gp-sample" id="gp-sample-${gi}-${ii}" style="display:none">
+                               <div class="row-between" style="gap:8px; align-items:flex-start">
+                                 <div><span style="font-size:11.5px; font-weight:700; color:var(--primary)">${isZh ? "参考：" : "Câu mẫu tham khảo: "}</span><span style="font-family:var(--font-zh); font-size:15.5px">${Components.esc(it.sample)}</span></div>
+                                 <button type="button" class="btn-ghost-audio" data-speak-text="${Components.esc(it.sample)}" style="width:30px;height:30px;min-height:30px">${Icons.speaker}</button>
+                               </div>
+                             </div>
+                           </div>`
+                         )
+                         .join("")}
+                     </div>
+                   </div>`
+                : ""
+            }
+
+            ${
               qz
                 ? `<div class="kewen-qa-block" data-gquiz-idx="${gi}">
-                     <div class="kewen-qa-kicker">${isZh ? "练一练 · 即学即测" : "Luyện nhanh (练一练)"}</div>
+                     <div class="kewen-qa-kicker">${isZh ? "随堂小测" : "Trắc nghiệm nhanh"}</div>
                      <div style="font-family:var(--font-zh); font-size:16.5px; font-weight:600">${this.makeClickableZh(qz.q_zh)}</div>
                      <div class="kewen-qa-opts">
                        ${(qz.options || [])
@@ -1456,6 +1526,15 @@ const HSK4Views = {
       el.addEventListener("click", (e) => {
         e.stopPropagation();
         Components.openDictPopover(el.dataset.lookupZh, el);
+      });
+    });
+    container.querySelectorAll("[data-gp-toggle]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const panel = document.getElementById(`gp-sample-${btn.dataset.gpToggle}`);
+        if (!panel) return;
+        const show = panel.style.display === "none";
+        panel.style.display = show ? "block" : "none";
+        btn.textContent = show ? (isZh ? "收起" : "Ẩn gợi ý") : (isZh ? "参考答案" : "Gợi ý");
       });
     });
     container.querySelectorAll("[data-gquiz-idx]").forEach((box) => {
@@ -3428,15 +3507,61 @@ const HSK4Views = {
      ============================================================ */
   renderOfficialTextbookDrills(container, txObj, unitNo) {
     const isZh = I18N.isZh();
+    const lx2 = txObj.tb_lianxi2 || null;
     const cmp = txObj.tb_compare || null;
     const ext = txObj.tb_extension || null;
-    if (!cmp && !ext) { container.innerHTML = ""; return; }
+    if (!lx2 && !cmp && !ext) { container.innerHTML = ""; return; }
 
     let html = "";
+    if (lx2 && lx2.groups && lx2.groups.length) {
+      const totalLx = lx2.groups.reduce((s, g) => s + (g.items || []).length, 0);
+      html += `
+        <details class="wb-acc" open>
+          <summary class="wb-acc-sum">
+            <div class="row" style="gap:10px; min-width:0">
+              <span class="pill pill-primary">${isZh ? `第${unitNo}课` : `Bài ${unitNo}`}</span>
+              <strong>${isZh ? `练习 2 · 选择合适的词语填空 (${totalLx}题)` : `Bài tập SGK · 练习 2 · Điền từ vào chỗ trống (${totalLx} câu)`}</strong>
+            </div>
+            <span class="wb-acc-chev">▾</span>
+          </summary>
+          <div class="wb-acc-body stack-md">
+            <div style="font-size:13px; color:var(--text-muted)">${isZh ? "课本课后综合练习原题，按 A/B 两组选词填空（每词只用一次）：" : "Nguyên văn bài tập tổng hợp cuối bài (练习 2) trong sách giáo khoa — chọn từ thích hợp điền vào chỗ trống:"}</div>
+            ${lx2.groups
+              .map(
+                (gr, gIdx) => `
+                <div class="stack-sm">
+                  <div class="lx2-group-head">${isZh ? `组 ${Components.esc(gr.label)}` : `Nhóm ${Components.esc(gr.label)}`}</div>
+                  <div class="wb-wordbank">
+                    ${(gr.words || []).map((w) => `<span class="wb-bank-pill">${Components.esc(w)}</span>`).join("")}
+                  </div>
+                  ${(gr.items || [])
+                    .map(
+                      (it, idx) => `
+                      <div class="tb-drill-block" data-lx2-row="${gIdx}-${idx}" data-ans="${Components.esc(it.answer)}">
+                        <div class="row-between" style="gap:8px; align-items:flex-start">
+                          <div style="font-family:var(--font-zh); font-size:17px; line-height:1.65">
+                            <strong>(${it.no})</strong> ${Components.esc(it.prompt)}
+                          </div>
+                          <button type="button" class="btn-ghost-audio" data-speak-text="${Components.esc(it.prompt.replace(/________/g, it.answer.replace(/\s*\(.*?\)/g, "")))}" title="${isZh ? "听完整句子" : "Nghe câu hoàn chỉnh"}" style="width:32px;height:32px;min-height:32px">${Icons.speaker}</button>
+                        </div>
+                        <div class="wb-choice-row">
+                          ${(gr.words || []).map((opt) => `<button type="button" class="wb-choice-btn" data-lx2-pick="${Components.esc(opt)}">${Components.esc(opt)}</button>`).join("")}
+                          <span class="wb-lx2-fb" style="font-size:13px; font-weight:700; align-self:center; margin-left:6px"></span>
+                        </div>
+                      </div>`
+                    )
+                    .join("")}
+                </div>`
+              )
+              .join("")}
+          </div>
+        </details>`;
+    }
+
     if (cmp && cmp.items && cmp.items.length) {
       const [w1, w2] = cmp.pair || [];
       html += `
-        <details class="wb-acc" open>
+        <details class="wb-acc" ${!lx2 ? "open" : ""}>
           <summary class="wb-acc-sum">
             <div class="row" style="gap:10px; min-width:0">
               <span class="pill pill-primary">${isZh ? `第${unitNo}课` : `Bài ${unitNo}`}</span>
@@ -3497,6 +3622,24 @@ const HSK4Views = {
     }
 
     container.innerHTML = html;
+
+    container.querySelectorAll("[data-lx2-row]").forEach((row) => {
+      const ans = row.dataset.ans;
+      const fb = row.querySelector(".wb-lx2-fb");
+      row.querySelectorAll("[data-lx2-pick]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const val = btn.dataset.lx2Pick;
+          const ok = val === ans;
+          row.querySelectorAll("[data-lx2-pick]").forEach((b) => b.classList.remove("is-right", "is-wrong"));
+          btn.classList.add(ok ? "is-right" : "is-wrong");
+          AudioEngine.chime(ok ? "ok" : "retry");
+          if (fb) {
+            fb.style.color = ok ? "var(--sage)" : "#8A2C3C";
+            fb.textContent = ok ? `✓ ${ans}` : `✕ ${isZh ? `正确答案：${ans}` : `Đáp án đúng: ${ans}`}`;
+          }
+        });
+      });
+    });
 
     container.querySelectorAll("[data-cmp-row]").forEach((row) => {
       const valid = (row.dataset.valid || "").split("|").filter(Boolean);

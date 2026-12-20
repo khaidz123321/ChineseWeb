@@ -12,6 +12,7 @@ from hsk4_bank import UNIFIED_CHAPTER_SKILLS
 from hsk4_grammar_full import EXTRA_TEXTBOOK_WORDS, HSK4_FULL_GRAMMAR, TEXTBOOK_CORE_VOCAB
 from hsk4_mnemonics import CORE_MNEMONICS
 from hsk4_tb_drills import TB_COMPARE_DRILLS, TB_CULTURE, TB_EXTENSION_DRILLS
+from hsk4_tb_practise import TB_GRAMMAR_PRACTISE, TB_LIANXI2
 from hsk4_texts import BOOK_UNIT_TEXTS
 from hsk4_wb_rw import WB_READING_WRITING
 
@@ -1241,10 +1242,12 @@ def ingest_hsk4_curriculum(db_path: str | None = None, force: bool = False) -> d
         and bool(u1_tx.get("workbook_writing"))
         and bool(u1_tx.get("tb_compare"))
         and bool(u1_tx.get("tb_extension"))
+        and bool(u1_tx.get("tb_lianxi2"))
         and "七夕" in ((u1_tx.get("culture") or {}).get("title_zh") or "")
         and conn.execute("SELECT COUNT(*) AS c FROM hsk_vocab WHERE is_core = 1").fetchone()["c"] == 315
         and conn.execute("SELECT COUNT(*) AS c FROM hsk_vocab WHERE is_core = 1 AND mnemonic_vi != ''").fetchone()["c"] == 315
         and conn.execute("SELECT COUNT(*) AS c FROM hsk_grammar WHERE pattern = '可是' AND unit_no = 9").fetchone()["c"] == 1
+        and conn.execute("SELECT COUNT(*) AS c FROM hsk_grammar WHERE quiz_json LIKE '%\"practise\"%'").fetchone()["c"] == 50
     )
     if (
         existing_vocab > 0
@@ -1438,6 +1441,7 @@ def ingest_hsk4_curriculum(db_path: str | None = None, force: bool = False) -> d
         unit_texts["workbook_writing"] = rw.get("writing", {})
         unit_texts["tb_compare"] = TB_COMPARE_DRILLS.get(uno, {})
         unit_texts["tb_extension"] = TB_EXTENSION_DRILLS.get(uno, {})
+        unit_texts["tb_lianxi2"] = TB_LIANXI2.get(uno, {})
         if uno in TB_CULTURE:
             unit_texts["culture"] = TB_CULTURE[uno]
         cur.execute(
@@ -1463,6 +1467,10 @@ def ingest_hsk4_curriculum(db_path: str | None = None, force: bool = False) -> d
             c if isinstance(c, dict) else {"text": str(c), "pinyin": "", "tone_numbers": "", "gloss_xuoi": "", "role": "V"}
             for c in (g.get("chunks") or [])
         ]
+        quiz_payload = dict(g.get("quiz") or {})
+        pr_info = TB_GRAMMAR_PRACTISE.get((min(10, g["unit_no"]), g["pattern"]))
+        if pr_info:
+            quiz_payload["practise"] = pr_info
         cur.execute(
             """
             INSERT OR REPLACE INTO hsk_grammar (
@@ -1477,7 +1485,7 @@ def ingest_hsk4_curriculum(db_path: str | None = None, force: bool = False) -> d
                 g["vi_trap"], g["formula"], g.get("formula_zh", ""),
                 g["example_zh"], g["example_py"], g["example_vi"],
                 json.dumps(norm_chunks, ensure_ascii=False),
-                json.dumps(g.get("quiz") or {}, ensure_ascii=False),
+                json.dumps(quiz_payload, ensure_ascii=False),
             ),
         )
 
