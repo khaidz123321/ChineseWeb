@@ -801,12 +801,16 @@ const HSK4Views = {
         if (!silent) AudioEngine.chime(ok ? "ok" : "retry");
         if (msg) {
           msg.style.display = "block";
-          msg.style.color = ok ? "var(--sage)" : "var(--primary)";
+          msg.style.color = ok ? "var(--sage)" : "#8A2C3C";
           const ansZh = (qObj.options_zh || [])[ansIdx] || "";
-          const ansVi = !isZh && (qObj.options_vi || [])[ansIdx] ? ` (${qObj.options_vi[ansIdx]})` : "";
+          const ansVi = !isZh && (qObj.options_vi || [])[ansIdx] ? ` — Nghĩa: ${qObj.options_vi[ansIdx]}` : "";
+          const expExtra = isZh
+            ? (qObj.explain_zh ? ` · 解析：${qObj.explain_zh}` : "")
+            : (qObj.explain_vi ? ` · Giải thích: ${qObj.explain_vi}` : "");
+          const letter = String.fromCharCode(65 + ansIdx);
           msg.textContent = ok
-            ? (isZh ? `✓ 回答正确！${ansZh}` : `✓ Chính xác! ${ansZh}${ansVi}`)
-            : (isZh ? "✕ 还不太对，再看看上面的课文吧。" : `✕ Chưa đúng — xem lại bài khóa phía trên nhé.`);
+            ? (isZh ? `✓ 回答正确！${letter}. ${ansZh}${expExtra}` : `✓ Chính xác! ${letter}. ${ansZh}${ansVi}${expExtra}`)
+            : (isZh ? `✕ 正确答案：${letter}. ${ansZh}${expExtra}` : `✕ Chưa đúng — Đáp án đúng: ${letter}. ${ansZh}${ansVi}${expExtra}`);
         }
       };
 
@@ -1734,7 +1738,7 @@ const HSK4Views = {
 
     body.querySelectorAll("[data-open-cb]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        HSK4.openCharBreakdownModal(btn.dataset.openCb, {
+        this.openCharBreakdownModal(btn.dataset.openCb, {
           pinyin: btn.dataset.cbPy || "",
           meaning_vi: btn.dataset.cbVi || "",
         });
@@ -3546,7 +3550,7 @@ const HSK4Views = {
     document.getElementById("hsk-search")?.addEventListener("input", (e) => { clearTimeout(st); st = setTimeout(() => { HSK4State.vocabQuery = e.target.value; HSK4State.vocabPage = 1; this.renderVocabTab(units); }, 250); });
     document.getElementById("hsk-unit-sel")?.addEventListener("change", (e) => { HSK4State.vocabUnit = Number(e.target.value); HSK4State.vocabPage = 1; this.renderVocabTab(units); });
     document.getElementById("hsk-std-sel")?.addEventListener("change", (e) => { const [std, lv] = e.target.value.split(":"); HSK4State.vocabStd = std; HSK4State.vocabLevel = Number(lv); HSK4State.vocabUnit = 0; HSK4State.vocabPage = 1; this.renderVocabTab(units); });
-    body.querySelectorAll("[data-open-cb]").forEach((btn) => btn.addEventListener("click", () => HSK4.openCharBreakdownModal(btn.dataset.openCb, { pinyin: btn.dataset.cbPy || "", meaning_vi: btn.dataset.cbVi || "" })));
+    body.querySelectorAll("[data-open-cb]").forEach((btn) => btn.addEventListener("click", () => this.openCharBreakdownModal(btn.dataset.openCb, { pinyin: btn.dataset.cbPy || "", meaning_vi: btn.dataset.cbVi || "" })));
     body.querySelectorAll("[data-add-hsk-srs]").forEach((btn) => btn.addEventListener("click", async () => { const r = await API.hsk4AddSrs(Number(btn.dataset.addHskSrs)); btn.disabled = true; btn.classList.remove("btn-secondary"); btn.classList.add("btn-sage"); btn.textContent = I18N.t("in_srs"); toast(`✓ ${r.hanzi}`); }));
     body.querySelectorAll("[data-quick-note]").forEach((btn) => btn.addEventListener("click", async () => { await API.createNote({ hanzi: btn.dataset.quickNote, pinyin: btn.dataset.qnPy, han_viet: btn.dataset.qnHv, meaning_vi: btn.dataset.qnVi, tag: "HSK 4" }); btn.disabled = true; btn.textContent = "✓"; toast(`✓ ${btn.dataset.quickNote}`); }));
     document.getElementById("btn-vp-prev")?.addEventListener("click", () => { if (HSK4State.vocabPage > 1) { HSK4State.vocabPage--; this.renderVocabTab(units); } });
@@ -3737,6 +3741,15 @@ const HSK4Views = {
         if (fb) {
           fb.style.color = ok ? "var(--sage)" : "#8A2C3C";
           fb.textContent = ok ? `✓ ${ans}` : `✕ ${isZh ? `正确答案：${ans}` : `Đáp án đúng: ${ans}`}`;
+          const cleanAns = ans.replace(/\s*\(.*?\)/g, "").trim();
+          API.translate(cleanAns).then((tr) => {
+            const info = tr && (tr.exact || (tr.segments || [])[0]);
+            if (!info || !fb.isConnected) return;
+            const gloss = info.vi && info.vi !== "—" ? info.vi.split(/[;；]/)[0].trim() : "";
+            const py = info.pinyin ? ` (${info.pinyin})` : "";
+            const extra = isZh ? `${py}` : `${py}${gloss ? ` — ${gloss}` : ""}`;
+            fb.textContent = (ok ? `✓ ${ans}${extra}` : `✕ ${isZh ? `正确答案：${ans}${extra}` : `Đáp án đúng: ${ans}${extra}`}`);
+          }).catch(() => {});
         }
       };
       const savedLx = ProgressStore.get("lx2", rKey, null);
@@ -3756,6 +3769,51 @@ const HSK4Views = {
       this.renderOfficialTextbookDrills(container, txObj, unitNo);
     });
 
+    const CMP_EXPLAIN = {
+      "刚|刚才": {
+        vi: "“刚” là phó từ (đứng sau chủ ngữ, trước động từ; không đi với phủ định); “刚才” là danh từ thời gian (đứng trước hoặc sau chủ ngữ, dùng được với 的 và 没/不).",
+        zh: "“刚”是副词，只能放主语后动词前；“刚才”是时间名词，可放主语前/后，可接否定词或“的”。",
+      },
+      "差不多|几乎": {
+        vi: "“差不多” làm vị ngữ hoặc đứng trực tiếp trước tính từ đơn âm (差不多高); “几乎” nhấn mức độ sát ngưỡng, sau tính từ phải thêm 一样/了.",
+        zh: "“差不多”可做谓语或直接修饰单音节形容词；“几乎”后面形容词需加“一样/了”等。",
+      },
+      "另外|另": {
+        vi: "“另外” đứng độc lập làm liên từ (Ngoài ra, …) và đi được với 的; “另” bắt buộc đi trực tiếp với số từ/động từ (không thêm 的).",
+        zh: "“另外”可单用做连词、可加“的”；“另”不能加“的”，需紧接数量词或动词。",
+      },
+      "原来|本来": {
+        vi: "“原来” nhấn sự thật mới phát hiện (hóa ra là…); “本来” nhấn dự định/lẽ ra vốn phải thế (vốn dĩ/ban đầu…).",
+        zh: "“原来”可表发现新情况；“本来”强调按道理应该这样。",
+      },
+      "尤其|特别": {
+        vi: "“尤其” nhấn phần nổi bật nhất trong một tổng thể đã nêu trước; “特别” chỉ mức độ rất cao hoặc nghĩa “đặc biệt/riêng biệt”.",
+        zh: "“尤其”用于整体中突出某一项；“特别”表程度高或“与众不同”。",
+      },
+      "值得|值": {
+        vi: "“值” đi trực tiếp với giá tiền (值一千块); “值得” dùng cho hành động/sự việc đáng làm (值得一看/注意).",
+        zh: "“值”后可接价格数量；“值得”常接动词短语表“有意义”。",
+      },
+      "估计|可能": {
+        vi: "“估计” là động từ phán đoán (tôi ước chừng/đoán); “可能” là năng nguyện từ chỉ khả năng (có thể, dùng với 不可能/最可能).",
+        zh: "“估计”是动词，表推测；“可能”是能愿动词，可用于“不可能/最可能”。",
+      },
+      "往往|经常": {
+        vi: "“往往” tổng kết quy luật đã xảy ra nhiều lần; “经常” chỉ tần suất lặp lại (dùng được cả cho dự định/mong muốn tương lai).",
+        zh: "“往往”总结已发生的规律；“经常”表频率，也可用于主观意愿或将来。",
+      },
+      "通过|经过": {
+        vi: "“通过” nhấn phương tiện/cách thức để đạt mục đích (và làm động từ: thi đỗ/đi qua); “经过” còn là danh từ chỉ quá trình sự việc (事情的经过).",
+        zh: "“通过”侧重借某种手段达目的；“经过”还可作名词（事情的经过）。",
+      },
+      "不过|但是": {
+        vi: "“不过” nhẹ nhàng hơn, hay dùng khẩu ngữ và có nghĩa “chỉ có/chỉ là” trước số từ (不过20岁); “但是” nhấn tương phản mạnh hơn.",
+        zh: "“不过”语气较委婉，还可作副词表“仅仅”（不过20岁）；“但是”转折语气较强。",
+      },
+    };
+    const cmpKey = (cmp && cmp.pair ? cmp.pair.join("|") : "");
+    const cmpTip = CMP_EXPLAIN[cmpKey] ? (isZh ? CMP_EXPLAIN[cmpKey].zh : CMP_EXPLAIN[cmpKey].vi) : "";
+
     container.querySelectorAll("[data-cmp-row]").forEach((row) => {
       const valid = (row.dataset.valid || "").split("|").filter(Boolean);
       const fb = row.querySelector(".wb-cmp-fb");
@@ -3769,9 +3827,10 @@ const HSK4Views = {
         if (!silent) AudioEngine.chime(ok ? "ok" : "retry");
         if (fb) {
           fb.style.color = ok ? "var(--sage)" : "#8A2C3C";
-          fb.textContent = ok
+          const head = ok
             ? `✓ ${isZh ? `正确（可填：${valid.join(" / ")}）` : `Đúng! (Đáp án SGK: ${valid.join(" / ")})`}`
             : `✕ ${isZh ? `请填：${valid.join(" / ")}` : `Chưa đúng — đáp án SGK: ${valid.join(" / ")}`}`;
+          fb.textContent = cmpTip ? `${head} — ${cmpTip}` : head;
         }
       };
       const savedCmp = ProgressStore.get("cmp", rKey, null);
@@ -3799,6 +3858,14 @@ const HSK4Views = {
         if (fb) {
           fb.style.color = ok ? "var(--sage)" : "#8A2C3C";
           fb.textContent = ok ? `✓ ${ans}` : `✕ ${isZh ? `正确答案：${ans}` : `Đáp án đúng: ${ans}`}`;
+          API.translate(ans).then((tr) => {
+            const info = tr && (tr.exact || (tr.segments || [])[0]);
+            if (!info || !fb.isConnected) return;
+            const gloss = info.vi && info.vi !== "—" ? info.vi.split(/[;；]/)[0].trim() : "";
+            const py = info.pinyin ? ` (${info.pinyin})` : "";
+            const extra = isZh ? `${py}` : `${py}${gloss ? ` — ${gloss}` : ""}`;
+            fb.textContent = ok ? `✓ ${ans}${extra}` : `✕ ${isZh ? `正确答案：${ans}${extra}` : `Đáp án đúng: ${ans}${extra}`}`;
+          }).catch(() => {});
         }
       };
       const savedExt = ProgressStore.get("ext", rKey, null);
@@ -3957,16 +4024,33 @@ const HSK4Views = {
       const fb = block.querySelector(".wb-r-fb");
       const paintR = (val, silent = false) => {
         const ok = val === ans;
+        let ansLabel = "";
         block.querySelectorAll("[data-wbr-pick]").forEach((b) => {
           b.classList.remove("is-right", "is-wrong", "picked");
           if (b.dataset.wbrPick === val) b.classList.add(ok ? "is-right" : "is-wrong");
+          if (b.dataset.wbrPick === ans) {
+            b.classList.add("is-right");
+            ansLabel = b.textContent.trim();
+          }
         });
         if (!silent) { AudioEngine.chime(ok ? "ok" : "retry"); CatStickers.pop(ok); }
         if (fb) {
           fb.style.color = ok ? "var(--sage)" : "#8A2C3C";
           fb.textContent = ok
-            ? `✓ ${isZh ? `回答正确（${ans}）` : `Chính xác! (${ans})`}`
-            : `✕ ${isZh ? `正确答案：${ans}` : `Chưa đúng — đáp án sách BT: ${ans}`}`;
+            ? `✓ ${isZh ? `回答正确（${ansLabel || ans}）` : `Chính xác! Đáp án: ${ansLabel || ans}`}`
+            : `✕ ${isZh ? `正确答案：${ansLabel || ans}` : `Chưa đúng — đáp án sách BT: ${ansLabel || ans}`}`;
+          // Enrich explanation with pinyin + Vietnamese meaning for word-choice questions
+          const zhAns = (ansLabel || "").replace(/^[A-F]\s*/, "").trim();
+          if (zhAns && /[\u4e00-\u9fff]/.test(zhAns) && zhAns.length <= 14) {
+            API.translate(zhAns).then((tr) => {
+              const py = tr && tr.phrase_pinyin ? ` (${tr.phrase_pinyin})` : "";
+              const vi = !isZh && tr && tr.phrase_vi ? ` — ${tr.phrase_vi}` : "";
+              if (!fb.isConnected || (!py && !vi)) return;
+              fb.textContent = ok
+                ? `✓ ${isZh ? `回答正确：${ansLabel}${py}` : `Chính xác! ${ansLabel}${py}${vi}`}`
+                : `✕ ${isZh ? `正确答案：${ansLabel}${py}` : `Chưa đúng — Đáp án đúng: ${ansLabel}${py}${vi}`}`;
+            }).catch(() => {});
+          }
         }
       };
       const savedR = ProgressStore.get("wbr", qKey, null);
@@ -4346,7 +4430,7 @@ const HSK4Views = {
   async loadCharBreakdowns() {
     if (this._cbCache) return this._cbCache;
     try {
-      const res = await fetch("/static/data/char_breakdowns.json?v=37");
+      const res = await fetch("/static/data/char_breakdowns.json?v=38");
       if (!res.ok) return null;
       this._cbCache = await res.json();
       return this._cbCache;
@@ -4363,43 +4447,109 @@ const HSK4Views = {
     if (!chars.length) return "";
     const wInfo = (db.words && db.words[word]) || null;
 
+    // 1. Word Meaning + 2 Real Examples
+    const wMeaning = (!isZh && ((wInfo && wInfo.meaning_vi) || meta.meaning_vi)) || "";
+    const exList = (wInfo && wInfo.examples) || [];
+    const introHtml = (wMeaning || exList.length)
+      ? `<div class="cb-intro-box">
+           ${wMeaning ? `<div style="font-size:14.5px; line-height:1.55">${isZh ? "" : `Từ <strong style="font-family:var(--font-zh); font-size:16.5px">${Components.esc(word)}</strong>${meta.pinyin ? ` (<strong>${Components.esc(meta.pinyin)}</strong>)` : ""} có nghĩa là <strong>${Components.esc(wMeaning)}</strong>.`}</div>` : ""}
+           ${
+             exList.length
+               ? `<div class="cb-ex-wrap">
+                    <div class="cb-sec-label">${isZh ? "例句" : "Ví dụ:"}</div>
+                    ${exList
+                      .map(
+                        (ex) => `
+                        <div class="cb-ex-row">
+                          <div style="flex:1; min-width:0">
+                            <div style="font-family:var(--font-zh); font-size:15.5px; font-weight:600; line-height:1.55">${Components.esc(ex.zh)}</div>
+                            ${ex.py ? `<div class="py-text" style="font-size:12.5px">${Components.esc(ex.py)}</div>` : ""}
+                            ${!isZh && ex.vi ? `<div style="font-size:12.5px; color:var(--text-muted)">${Components.esc(ex.vi)}</div>` : ""}
+                          </div>
+                          <button type="button" class="btn-ghost-audio" data-speak-text="${Components.esc(ex.zh)}" style="width:28px;height:28px;min-height:28px">${Icons.speaker}</button>
+                        </div>`
+                      )
+                      .join("")}
+                  </div>`
+               : ""
+           }
+         </div>`
+      : "";
+
+    // 2. Detailed per-character breakdown (exact 《羡慕》 structure!)
     const charCards = chars
       .map((ch) => {
         const d = db.chars && db.chars[ch];
         if (!d) return "";
         const toneTxt = isZh ? `第${d.tone}声` : `thanh ${d.tone}`;
-        const radTxt = isZh ? `${d.rad}（${d.rad_zh}）` : `${d.rad} (${d.rad_vi})`;
+        const radTxt = isZh ? d.rad_zh : d.rad;
         const layoutTxt = isZh ? d.layout_zh : d.layout_vi;
+        const storyTxt = isZh ? d.story_zh : d.story_vi;
+        const noteTxt = isZh ? d.note_zh : d.note_vi;
         const etyTxt = isZh ? d.ety_zh : d.ety_vi;
-        const tipTxt = isZh ? d.tip_zh : d.tip_vi;
-        const partsHtml = (d.parts || [])
+        const assoc = d.assoc || [];
+
+        const partsListHtml = (d.parts || [])
           .map(
-            (pt) => `<span class="cb-part-pill"><strong style="font-family:var(--font-zh)">${Components.esc(pt.p)}</strong> <span>${Components.esc(isZh ? pt.zh : pt.vi)}</span></span>`
+            (pt) => `<li><strong style="font-family:var(--font-zh); font-size:14.5px">${Components.esc(pt.p)}</strong>${pt.py ? ` (<em>${Components.esc(pt.py)}</em>)` : ""}: ${Components.esc(isZh ? pt.zh : pt.vi)}</li>`
           )
           .join("");
+
+        const assocHtml = assoc.length
+          ? `<div class="cb-subblock">
+               <div class="cb-sec-label">${isZh ? "联想词语：" : "Từ liên tưởng:"}</div>
+               <ul class="cb-clean-ul">
+                 ${assoc
+                   .map(
+                     (a) => `<li><strong style="font-family:var(--font-zh); font-size:14.5px">${Components.esc(a.hz)}</strong>${a.py ? ` (${Components.esc(a.py)})` : ""}${!isZh && a.vi ? `: ${Components.esc(a.vi)}` : ""}</li>`
+                   )
+                   .join("")}
+               </ul>
+             </div>`
+          : "";
+
         return `
           <div class="cb-char-card">
-            <div class="row-between" style="gap:8px; align-items:flex-start">
-              <div class="row" style="gap:10px; align-items:center">
+            <div class="row-between" style="gap:8px; align-items:flex-start; border-bottom:1px solid #ECE2E4; padding-bottom:8px">
+              <div class="row" style="gap:12px; align-items:center">
                 <span class="cb-big-char">${Components.esc(ch)}</span>
                 <div>
-                  <div style="font-weight:700; font-size:15px">
-                    <span class="py-text">${Components.esc(d.py || "")}</span>
-                    <span style="font-size:12px; color:var(--text-muted); margin-left:4px">(${toneTxt})</span>
+                  <div style="font-size:16px; font-weight:800">
+                    ${Components.esc(ch)} <span class="py-text" style="font-size:14.5px">(${Components.esc(d.py || "")})</span>
+                    ${!isZh && d.vi ? `<span style="font-weight:600; color:var(--text-muted)"> – ${Components.esc(d.vi)}</span>` : ""}
                   </div>
-                  ${!isZh && d.vi ? `<div style="font-size:13px; color:var(--text-muted)">${Components.esc(d.vi)}</div>` : ""}
+                  <div class="cb-meta-lines">
+                    <span><strong>Pinyin:</strong> ${Components.esc(d.py || "")} (${toneTxt})</span>
+                    <span><strong>${isZh ? "部首：" : "Bộ thủ: "}</strong>${Components.esc(radTxt)}</span>
+                    ${d.strokes ? `<span><strong>${isZh ? "笔画：" : "Số nét: "}</strong>${d.strokes} ${isZh ? "画" : "nét"}</span>` : ""}
+                    <span><strong>${isZh ? "结构：" : "Cấu tạo: "}</strong>${Components.esc(d.comp)} (${Components.esc(layoutTxt)})</span>
+                  </div>
                 </div>
               </div>
               <button type="button" class="btn-ghost-audio" data-speak-text="${Components.esc(ch)}" style="width:30px;height:30px;min-height:30px">${Icons.speaker}</button>
             </div>
-            <div class="cb-meta-row">
-              <span class="pill" style="font-size:11.5px">${isZh ? "部首" : "Bộ thủ"}: <strong>${Components.esc(radTxt)}</strong></span>
-              ${d.strokes ? `<span class="pill" style="font-size:11.5px"><strong>${d.strokes}</strong> ${isZh ? "画" : "nét"}</span>` : ""}
-              <span class="pill" style="font-size:11.5px">${isZh ? "结构" : "Cấu tạo"}: <strong>${Components.esc(d.comp)}</strong> · ${Components.esc(layoutTxt)}</span>
-            </div>
-            ${partsHtml ? `<div class="cb-part-list">${partsHtml}</div>` : ""}
-            ${tipTxt ? `<div class="cb-tip-line">💡 <strong>${isZh ? "速记：" : "Mẹo nhớ:"}</strong> ${Components.esc(tipTxt)}</div>` : ""}
-            ${etyTxt ? `<div class="cb-ety-line">${Components.esc(etyTxt)}</div>` : ""}
+
+            ${
+              partsListHtml
+                ? `<div class="cb-subblock">
+                     <div class="cb-sec-label">${isZh ? "部件拆解：" : "Phân tích các bộ phận:"}</div>
+                     <ul class="cb-clean-ul">${partsListHtml}</ul>
+                   </div>`
+                : ""
+            }
+
+            ${
+              storyTxt
+                ? `<div class="cb-tip-line">
+                     <div class="cb-sec-label" style="color:var(--primary)">${isZh ? "记忆联想：" : "Mẹo nhớ mặt chữ:"}</div>
+                     <div>${Components.esc(storyTxt)}</div>
+                   </div>`
+                : ""
+            }
+
+            ${etyTxt ? `<div class="cb-ety-line">📖 ${Components.esc(etyTxt)}</div>` : ""}
+            ${noteTxt ? `<div class="cb-note-line">${Components.esc(noteTxt)}</div>` : ""}
+            ${assocHtml}
           </div>`;
       })
       .filter(Boolean)
@@ -4407,48 +4557,53 @@ const HSK4Views = {
 
     if (!charCards) return "";
 
-    const sumTxt = wInfo ? (isZh ? wInfo.summary_zh : wInfo.summary_vi) : (isZh ? meta.mnemonic_zh : meta.mnemonic_vi) || "";
-    const relList = (wInfo && wInfo.related) || [];
+    // 3. Combine whole word to remember long-term
+    const combList = (wInfo && wInfo.combine_vi) || [];
+    const combConcl = wInfo ? (isZh ? wInfo.combine_zh : wInfo.combine_conclusion_vi) : (isZh ? meta.mnemonic_zh : meta.mnemonic_vi) || "";
+    const combineHtml = (!isZh && combList.length) || combConcl
+      ? `<div class="cb-combine-box">
+           <div style="font-size:14px; font-weight:800; color:var(--primary); margin-bottom:4px">
+             ${isZh ? `合记 “${Components.esc(word)}”` : `Ghép từ “${Components.esc(word)}” để nhớ lâu`}
+           </div>
+           ${!isZh && combList.length ? `<ul class="cb-clean-ul" style="margin-bottom:6px">${combList.map((b) => `<li><strong style="font-family:var(--font-zh)">${Components.esc(b.label)}</strong>: ${Components.esc(b.desc)}</li>`).join("")}</ul>` : ""}
+           ${combConcl ? `<div style="font-size:13.5px; line-height:1.55"><strong>→</strong> ${Components.esc(combConcl)}</div>` : ""}
+         </div>`
+      : "";
 
-    return `
-      <div class="cb-wrap stack-sm">
-        ${charCards}
-        ${
-          sumTxt
-            ? `<div class="cb-combine-box">
-                 <div style="font-size:12px; font-weight:800; color:var(--primary); margin-bottom:2px">
-                   ${isZh ? `合记 “${Components.esc(word)}”` : `Ghép từ “${Components.esc(word)}” để nhớ lâu`}
-                 </div>
-                 <div style="font-size:13.5px; line-height:1.5">${Components.esc(sumTxt)}</div>
-               </div>`
-            : ""
-        }
-        ${
-          relList.length
-            ? `<div class="cb-related-box">
-                 <div style="font-size:12px; font-weight:800; color:var(--text-muted); margin-bottom:5px">
-                   ${isZh ? "相关词语拓展" : "Từ liên quan mở rộng"}
-                 </div>
-                 <div class="cb-related-grid">
-                   ${relList
-                     .map(
-                       (r) => `
-                       <div class="cb-rel-item">
-                         <div class="row-between" style="gap:4px">
-                           <strong style="font-family:var(--font-zh); font-size:15px">${Components.esc(r.hz)}</strong>
-                           <button type="button" class="btn-ghost-audio" data-speak-text="${Components.esc(r.hz)}" style="width:24px;height:24px;min-height:24px;padding:0">${Icons.speaker}</button>
-                         </div>
-                         <div class="py-text" style="font-size:11.5px">${Components.esc(r.py || "")}</div>
-                         ${!isZh && r.vi ? `<div style="font-size:12px; color:var(--text-muted)">${Components.esc(r.vi)}</div>` : ""}
-                       </div>`
-                     )
-                     .join("")}
-                 </div>
-               </div>`
-            : ""
-        }
-      </div>
-    `;
+    // 4. Related words table (Từ vựng | Pinyin | Nghĩa)
+    const relList = (wInfo && wInfo.related) || [];
+    const relHtml = relList.length
+      ? `<div class="cb-related-box">
+           <div style="font-size:13.5px; font-weight:800; color:var(--text-main); margin-bottom:6px">
+             ${isZh ? "相关词语拓展" : "Một số từ liên quan để mở rộng vốn từ"}
+           </div>
+           <table class="cb-rel-table">
+             <thead>
+               <tr>
+                 <th>${isZh ? "词语" : "Từ vựng"}</th>
+                 <th>Pinyin</th>
+                 ${!isZh ? "<th>Nghĩa</th>" : ""}
+                 <th style="width:32px"></th>
+               </tr>
+             </thead>
+             <tbody>
+               ${relList
+                 .map(
+                   (r) => `
+                   <tr>
+                     <td style="font-family:var(--font-zh); font-size:15.5px; font-weight:700">${Components.esc(r.hz)}</td>
+                     <td class="py-text" style="font-size:12.5px">${Components.esc(r.py || "")}</td>
+                     ${!isZh ? `<td style="font-size:13px; color:var(--text-muted)">${Components.esc(r.vi || "")}</td>` : ""}
+                     <td><button type="button" class="btn-ghost-audio" data-speak-text="${Components.esc(r.hz)}" style="width:26px;height:26px;min-height:26px;padding:0">${Icons.speaker}</button></td>
+                   </tr>`
+                 )
+                 .join("")}
+             </tbody>
+           </table>
+         </div>`
+      : "";
+
+    return `<div class="cb-wrap stack-sm">${introHtml}<div class="cb-sec-heading">${isZh ? "逐字拆解" : "Phân tích từng chữ để dễ nhớ"}</div>${charCards}${combineHtml}${relHtml}</div>`;
   },
 
   async openCharBreakdownModal(word, meta = {}) {
@@ -4462,9 +4617,9 @@ const HSK4Views = {
         <div class="row-between" style="gap:10px; padding-bottom:10px; border-bottom:1px solid var(--border)">
           <div>
             <div style="font-size:11.5px; font-weight:800; color:var(--primary); text-transform:uppercase">
-              ${isZh ? "部件拆解 · 速记" : "Phân tích bộ thủ & mẹo nhớ cốt lõi"}
+              ${isZh ? "逐字部件拆解 · 速记" : "Phân tích bộ thủ & mẹo nhớ chi tiết"}
             </div>
-            <div class="row" style="gap:8px; align-items:baseline; margin-top:2px">
+            <div class="row" style="gap:8px; align-items:baseline; margin-top:2px; flex-wrap:wrap">
               <span style="font-family:var(--font-zh); font-size:28px; font-weight:800">${Components.esc(word)}</span>
               ${meta.pinyin ? `<span class="py-text" style="font-size:15px">${Components.esc(meta.pinyin)}</span>` : ""}
               ${!isZh && meta.meaning_vi ? `<span style="font-size:14px; font-weight:700; color:var(--text-muted)">· ${Components.esc(meta.meaning_vi)}</span>` : ""}
@@ -4491,3 +4646,7 @@ const HSK4Views = {
     }
   },
 };
+
+// Global alias so app.js & components.js can always access HSK4.* cleanly
+const HSK4 = HSK4Views;
+if (typeof window !== "undefined") window.HSK4 = HSK4Views;
