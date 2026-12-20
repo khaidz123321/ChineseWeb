@@ -40,7 +40,7 @@ def build_pages():
     with open(hsk4_js_path, encoding="utf-8") as f:
         hsk4_js = f.read()
     with open(hsk4_js_path, "w", encoding="utf-8") as f:
-        f.write(hsk4_js.replace('"/static/data/', '"./static/data/'))
+        f.write(hsk4_js.replace('"/static/data/', '"./static/data/').replace('"/static/img/', '"./static/img/'))
 
     # 3. Create dist/index.html with static meta flag + relative ./static/ paths + static_adapter.js
     with open(os.path.join(BASE_DIR, "static", "index.html"), encoding="utf-8") as f:
@@ -52,7 +52,7 @@ def build_pages():
     )
     html = html.replace(
         '<script src="./static/js/api.js',
-        '<script src="./static/js/static_adapter.js?v=31"></script>\n  <script src="./static/js/api.js',
+        '<script src="./static/js/static_adapter.js?v=32"></script>\n  <script src="./static/js/api.js',
     )
     with open(os.path.join(DIST_DIR, "index.html"), "w", encoding="utf-8") as f:
         f.write(html)
@@ -95,6 +95,9 @@ def build_pages():
                 "unit_no": r["unit_no"],
                 "unit_title": r["unit_title"],
                 "is_core": r["is_core"],
+                "radicals": r["radicals"],
+                "mnemonic_vi": r["mnemonic_vi"],
+                "mnemonic_zh": r["mnemonic_zh"],
             }
             for r in conn.execute("SELECT * FROM hsk_vocab ORDER BY is_core DESC, frequency ASC").fetchall()
         ]
@@ -155,7 +158,13 @@ def build_pages():
         assert u_detail["texts"].get("warmup"), f"Unit {uno_str} missing warmup"
         assert len(u_detail["texts"].get("collocations") or []) == 4, f"Unit {uno_str} missing collocations"
         assert u_detail["texts"].get("culture"), f"Unit {uno_str} missing culture"
+        assert u_detail["texts"].get("workbook_reading"), f"Unit {uno_str} missing workbook_reading"
+        assert u_detail["texts"].get("workbook_writing"), f"Unit {uno_str} missing workbook_writing"
+        assert u_detail["texts"].get("tb_compare"), f"Unit {uno_str} missing tb_compare"
+        assert u_detail["texts"].get("tb_extension"), f"Unit {uno_str} missing tb_extension"
         assert len(u_detail["grammar"]) == 5, f"Unit {uno_str} expected 5 grammar points"
+    assert sum(1 for v in hsk4_vocab if v["is_core"] == 1 and v["mnemonic_vi"]) == 315, "Expected 315/315 core mnemonics"
+    assert os.path.exists(os.path.join(DIST_DIR, "static", "img", "wb_write", "u1_q49.jpg"))
     assert len(hsk4_vocab) >= 3300
     assert os.path.exists(os.path.join(DIST_DIR, "static", "data", "strokes.json"))
     assert os.path.exists(os.path.join(DIST_DIR, "static", "img", "units", "u1_love.jpg"))

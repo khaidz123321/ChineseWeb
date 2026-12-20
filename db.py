@@ -228,7 +228,10 @@ def init_db(db_path: str | None = None) -> None:
             hsk3_level INTEGER NOT NULL DEFAULT 0,
             unit_no INTEGER NOT NULL DEFAULT 1,
             unit_title TEXT NOT NULL DEFAULT '',
-            is_core INTEGER NOT NULL DEFAULT 0
+            is_core INTEGER NOT NULL DEFAULT 0,
+            radicals TEXT NOT NULL DEFAULT '',
+            mnemonic_vi TEXT NOT NULL DEFAULT '',
+            mnemonic_zh TEXT NOT NULL DEFAULT ''
         );
 
         CREATE INDEX IF NOT EXISTS idx_hsk_vocab_hsk2 ON hsk_vocab(hsk2_level);
@@ -312,8 +315,14 @@ def init_db(db_path: str | None = None) -> None:
         conn.execute("ALTER TABLE book_units ADD COLUMN texts_json TEXT NOT NULL DEFAULT '{}'")
 
     v_cols = {r[1] for r in conn.execute("PRAGMA table_info(hsk_vocab)").fetchall()}
-    if "is_core" not in v_cols:
-        conn.execute("ALTER TABLE hsk_vocab ADD COLUMN is_core INTEGER NOT NULL DEFAULT 0")
+    for col_name, col_def in (
+        ("is_core", "INTEGER NOT NULL DEFAULT 0"),
+        ("radicals", "TEXT NOT NULL DEFAULT ''"),
+        ("mnemonic_vi", "TEXT NOT NULL DEFAULT ''"),
+        ("mnemonic_zh", "TEXT NOT NULL DEFAULT ''"),
+    ):
+        if col_name not in v_cols:
+            conn.execute(f"ALTER TABLE hsk_vocab ADD COLUMN {col_name} {col_def}")
 
     g_cols = {r[1] for r in conn.execute("PRAGMA table_info(hsk_grammar)").fetchall()}
     for col_name, col_def in (

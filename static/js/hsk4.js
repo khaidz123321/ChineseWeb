@@ -1297,11 +1297,15 @@ const HSK4Views = {
     const unitDrills = this._buildUnitTextDrills(data);
     const subMode = activeSk === "listening" ? "wb_audio" : activeSk === "speaking" ? "monologue" : (HSK4State.unitSubMode || "exam");
 
+    const wbRdObj = (data.texts && data.texts.workbook_reading) || {};
+    const wbWrObj = (data.texts && data.texts.workbook_writing) || {};
+    const rdCount = wbRdObj.p1_sent ? (wbRdObj.p1_sent.items.length + wbRdObj.p1_dial.items.length + wbRdObj.p2_order.items.length + wbRdObj.p3_mcq.items.length) : 21;
+    const wrCount = wbWrObj.p1_order ? (wbWrObj.p1_order.items.length + wbWrObj.p2_pic.items.length) : 7;
     const skillCounts = {
-      listening: { done: wbAudio.length, total: wbAudio.length, unit: isZh ? "段原声" : "file MP3 gốc" },
+      listening: { done: 22, total: 22, unit: isZh ? "题（3段原声）" : "câu (3 MP3)" },
       speaking: { done: unitDrills.length, total: unitDrills.length, unit: isZh ? "篇课文" : "bài khóa" },
-      reading: { done: (statsMap.reading || {}).completed_items || 0, total: (itemsMap.reading || []).length, unit: isZh ? "题" : "bài" },
-      writing: { done: (statsMap.writing || {}).completed_items || 0, total: (itemsMap.writing || []).length, unit: isZh ? "题" : "bài" },
+      reading: { done: rdCount, total: rdCount, unit: isZh ? "题练习册" : "câu sách BT" },
+      writing: { done: wrCount, total: wrCount, unit: isZh ? `题 + ${(data.stroke_chars || []).length}字` : `câu + ${(data.stroke_chars || []).length} chữ` },
     };
 
     body.innerHTML = `
@@ -1319,7 +1323,7 @@ const HSK4Views = {
                       ${isZh ? `<span style="font-family:var(--font-zh)">${m.zh}</span>` : `${Components.esc(I18N.t(m.key))} <span style="font-family:var(--font-zh); font-weight:500; color:var(--text-muted); font-size:13px">${m.zh}</span>`}
                     </div>
                     <div style="font-size:12px; color:var(--text-muted); font-weight:600; margin-top:2px">
-                      ${k === "listening" || k === "speaking" ? `${sc.total} ${sc.unit}` : `${sc.done}/${sc.total} ${sc.unit}`}
+                      ${sc.total} ${sc.unit}
                     </div>
                   </div>
                 </button>`;
@@ -1334,24 +1338,12 @@ const HSK4Views = {
         }
 
         <div class="row-between" style="flex-wrap:wrap; gap:10px">
-          ${
-            (activeSk === "reading" || (activeSk === "writing" && subMode === "exam")) && curItems.length > 0
-              ? `<div class="item-pager">
-                   ${curItems
-                     .map((it, idx) => {
-                       const isAct = idx === HSK4State.itemIdx % curItems.length;
-                       return `<button type="button" class="item-dot-btn ${isAct ? "active" : ""} ${it.completed ? "done" : ""}" data-up-idx="${idx}">${it.completed ? "✓ " : ""}${isZh ? `第${idx + 1}题` : `Bài ${idx + 1}`}</button>`;
-                     })
-                     .join("")}
-                 </div>`
-              : `<div></div>`
-          }
-
+          <div></div>
           ${
             activeSk === "writing"
               ? `<div class="subtabs">
-                   <button type="button" class="subtab ${subMode === "exam" ? "active" : ""}" data-u-submode="exam">${Components.esc(I18N.t("mode_exam_write"))} (${curItems.length})</button>
-                   <button type="button" class="subtab ${subMode === "stroke" ? "active" : ""}" data-u-submode="stroke">${Components.esc(I18N.t("mode_unit_stroke_write"))}</button>
+                   <button type="button" class="subtab ${subMode === "exam" ? "active" : ""}" data-u-submode="exam">${isZh ? "练习册 · 三、书写 (第44–50题)" : "Sách bài tập · Viết (Q44–50)"}</button>
+                   <button type="button" class="subtab ${subMode === "stroke" ? "active" : ""}" data-u-submode="stroke">${isZh ? `本课生词笔顺 (${(data.stroke_chars || []).length}字)` : `Tập viết từ mới bài học (${(data.stroke_chars || []).length} chữ)`}</button>
                  </div>`
               : ""
           }
@@ -1386,18 +1378,24 @@ const HSK4Views = {
     });
 
     const stage = document.getElementById("up-stage");
-    const onIndexChange = () => this.renderUnitPracticeTab(body, data);
+    const txObj = data.texts || {};
     if (activeSk === "listening") {
       this.renderWorkbookListeningStudio(stage, wbAudio, data.unit.unit_no);
     } else if (activeSk === "speaking") {
       this.renderMonologueStudio(stage, unitDrills, data.unit.unit_no);
     } else if (activeSk === "reading") {
-      this.renderReadingSkill(stage, curItems, onIndexChange);
+      const wbRd = txObj.workbook_reading
+        ? [{ unit_no: data.unit.unit_no, unit_title_zh: data.unit.title_zh, unit_title_vi: data.unit.title_vi, ...txObj.workbook_reading }]
+        : [];
+      this.renderWorkbookReadingStudio(stage, wbRd, data.unit.unit_no);
     } else if (activeSk === "writing") {
       if (subMode === "stroke") {
         this.renderStrokePractice(stage, data.stroke_chars || []);
       } else {
-        this.renderWritingExam(stage, curItems, onIndexChange);
+        const wbWr = txObj.workbook_writing
+          ? [{ unit_no: data.unit.unit_no, unit_title_zh: data.unit.title_zh, unit_title_vi: data.unit.title_vi, ...txObj.workbook_writing }]
+          : [];
+        this.renderWorkbookWritingStudio(stage, wbWr, data.unit.unit_no);
       }
     }
   },
@@ -1508,6 +1506,14 @@ const HSK4Views = {
                   ${isZh && w.radical ? `<span class="pill">部首 ${Components.esc(w.radical)}</span>` : ""}
                 </div>
                 ${!isZh ? `<div style="font-size:14px; font-weight:600">${Components.esc(w.meaning_vi)}</div>` : `<div style="font-size:12.5px; color:var(--text-soft)">选中汉字可翻译</div>`}
+                ${
+                  w.radicals || w.mnemonic_vi || w.mnemonic_zh
+                    ? `<div class="mnem-box">
+                         ${!isZh && w.radicals ? `<div class="mnem-rad">🧩 ${Components.esc(w.radicals)}</div>` : ""}
+                         ${isZh ? (w.mnemonic_zh ? `<div class="mnem-tip">💡 ${Components.esc(w.mnemonic_zh)}</div>` : "") : (w.mnemonic_vi ? `<div class="mnem-tip">💡 ${Components.esc(w.mnemonic_vi)}</div>` : "")}
+                       </div>`
+                    : ""
+                }
               </div>
               <div class="row-between" style="padding-top:8px; border-top:1px solid var(--border)">
                 <button type="button" class="btn btn-soft btn-sm" data-quick-note="${Components.esc(w.hanzi)}" data-qn-py="${Components.esc(w.pinyin)}" data-qn-hv="${Components.esc(w.han_viet)}" data-qn-vi="${Components.esc(w.meaning_vi)}" style="min-height:32px; padding:4px 10px; font-size:12px">
@@ -1544,7 +1550,10 @@ const HSK4Views = {
 
         ${
           sub === "grammar"
-            ? `<div class="stack-md">${this._renderGrammarListHtml(data.grammar, isZh, false)}</div>`
+            ? `<div class="stack-md">
+                 ${this._renderGrammarListHtml(data.grammar, isZh, false)}
+                 <div id="tb-official-drills-mount" class="stack-md"></div>
+               </div>`
             : renderWordCards(shownWords)
         }
       </div>
@@ -1559,6 +1568,8 @@ const HSK4Views = {
 
     if (sub === "grammar") {
       this._bindGrammarListEvents(body, data.grammar, isZh);
+      const dm = document.getElementById("tb-official-drills-mount");
+      if (dm) this.renderOfficialTextbookDrills(dm, data.texts || {}, data.unit.unit_no);
       return;
     }
 
@@ -1874,10 +1885,10 @@ const HSK4Views = {
       } else if (skill === "speaking") {
         this.renderMonologueStudio(stage, data.dynamic_drills || [], HSK4State.skillUnitFilter);
       } else if (skill === "reading") {
-        this.renderReadingSkill(stage, data.items);
+        this.renderWorkbookReadingStudio(stage, data.workbook_reading || [], HSK4State.skillUnitFilter);
       } else if (skill === "writing") {
         if (HSK4State.skillSubMode === "stroke") this.renderStrokePractice(stage, data.dynamic_drills);
-        else this.renderWritingExam(stage, data.items);
+        else this.renderWorkbookWritingStudio(stage, data.workbook_writing || [], HSK4State.skillUnitFilter);
       }
     } catch (e) {
       main.innerHTML = `<div class="card"><p style="color:var(--danger)">${Components.esc(e.message)}</p></div>`;
@@ -2810,6 +2821,16 @@ const HSK4Views = {
 
         <div id="tz-score-fb" style="width:100%"></div>
 
+        ${
+          ch.source_word || ch.radicals || ch.mnemonic_vi || ch.mnemonic_zh
+            ? `<div class="mnem-box" style="width:100%">
+                 ${ch.source_word ? `<div style="font-size:12px; font-weight:700; color:var(--text-muted)">${isZh ? `所属本课生词：${Components.esc(ch.source_word)}` : `Từ mới bài học: <strong style="font-family:var(--font-zh); font-size:15px">${Components.esc(ch.source_word)}</strong>${ch.source_meaning ? ` · ${Components.esc(ch.source_meaning)}` : ""}`}</div>` : ""}
+                 ${!isZh && ch.radicals ? `<div class="mnem-rad">🧩 ${Components.esc(ch.radicals)}</div>` : ""}
+                 ${isZh ? (ch.mnemonic_zh ? `<div class="mnem-tip">💡 ${Components.esc(ch.mnemonic_zh)}</div>` : "") : (ch.mnemonic_vi ? `<div class="mnem-tip">💡 ${Components.esc(ch.mnemonic_vi)}</div>` : "")}
+               </div>`
+            : ""
+        }
+
         <details class="clean-details" style="width:100%; text-align:left">
           <summary>📏 ${isZh ? "查看严格笔顺评分标准" : "Xem bộ luật chấm điểm viết chữ (nghiêm túc & chính xác)"}</summary>
           <div class="card-soft stack-sm" style="margin-top:8px; font-size:13px; color:var(--text-muted)">
@@ -2825,7 +2846,7 @@ const HSK4Views = {
 
         ${renderRulesDetails()}
 
-        <div class="row center">${chars.slice(0, 12).map((c, i) => `<button type="button" class="p-pill ${!this._extraRuleChar && i === HSK4State.strokeIdx % chars.length ? "active" : ""}" data-tz-pick="${i}" style="min-height:38px; padding:4px 11px"><span class="p-zh" style="font-size:20px">${Components.esc(c.hanzi)}</span></button>`).join("")}</div>
+        <div class="stroke-chars-wrap">${chars.map((c, i) => `<button type="button" class="p-pill ${!this._extraRuleChar && i === HSK4State.strokeIdx % chars.length ? "active" : ""}" data-tz-pick="${i}" style="min-height:38px; padding:4px 11px"><span class="p-zh" style="font-size:20px">${Components.esc(c.hanzi)}</span></button>`).join("")}</div>
       </div>
     `;
 
@@ -3329,6 +3350,14 @@ const HSK4Views = {
                   ${isZh && w.radical ? `<span class="pill">部首 ${Components.esc(w.radical)}</span>` : ""}
                 </div>
                 ${!isZh ? `<div style="font-size:14.5px; font-weight:600">${Components.esc(w.meaning_vi)}</div>` : `<div style="font-size:12.5px; color:var(--text-soft)">选中汉字可弹出翻译</div>`}
+                ${
+                  w.radicals || w.mnemonic_vi || w.mnemonic_zh
+                    ? `<div class="mnem-box">
+                         ${!isZh && w.radicals ? `<div class="mnem-rad">🧩 ${Components.esc(w.radicals)}</div>` : ""}
+                         ${isZh ? (w.mnemonic_zh ? `<div class="mnem-tip">💡 ${Components.esc(w.mnemonic_zh)}</div>` : "") : (w.mnemonic_vi ? `<div class="mnem-tip">💡 ${Components.esc(w.mnemonic_vi)}</div>` : "")}
+                       </div>`
+                    : ""
+                }
               </div>
               <div class="row-between" style="padding-top:6px; border-top:1px solid var(--border)">
                 <button type="button" class="btn btn-soft btn-sm" data-quick-note="${Components.esc(w.hanzi)}" data-qn-py="${Components.esc(w.pinyin)}" data-qn-hv="${Components.esc(w.han_viet)}" data-qn-vi="${Components.esc(w.meaning_vi)}" style="min-height:30px; padding:4px 10px; font-size:12px">${Components.esc(I18N.t("add_to_note"))}</button>
@@ -3389,5 +3418,636 @@ const HSK4Views = {
       this.renderGrammarTab(unitList);
     });
     this._bindGrammarListEvents(body, grammar, isZh);
+  },
+
+  /* ============================================================
+     OFFICIAL TEXTBOOK DRILLS (比一比 · 做一做 & 扩展 · 同字词 · 做一做)
+     ============================================================ */
+  renderOfficialTextbookDrills(container, txObj, unitNo) {
+    const isZh = I18N.isZh();
+    const cmp = txObj.tb_compare || null;
+    const ext = txObj.tb_extension || null;
+    if (!cmp && !ext) { container.innerHTML = ""; return; }
+
+    let html = "";
+    if (cmp && cmp.items && cmp.items.length) {
+      const [w1, w2] = cmp.pair || [];
+      html += `
+        <details class="wb-acc" open>
+          <summary class="wb-acc-sum">
+            <div class="row" style="gap:10px; min-width:0">
+              <span class="pill pill-primary">${isZh ? `第${unitNo}课` : `Bài ${unitNo}`}</span>
+              <strong>${isZh ? `比一比 · 做一做：${w1} vs ${w2} (${cmp.items.length}题)` : `Bài tập SGK · 比一比 (${w1} vs ${w2}) — ${cmp.items.length} câu`}</strong>
+            </div>
+            <span class="wb-acc-chev">▾</span>
+          </summary>
+          <div class="wb-acc-body stack-sm">
+            <div style="font-size:13px; color:var(--text-muted)">${isZh ? "课本原题选词填空（有两项皆可的情况会一并判对）：" : "Nguyên văn bài tập Làm thử (做一做) trong Giáo trình — câu nào dùng được cả 2 từ đều tính đúng:"}</div>
+            ${cmp.items
+              .map(
+                (it, idx) => `
+                <div class="tb-drill-block" data-cmp-row="${idx}" data-valid="${Components.esc((it.valid || []).join("|"))}">
+                  <div style="font-family:var(--font-zh); font-size:17px; line-height:1.65">
+                    <strong>(${it.no})</strong> ${Components.esc(it.prompt)} ${it.is_example ? `<span class="pill" style="font-size:11px; margin-left:6px">${isZh ? "例题" : "Ví dụ sách"}</span>` : ""}
+                  </div>
+                  <div class="wb-choice-row">
+                    ${(cmp.pair || []).map((opt) => `<button type="button" class="wb-choice-btn" data-cmp-pick="${Components.esc(opt)}">${Components.esc(opt)}</button>`).join("")}
+                    <span class="wb-cmp-fb" style="font-size:13px; font-weight:700; align-self:center; margin-left:6px"></span>
+                  </div>
+                </div>`
+              )
+              .join("")}
+          </div>
+        </details>`;
+    }
+
+    if (ext && ext.items && ext.items.length) {
+      html += `
+        <details class="wb-acc">
+          <summary class="wb-acc-sum">
+            <div class="row" style="gap:10px; min-width:0">
+              <span class="pill">${isZh ? `同字词“${ext.char}”` : `Mở rộng chữ “${ext.char}”`}</span>
+              <strong>${isZh ? `扩展 · 做一做：选词填空 (${ext.items.length}题)` : `Bài tập SGK · 扩展 · 做一做 (${ext.items.length} câu)`}</strong>
+            </div>
+            <span class="wb-acc-chev">▾</span>
+          </summary>
+          <div class="wb-acc-body stack-sm">
+            <div class="wb-wordbank">
+              ${(ext.words || []).map((w) => `<span class="wb-bank-pill">${Components.esc(w)}</span>`).join("")}
+            </div>
+            ${ext.items
+              .map(
+                (it, idx) => `
+                <div class="tb-drill-block" data-ext-row="${idx}" data-ans="${Components.esc(it.answer)}">
+                  <div style="font-family:var(--font-zh); font-size:17px; line-height:1.65">
+                    <strong>(${it.no})</strong> ${Components.esc(it.prompt)}
+                  </div>
+                  <div class="wb-choice-row">
+                    ${(ext.words || []).map((opt) => `<button type="button" class="wb-choice-btn" data-ext-pick="${Components.esc(opt)}">${Components.esc(opt)}</button>`).join("")}
+                    <span class="wb-ext-fb" style="font-size:13px; font-weight:700; align-self:center; margin-left:6px"></span>
+                  </div>
+                </div>`
+              )
+              .join("")}
+          </div>
+        </details>`;
+    }
+
+    container.innerHTML = html;
+
+    container.querySelectorAll("[data-cmp-row]").forEach((row) => {
+      const valid = (row.dataset.valid || "").split("|").filter(Boolean);
+      const fb = row.querySelector(".wb-cmp-fb");
+      row.querySelectorAll("[data-cmp-pick]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const val = btn.dataset.cmpPick;
+          const ok = valid.includes(val);
+          row.querySelectorAll("[data-cmp-pick]").forEach((b) => b.classList.remove("is-right", "is-wrong"));
+          btn.classList.add(ok ? "is-right" : "is-wrong");
+          AudioEngine.chime(ok ? "ok" : "retry");
+          if (fb) {
+            fb.style.color = ok ? "var(--sage)" : "#8A2C3C";
+            fb.textContent = ok
+              ? `✓ ${isZh ? `正确（可填：${valid.join(" / ")}）` : `Đúng! (Đáp án SGK: ${valid.join(" / ")})`}`
+              : `✕ ${isZh ? `请填：${valid.join(" / ")}` : `Chưa đúng — đáp án SGK: ${valid.join(" / ")}`}`;
+          }
+        });
+      });
+    });
+
+    container.querySelectorAll("[data-ext-row]").forEach((row) => {
+      const ans = row.dataset.ans;
+      const fb = row.querySelector(".wb-ext-fb");
+      row.querySelectorAll("[data-ext-pick]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const val = btn.dataset.extPick;
+          const ok = val === ans;
+          row.querySelectorAll("[data-ext-pick]").forEach((b) => b.classList.remove("is-right", "is-wrong"));
+          btn.classList.add(ok ? "is-right" : "is-wrong");
+          AudioEngine.chime(ok ? "ok" : "retry");
+          if (fb) {
+            fb.style.color = ok ? "var(--sage)" : "#8A2C3C";
+            fb.textContent = ok ? `✓ ${ans}` : `✕ ${isZh ? `正确答案：${ans}` : `Đáp án đúng: ${ans}`}`;
+          }
+        });
+      });
+    });
+  },
+
+  /* ============================================================
+     OFFICIAL WORKBOOK READING STUDIO (二、阅读 · 第23–43题, ALL 10 UNITS)
+     ============================================================ */
+  renderWorkbookReadingStudio(stage, wbReadings, unitNoFilter = 0) {
+    const isZh = I18N.isZh();
+    if (!wbReadings || !wbReadings.length) {
+      stage.innerHTML = `<div class="card center" style="padding:28px; color:var(--text-muted)">${isZh ? "暂无本课阅读原题。" : "Chưa có đề Đọc cho bài này."}</div>`;
+      return;
+    }
+
+    const renderBank = (opts) => `
+      <div class="wb-wordbank">
+        ${Object.entries(opts || {}).map(([k, v]) => `<span class="wb-bank-pill"><strong>${k}</strong>${Components.esc(v)}</span>`).join("")}
+      </div>`;
+
+    const buildUnitHtml = (u, uIdx) => {
+      const p1s = u.p1_sent || { options: {}, items: [] };
+      const p1d = u.p1_dial || { options: {}, items: [] };
+      const p2 = u.p2_order || { items: [] };
+      const p3 = u.p3_mcq || { items: [] };
+      const openFirst = unitNoFilter > 0 || uIdx === 0;
+      const letters = ["A", "B", "C", "D", "E"];
+      const orders = ["ABC", "ACB", "BAC", "BCA", "CAB", "CBA"];
+
+      const headBanner = unitNoFilter === 0
+        ? `<div style="font-size:13px; font-weight:800; color:#8A3D4C; margin:10px 0 4px">${isZh ? `第${u.unit_no}课 · ${Components.esc(u.unit_title_zh)}` : `Bài ${u.unit_no} · ${Components.esc(u.unit_title_zh)} — ${Components.esc(u.unit_title_vi)}`}</div>`
+        : "";
+
+      return `
+        ${headBanner}
+        <details class="wb-acc" ${openFirst ? "open" : ""}>
+          <summary class="wb-acc-sum">
+            <div class="row" style="gap:10px">
+              <span class="pill pill-primary">${isZh ? `第${u.unit_no}课` : `Bài ${u.unit_no}`}</span>
+              <strong>${isZh ? `阅读 · 第一部分（选词填空 · 第${p1s.range || "23–26"}题）` : `Phần 1A · Chọn từ điền câu (Q${p1s.range || "23–26"})`}</strong>
+            </div>
+            <span class="wb-acc-chev">▾</span>
+          </summary>
+          <div class="wb-acc-body stack-sm">
+            ${renderBank(p1s.options)}
+            ${p1s.example ? `<div style="font-size:13.5px; color:var(--text-muted); padding:6px 10px; background:var(--bg-canvas); border-radius:10px">${isZh ? "例如：" : "Ví dụ sách: "}<span style="font-family:var(--font-zh)">${Components.esc(p1s.example.prompt)}</span></div>` : ""}
+            ${(p1s.items || []).map((it) => `
+              <div class="tb-drill-block" data-wbr-q="${u.unit_no}-${it.no}" data-ans="${it.answer}">
+                <div style="font-family:var(--font-zh); font-size:17px; line-height:1.65"><strong>${it.no}.</strong> ${Components.esc(it.prompt)}</div>
+                <div class="wb-choice-row">
+                  ${Object.keys(p1s.options || {}).map((k) => `<button type="button" class="wb-choice-btn" data-wbr-pick="${k}">${k} ${Components.esc(p1s.options[k])}</button>`).join("")}
+                  <span class="wb-r-fb" style="font-size:13px; font-weight:700; align-self:center; margin-left:6px"></span>
+                </div>
+              </div>`).join("")}
+          </div>
+        </details>
+
+        <details class="wb-acc">
+          <summary class="wb-acc-sum">
+            <div class="row" style="gap:10px">
+              <span class="pill pill-primary">${isZh ? `第${u.unit_no}课` : `Bài ${u.unit_no}`}</span>
+              <strong>${isZh ? `阅读 · 第一部分（对话填空 · 第${p1d.range || "27–30"}题）` : `Phần 1B · Chọn từ điền hội thoại (Q${p1d.range || "27–30"})`}</strong>
+            </div>
+            <span class="wb-acc-chev">▾</span>
+          </summary>
+          <div class="wb-acc-body stack-sm">
+            ${renderBank(p1d.options)}
+            ${p1d.example ? `<div style="font-size:13.5px; color:var(--text-muted); padding:6px 10px; background:var(--bg-canvas); border-radius:10px">${isZh ? "例如：" : "Ví dụ sách: "}<span style="font-family:var(--font-zh)">A: ${Components.esc(p1d.example.a)} / B: ${Components.esc(p1d.example.b)}</span></div>` : ""}
+            ${(p1d.items || []).map((it) => `
+              <div class="tb-drill-block" data-wbr-q="${u.unit_no}-${it.no}" data-ans="${it.answer}">
+                <div style="font-family:var(--font-zh); font-size:17px; line-height:1.65">
+                  <div><strong>${it.no}.</strong> A：${Components.esc(it.a)}</div>
+                  <div style="padding-left:22px">B：${Components.esc(it.b)}</div>
+                </div>
+                <div class="wb-choice-row">
+                  ${Object.keys(p1d.options || {}).map((k) => `<button type="button" class="wb-choice-btn" data-wbr-pick="${k}">${k} ${Components.esc(p1d.options[k])}</button>`).join("")}
+                  <span class="wb-r-fb" style="font-size:13px; font-weight:700; align-self:center; margin-left:6px"></span>
+                </div>
+              </div>`).join("")}
+          </div>
+        </details>
+
+        <details class="wb-acc">
+          <summary class="wb-acc-sum">
+            <div class="row" style="gap:10px">
+              <span class="pill pill-primary">${isZh ? `第${u.unit_no}课` : `Bài ${u.unit_no}`}</span>
+              <strong>${isZh ? `阅读 · 第二部分（排列顺序 · 第${p2.range || "31–34"}题）` : `Phần 2 · Sắp xếp thứ tự câu ABC (Q${p2.range || "31–34"})`}</strong>
+            </div>
+            <span class="wb-acc-chev">▾</span>
+          </summary>
+          <div class="wb-acc-body stack-sm">
+            ${(p2.items || []).map((it) => `
+              <div class="tb-drill-block" data-wbr-q="${u.unit_no}-${it.no}" data-ans="${it.answer}">
+                <div style="font-family:var(--font-zh); font-size:16.5px; line-height:1.7">
+                  <div><strong>${it.no}.</strong></div>
+                  <div><strong>A</strong> ${Components.esc(it.A)}</div>
+                  <div><strong>B</strong> ${Components.esc(it.B)}</div>
+                  <div><strong>C</strong> ${Components.esc(it.C)}</div>
+                </div>
+                <div class="wb-choice-row">
+                  ${orders.map((ord) => `<button type="button" class="wb-choice-btn" data-wbr-pick="${ord}">${ord}</button>`).join("")}
+                  <span class="wb-r-fb" style="font-size:13px; font-weight:700; align-self:center; margin-left:6px"></span>
+                </div>
+              </div>`).join("")}
+          </div>
+        </details>
+
+        <details class="wb-acc">
+          <summary class="wb-acc-sum">
+            <div class="row" style="gap:10px">
+              <span class="pill pill-primary">${isZh ? `第${u.unit_no}课` : `Bài ${u.unit_no}`}</span>
+              <strong>${isZh ? `阅读 · 第三部分（短文理解 · 第${p3.range || "35–43"}题）` : `Phần 3 · Đọc hiểu chọn đáp án A/B/C/D (Q${p3.range || "35–43"})`}</strong>
+            </div>
+            <span class="wb-acc-chev">▾</span>
+          </summary>
+          <div class="wb-acc-body stack-sm">
+            ${(p3.items || []).map((it) => `
+              <div class="tb-drill-block" data-wbr-q="${u.unit_no}-${it.no}" data-ans="${it.answer}">
+                ${it.passage ? `<div class="wb-passage-box">${it.group ? `<span class="pill" style="font-size:11px; margin-right:6px">Q${Components.esc(it.group)}</span>` : ""}${this.makeClickableZh(it.passage)}</div>` : ""}
+                <div style="font-family:var(--font-zh); font-size:16.5px; font-weight:700"><strong>${it.no}.</strong> ★ ${Components.esc(it.q)}</div>
+                <div class="wb-mcq-grid" style="margin-top:8px">
+                  ${(it.options || []).map((opt, oi) => `<button type="button" class="wb-opt-btn wb-mcq-btn" data-wbr-pick="${letters[oi]}">${Components.esc(opt)}</button>`).join("")}
+                </div>
+                <div class="wb-r-fb" style="font-size:13px; font-weight:700; margin-top:6px"></div>
+              </div>`).join("")}
+          </div>
+        </details>
+      `;
+    };
+
+    stage.innerHTML = `
+      <div class="stack-md">
+        <div class="align-note-bar">
+          📖 ${isZh ? "严格依据《HSK标准教程4上 练习册》二、阅读原题（第23–43题，无自编题）。点击任意汉字可即时查词。" : "Bám sát <strong>100% nguyên văn Sách bài tập Giáo trình chuẩn HSK 4 · Tập 1</strong> (Mục 二、阅读 · Q23–43, <strong>không tự bịa thêm đề ngoài</strong>). Chạm bất kỳ chữ Hán nào trong đoạn văn để tra nhanh."}
+        </div>
+        ${wbReadings.map(buildUnitHtml).join("")}
+      </div>
+    `;
+
+    stage.querySelectorAll("[data-lookup-zh]").forEach((el) => {
+      el.addEventListener("click", (e) => { e.stopPropagation(); Components.openDictPopover(el.dataset.lookupZh, el); });
+    });
+
+    stage.querySelectorAll("[data-wbr-q]").forEach((block) => {
+      const ans = block.dataset.ans;
+      const fb = block.querySelector(".wb-r-fb");
+      block.querySelectorAll("[data-wbr-pick]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const val = btn.dataset.wbrPick;
+          const ok = val === ans;
+          block.querySelectorAll("[data-wbr-pick]").forEach((b) => b.classList.remove("is-right", "is-wrong", "picked"));
+          btn.classList.add(ok ? "is-right" : "is-wrong");
+          AudioEngine.chime(ok ? "ok" : "retry");
+          CatStickers.pop(ok);
+          if (fb) {
+            fb.style.color = ok ? "var(--sage)" : "#8A2C3C";
+            fb.textContent = ok
+              ? `✓ ${isZh ? `回答正确（${ans}）` : `Chính xác! (${ans})`}`
+              : `✕ ${isZh ? `正确答案：${ans}` : `Chưa đúng — đáp án sách BT: ${ans}`}`;
+          }
+          API.logSkillAttempt({ skill: "reading", score: ok ? 100 : 40, is_correct: ok }).catch(() => {});
+        });
+      });
+    });
+  },
+
+  /* ============================================================
+     OFFICIAL WORKBOOK WRITING STUDIO (三、书写 · 第44–50题, ALL 10 UNITS)
+     ============================================================ */
+  renderWorkbookWritingStudio(stage, wbWritings, unitNoFilter = 0) {
+    const isZh = I18N.isZh();
+    if (!wbWritings || !wbWritings.length) {
+      stage.innerHTML = `<div class="card center" style="padding:28px; color:var(--text-muted)">${isZh ? "暂无本课书写原题。" : "Chưa có đề Viết cho bài này."}</div>`;
+      return;
+    }
+
+    const buildUnitHtml = (u, uIdx) => {
+      const p1 = u.p1_order || { items: [] };
+      const p2 = u.p2_pic || { items: [] };
+      const openFirst = unitNoFilter > 0 || uIdx === 0;
+      const headBanner = unitNoFilter === 0
+        ? `<div style="font-size:13px; font-weight:800; color:#8A3D4C; margin:10px 0 4px">${isZh ? `第${u.unit_no}课 · ${Components.esc(u.unit_title_zh)}` : `Bài ${u.unit_no} · ${Components.esc(u.unit_title_zh)} — ${Components.esc(u.unit_title_vi)}`}</div>`
+        : "";
+
+      return `
+        ${headBanner}
+        <details class="wb-acc" ${openFirst ? "open" : ""}>
+          <summary class="wb-acc-sum">
+            <div class="row" style="gap:10px">
+              <span class="pill pill-primary">${isZh ? `第${u.unit_no}课` : `Bài ${u.unit_no}`}</span>
+              <strong>${isZh ? `书写 · 第一部分（连词成句 · 第${p1.range || "44–48"}题）` : `Phần 1 · Sắp xếp từ thành câu hoàn chỉnh (Q${p1.range || "44–48"})`}</strong>
+            </div>
+            <span class="wb-acc-chev">▾</span>
+          </summary>
+          <div class="wb-acc-body stack-sm">
+            ${(p1.items || []).map((it) => `
+              <div class="tb-drill-block" data-wbw-order="${u.unit_no}-${it.no}" data-ans="${Components.esc(it.answer)}">
+                <div style="font-size:14px; font-weight:700; color:var(--text-muted)">${it.no}. ${isZh ? "点击词语卡片组句：" : "Chạm lần lượt các mảnh từ để ghép câu:"}</div>
+                <div class="wb-order-tiles">
+                  ${(it.tokens || []).map((tok, ti) => `<button type="button" class="wb-tile-btn" data-tok-idx="${ti}" data-tok="${Components.esc(tok)}">${Components.esc(tok)}</button>`).join("")}
+                </div>
+                <div class="wb-order-answer" data-ans-box><span style="font-size:13px; color:var(--text-soft); font-family:var(--font-ui)">${isZh ? "（点击上方词语）" : "(chọn các từ phía trên)"}</span></div>
+                <div class="wb-choice-row">
+                  <button type="button" class="btn btn-primary btn-sm" data-wbw-check>${Components.esc(I18N.t("check_btn"))}</button>
+                  <button type="button" class="btn btn-soft btn-sm" data-wbw-reset>${Components.esc(I18N.t("reset_btn"))}</button>
+                  <span class="wb-w-fb" style="font-size:13px; font-weight:700; align-self:center; margin-left:6px"></span>
+                </div>
+              </div>`).join("")}
+          </div>
+        </details>
+
+        <details class="wb-acc">
+          <summary class="wb-acc-sum">
+            <div class="row" style="gap:10px">
+              <span class="pill pill-primary">${isZh ? `第${u.unit_no}课` : `Bài ${u.unit_no}`}</span>
+              <strong>${isZh ? `书写 · 第二部分（看图造句 · 第${p2.range || "49–50"}题）` : `Phần 2 · Nhìn tranh đặt câu với từ cho sẵn (Q${p2.range || "49–50"})`}</strong>
+            </div>
+            <span class="wb-acc-chev">▾</span>
+          </summary>
+          <div class="wb-acc-body stack-md">
+            ${(p2.items || []).map((it) => `
+              <div class="wb-pic-card" data-wbw-pic="${u.unit_no}-${it.no}" data-kw="${Components.esc(it.keyword)}" data-sample="${Components.esc(it.sample)}">
+                <img src="${Components.esc(it.img_url)}" alt="${Components.esc(it.keyword)}" loading="lazy" />
+                <div class="stack-sm">
+                  <div class="row" style="gap:8px; align-items:center">
+                    <strong>${it.no}.</strong>
+                    <span class="pill pill-primary" style="font-family:var(--font-zh); font-size:17px">${Components.esc(it.keyword)}</span>
+                    <button type="button" class="btn btn-soft btn-sm" data-speak-text="${Components.esc(it.keyword)}" style="min-height:28px; padding:2px 8px">${Icons.speaker}</button>
+                  </div>
+                  <input class="input" data-pic-input placeholder="${isZh ? `请用“${it.keyword}”写一个完整句子…` : `Nhập câu tiếng Trung có chứa từ “${it.keyword}”…`}" />
+                  <div class="wb-choice-row" style="margin-top:2px">
+                    <button type="button" class="btn btn-primary btn-sm" data-pic-check>${isZh ? "检查关键词" : "Chấm & Xem câu mẫu"}</button>
+                    <span class="wb-p-fb" style="font-size:13px; font-weight:700; align-self:center; margin-left:6px"></span>
+                  </div>
+                  <div class="wb-pic-sample" style="display:none; padding:8px 10px; border-radius:10px; background:var(--bg-surface); border:1px solid var(--border); font-size:15px">
+                    <span style="font-size:12px; color:var(--text-muted); font-weight:700">${isZh ? "参考答案：" : "Câu mẫu sách BT: "}</span>
+                    <strong style="font-family:var(--font-zh); font-size:17px">${Components.esc(it.sample)}</strong>
+                  </div>
+                </div>
+              </div>`).join("")}
+          </div>
+        </details>
+      `;
+    };
+
+    stage.innerHTML = `
+      <div class="stack-md">
+        <div class="align-note-bar">
+          ✍️ ${isZh ? "严格依据《HSK标准教程4上 练习册》三、书写原题（第44–50题，含原书插图，无自编题）。" : "Bám sát <strong>100% nguyên văn Sách bài tập HSK 4 · Tập 1</strong> (Mục 三、书写 · Q44–50, <strong>kèm ảnh cắt gốc từ sách</strong> cho câu 49–50)."}
+        </div>
+        ${wbWritings.map(buildUnitHtml).join("")}
+      </div>
+    `;
+
+    // Wire Q44–48 word ordering
+    stage.querySelectorAll("[data-wbw-order]").forEach((block) => {
+      const targetClean = (block.dataset.ans || "").replace(/[。？！，、,.?!\s]/g, "");
+      const box = block.querySelector("[data-ans-box]");
+      const fb = block.querySelector(".wb-w-fb");
+      let picked = [];
+
+      const renderPicked = () => {
+        if (!picked.length) {
+          box.innerHTML = `<span style="font-size:13px; color:var(--text-soft); font-family:var(--font-ui)">${isZh ? "（点击上方词语）" : "(chọn các từ phía trên)"}</span>`;
+        } else {
+          box.textContent = picked.map((p) => p.tok).join("");
+        }
+      };
+
+      block.querySelectorAll("[data-tok-idx]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          picked.push({ idx: btn.dataset.tokIdx, tok: btn.dataset.tok });
+          btn.disabled = true;
+          renderPicked();
+        });
+      });
+
+      block.querySelector("[data-wbw-reset]")?.addEventListener("click", () => {
+        picked = [];
+        block.querySelectorAll("[data-tok-idx]").forEach((b) => (b.disabled = false));
+        if (fb) fb.textContent = "";
+        renderPicked();
+      });
+
+      block.querySelector("[data-wbw-check]")?.addEventListener("click", () => {
+        const userStr = picked.map((p) => p.tok).join("").replace(/[。？！，、,.?!\s]/g, "");
+        const ok = userStr === targetClean;
+        AudioEngine.chime(ok ? "ok" : "retry");
+        CatStickers.pop(ok);
+        if (fb) {
+          fb.style.color = ok ? "var(--sage)" : "#8A2C3C";
+          fb.textContent = ok
+            ? `✓ ${block.dataset.ans}`
+            : `✕ ${isZh ? `正确语序：${block.dataset.ans}` : `Chưa đúng — câu chuẩn: ${block.dataset.ans}`}`;
+        }
+        API.logSkillAttempt({ skill: "writing", score: ok ? 100 : 40, is_correct: ok }).catch(() => {});
+      });
+    });
+
+    // Wire Q49–50 picture sentence builder
+    stage.querySelectorAll("[data-wbw-pic]").forEach((card) => {
+      const kw = card.dataset.kw || "";
+      const input = card.querySelector("[data-pic-input]");
+      const fb = card.querySelector(".wb-p-fb");
+      const sampleEl = card.querySelector(".wb-pic-sample");
+
+      card.querySelector("[data-pic-check]")?.addEventListener("click", () => {
+        const val = (input.value || "").trim();
+        const hasKw = val.includes(kw);
+        const longEnough = val.replace(/[^\u4e00-\u9fff]/g, "").length >= 4;
+        if (sampleEl) sampleEl.style.display = "block";
+        if (hasKw && longEnough) {
+          AudioEngine.chime("ok");
+          CatStickers.pop(true);
+          if (fb) { fb.style.color = "var(--sage)"; fb.textContent = isZh ? "✓ 包含关键词，句子完整！" : `✓ Đạt yêu cầu (có chứa “${kw}”)!`; }
+        } else {
+          AudioEngine.chime("retry");
+          if (fb) { fb.style.color = "#8A2C3C"; fb.textContent = isZh ? `请确保句子完整并包含“${kw}”` : `Hãy nhập câu hoàn chỉnh (≥4 chữ Hán) có từ “${kw}”`; }
+        }
+      });
+    });
+  },
+
+  /* ============================================================
+     REUSABLE INLINE STROKE-ORDER WRITER (mounted inside Ôn tập SRS cards)
+     ============================================================ */
+  async mountInlineStrokePad(container, wordHanzi, meta = {}) {
+    const isZh = I18N.isZh();
+    const chars = Array.from(String(wordHanzi || "")).filter((c) => /[\u4e00-\u9fff]/.test(c));
+    if (!chars.length) {
+      container.innerHTML = "";
+      return;
+    }
+    const strokeDb = await this.loadStrokeData();
+    let activeIdx = 0;
+    let animRaf = null;
+    let animTimer = null;
+
+    const PAD = 220;
+    const S = PAD / 1024;
+    const TOP_PX = 900 * S;
+
+    const stopAnim = () => {
+      if (animRaf) { cancelAnimationFrame(animRaf); animRaf = null; }
+      if (animTimer) { clearTimeout(animTimer); animTimer = null; }
+    };
+
+    const renderCharPad = () => {
+      stopAnim();
+      const ch = chars[activeIdx];
+      const sd = strokeDb[ch] || null;
+      const hasData = Boolean(sd && Array.isArray(sd.s) && sd.s.length > 0);
+      const userStrokes = [];
+      let showGuide = true;
+
+      container.innerHTML = `
+        <div class="srs-stroke-box">
+          ${
+            chars.length > 1
+              ? `<div class="srs-char-tabs">
+                   ${chars.map((c, i) => `<button type="button" class="srs-char-tab ${i === activeIdx ? "active" : ""}" data-srs-ch="${i}">${Components.esc(c)}</button>`).join("")}
+                 </div>`
+              : ""
+          }
+          <div style="font-size:12.5px; color:var(--text-muted); font-weight:600">
+            <strong style="font-family:var(--font-zh); font-size:16px; color:var(--text-main)">${Components.esc(ch)}</strong>
+            · ${hasData ? `${sd.s.length} ${isZh ? "笔" : "nét chuẩn"}` : (isZh ? "自由书写" : "Viết tự do")}
+            · <span id="srs-tz-cnt">0/${hasData ? sd.s.length : "?"}</span>
+          </div>
+
+          <div class="srs-tz-wrap">
+            <div class="tianzige-grid"></div>
+            ${hasData ? `<canvas id="srs-anim-cv" width="${PAD}" height="${PAD}"></canvas>` : `<div class="tianzige-guide" id="srs-fb-guide" style="font-size:150px">${Components.esc(ch)}</div>`}
+            <canvas id="srs-draw-cv" class="srs-draw-cv" width="${PAD}" height="${PAD}"></canvas>
+          </div>
+
+          <div class="row center" style="flex-wrap:wrap; gap:6px">
+            ${hasData ? `<button type="button" class="btn btn-secondary btn-sm" id="srs-btn-anim" style="min-height:32px; padding:4px 10px; font-size:12px">▶ ${isZh ? "看笔顺" : "Xem nét mẫu"}</button>` : ""}
+            <button type="button" class="btn btn-soft btn-sm" id="srs-btn-guide" style="min-height:32px; padding:4px 10px; font-size:12px">${isZh ? "隐藏底字" : "Ẩn bóng chữ"}</button>
+            <button type="button" class="btn btn-soft btn-sm" id="srs-btn-undo" style="min-height:32px; padding:4px 10px; font-size:12px">↩</button>
+            <button type="button" class="btn btn-soft btn-sm" id="srs-btn-clear" style="min-height:32px; padding:4px 10px; font-size:12px">↺ ${Components.esc(I18N.t("reset_btn"))}</button>
+          </div>
+
+          ${
+            meta.radicals || meta.mnemonic_vi || meta.mnemonic_zh
+              ? `<div class="mnem-box" style="width:100%">
+                   ${!isZh && meta.radicals ? `<div class="mnem-rad">🧩 ${Components.esc(meta.radicals)}</div>` : ""}
+                   ${isZh ? (meta.mnemonic_zh ? `<div class="mnem-tip">💡 ${Components.esc(meta.mnemonic_zh)}</div>` : "") : (meta.mnemonic_vi ? `<div class="mnem-tip">💡 ${Components.esc(meta.mnemonic_vi)}</div>` : "")}
+                 </div>`
+              : ""
+          }
+        </div>
+      `;
+
+      container.querySelectorAll("[data-srs-ch]").forEach((b) => {
+        b.addEventListener("click", () => { activeIdx = Number(b.dataset.srsCh); renderCharPad(); });
+      });
+
+      const drawCv = document.getElementById("srs-draw-cv");
+      const ctx = drawCv.getContext("2d");
+      const animCv = document.getElementById("srs-anim-cv");
+      const actx = animCv ? animCv.getContext("2d") : null;
+      const pathObjs = hasData ? sd.s.map((d) => new Path2D(d)) : [];
+      const cntEl = document.getElementById("srs-tz-cnt");
+
+      const drawGuide = () => {
+        if (!actx) return;
+        actx.setTransform(1, 0, 0, 1, 0, 0);
+        actx.clearRect(0, 0, PAD, PAD);
+        if (!showGuide || !hasData) return;
+        actx.save();
+        actx.setTransform(S, 0, 0, -S, 0, TOP_PX);
+        actx.fillStyle = "rgba(163, 82, 98, 0.16)";
+        for (const p of pathObjs) actx.fill(p);
+        actx.restore();
+      };
+
+      const redrawUser = () => {
+        ctx.clearRect(0, 0, PAD, PAD);
+        ctx.strokeStyle = "#2B2326";
+        ctx.lineWidth = 7.5;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        for (const st of userStrokes) {
+          if (!st.length) continue;
+          ctx.beginPath();
+          ctx.moveTo(st[0].x, st[0].y);
+          for (let i = 1; i < st.length; i++) ctx.lineTo(st[i].x, st[i].y);
+          ctx.stroke();
+        }
+        if (cntEl) cntEl.textContent = `${userStrokes.length}/${hasData ? sd.s.length : "?"}`;
+      };
+
+      drawGuide();
+      redrawUser();
+
+      // Freehand drawing events
+      let drawing = false;
+      let cur = [];
+      const getPos = (e) => {
+        const r = drawCv.getBoundingClientRect();
+        const pt = e.touches ? e.touches[0] : e;
+        return { x: ((pt.clientX - r.left) / r.width) * PAD, y: ((pt.clientY - r.top) / r.height) * PAD };
+      };
+      const start = (e) => { e.preventDefault(); stopAnim(); drawGuide(); drawing = true; cur = [getPos(e)]; userStrokes.push(cur); redrawUser(); };
+      const move = (e) => { if (!drawing) return; e.preventDefault(); cur.push(getPos(e)); redrawUser(); };
+      const end = () => { drawing = false; };
+      drawCv.addEventListener("pointerdown", start);
+      drawCv.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", end);
+
+      document.getElementById("srs-btn-guide")?.addEventListener("click", (e) => {
+        showGuide = !showGuide;
+        e.currentTarget.textContent = showGuide ? (isZh ? "隐藏底字" : "Ẩn bóng chữ") : (isZh ? "显示底字" : "Hiện bóng chữ");
+        if (actx) drawGuide();
+        else { const g = document.getElementById("srs-fb-guide"); if (g) g.style.opacity = showGuide ? "0.22" : "0"; }
+      });
+      document.getElementById("srs-btn-undo")?.addEventListener("click", () => { userStrokes.pop(); redrawUser(); });
+      document.getElementById("srs-btn-clear")?.addEventListener("click", () => { userStrokes.length = 0; stopAnim(); drawGuide(); redrawUser(); });
+
+      document.getElementById("srs-btn-anim")?.addEventListener("click", () => {
+        if (!hasData || !actx) return;
+        stopAnim();
+        const buildDense = (mRaw) => {
+          if (!mRaw || mRaw.length < 2) return [{ x: 460, y: 460 }, { x: 540, y: 420 }];
+          const d = [];
+          for (let i = 0; i < mRaw.length - 1; i++) {
+            const p0 = mRaw[i], p1 = mRaw[i + 1];
+            const steps = Math.max(1, Math.ceil(Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) / 8));
+            for (let k = 0; k < steps; k++) d.push({ x: p0[0] + (p1[0] - p0[0]) * (k / steps), y: p0[1] + (p1[1] - p0[1]) * (k / steps) });
+          }
+          d.push({ x: mRaw[mRaw.length - 1][0], y: mRaw[mRaw.length - 1][1] });
+          return d;
+        };
+        let step = 0;
+        const runStep = () => {
+          if (step >= sd.s.length) {
+            animTimer = setTimeout(() => drawGuide(), 900);
+            return;
+          }
+          const dense = buildDense(sd.m[step]);
+          const dur = Math.max(380, Math.min(900, dense.length * 10));
+          const t0 = performance.now();
+          const tick = (now) => {
+            const prog = Math.min(1, (now - t0) / dur);
+            actx.setTransform(1, 0, 0, 1, 0, 0);
+            actx.clearRect(0, 0, PAD, PAD);
+            actx.save();
+            actx.setTransform(S, 0, 0, -S, 0, TOP_PX);
+            actx.fillStyle = "rgba(163, 82, 98, 0.14)";
+            for (const p of pathObjs) actx.fill(p);
+            actx.fillStyle = "#2B2326";
+            for (let j = 0; j < step; j++) actx.fill(pathObjs[j]);
+            if (prog >= 0.995) {
+              actx.fill(pathObjs[step]);
+            } else {
+              const maxK = Math.max(1, Math.round(prog * (dense.length - 1)));
+              actx.save();
+              actx.clip(pathObjs[step]);
+              actx.beginPath();
+              actx.moveTo(dense[0].x, dense[0].y);
+              for (let k = 1; k <= maxK; k++) actx.lineTo(dense[k].x, dense[k].y);
+              actx.strokeStyle = "#A35262";
+              actx.lineWidth = 122;
+              actx.lineCap = "butt";
+              actx.lineJoin = "round";
+              actx.stroke();
+              actx.restore();
+            }
+            actx.restore();
+            if (prog < 1) animRaf = requestAnimationFrame(tick);
+            else { step++; animTimer = setTimeout(runStep, 180); }
+          };
+          animRaf = requestAnimationFrame(tick);
+        };
+        runStep();
+      });
+    };
+
+    renderCharPad();
   },
 };

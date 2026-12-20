@@ -13,7 +13,7 @@
 
   function loadBundle() {
     if (!bundlePromise) {
-      bundlePromise = fetch("./static/data/bundle.json?v=31")
+      bundlePromise = fetch("./static/data/bundle.json?v=32")
         .then((r) => {
           if (!r.ok) throw new Error("Không tải được dữ liệu tĩnh HánXuôi.");
           return r.json();
@@ -446,6 +446,8 @@
       let items = [];
       let dyn = [];
       let workbookAudio = [];
+      let workbookReading = [];
+      let workbookWriting = [];
       const unitsList = bundle.hsk4_overview.units.map((u) => ({ unit_no: u.unit_no, title_zh: u.title_zh, title_vi: u.title_vi, pinyin: u.pinyin }));
       for (const u of unitsList) {
         if (unitFilter > 0 && u.unit_no !== unitFilter) continue;
@@ -455,14 +457,26 @@
         if (sk === "listening" && det.texts && det.texts.workbook_audio) {
           det.texts.workbook_audio.forEach((tr) => workbookAudio.push({ unit_no: u.unit_no, unit_title_zh: u.title_zh, unit_title_vi: u.title_vi, ...tr }));
         }
-        if (sk === "writing" && dyn.length < 12) dyn.push(...(det.stroke_chars || []).slice(0, 4));
+        if (sk === "reading" && det.texts && det.texts.workbook_reading) {
+          workbookReading.push({ unit_no: u.unit_no, unit_title_zh: u.title_zh, unit_title_vi: u.title_vi, ...det.texts.workbook_reading });
+        }
+        if (sk === "writing") {
+          dyn.push(...(det.stroke_chars || []));
+          if (det.texts && det.texts.workbook_writing) {
+            workbookWriting.push({ unit_no: u.unit_no, unit_title_zh: u.title_zh, unit_title_vi: u.title_vi, ...det.texts.workbook_writing });
+          }
+        }
         if (sk === "speaking" && det.texts) {
           (det.texts.dialogues || []).forEach((dl) => dyn.push({ kind: "dialogue", unit_no: u.unit_no, unit_title_zh: u.title_zh, unit_title_vi: u.title_vi, ...dl }));
           (det.texts.passages || []).forEach((ps) => dyn.push({ kind: "passage", unit_no: u.unit_no, unit_title_zh: u.title_zh, unit_title_vi: u.title_vi, ...ps }));
         }
       }
+      if (sk === "writing" && dyn.length > 60) {
+        const seenCh = new Set();
+        dyn = dyn.filter((c) => (seenCh.has(c.hanzi) ? false : (seenCh.add(c.hanzi), true))).slice(0, 60);
+      }
       const dn = items.filter((it) => it.completed).length;
-      return { skill: sk, unit_no: unitFilter, units: unitsList, items, dynamic_drills: dyn, workbook_audio: workbookAudio, stats: { total_items: items.length, completed_items: dn, pct: Math.round((dn / Math.max(1, items.length)) * 100) } };
+      return { skill: sk, unit_no: unitFilter, units: unitsList, items, dynamic_drills: dyn, workbook_audio: workbookAudio, workbook_reading: workbookReading, workbook_writing: workbookWriting, stats: { total_items: items.length, completed_items: dn, pct: Math.round((dn / Math.max(1, items.length)) * 100) } };
     }
     if (p === "/api/hsk4/vocab") {
       const qTxt = (q.get("q") || "").trim().toLowerCase();
@@ -483,7 +497,12 @@
       const vid = Number(p.split("/")[4]);
       const v = bundle.hsk4_vocab.find((x) => x.id === vid);
       if (v && !st.srsCards.some((c) => c.item_type === "hsk_vocab" && c.item_id === vid)) {
-        st.srsCards.push({ id: Date.now(), item_type: "hsk_vocab", item_id: vid, hanzi: v.hanzi, pinyin: v.pinyin, tone_numbers: v.tone_numbers, han_viet: v.han_viet, meaning_vi: v.meaning_vi, lapses: 0, mnemonics: [] });
+        st.srsCards.push({
+          id: Date.now(), item_type: "hsk_vocab", item_id: vid, hanzi: v.hanzi, pinyin: v.pinyin,
+          tone_numbers: v.tone_numbers, han_viet: v.han_viet, meaning_vi: v.meaning_vi,
+          radicals: v.radicals || "", mnemonic_vi: v.mnemonic_vi || "", mnemonic_zh: v.mnemonic_zh || "",
+          lapses: 0, mnemonics: v.mnemonic_vi ? [{ kind: "Giáo trình HSK 4", content: v.mnemonic_vi }] : [],
+        });
         saveState(st);
       }
       return { ok: true, vocab_id: vid, hanzi: v ? v.hanzi : "" };
@@ -547,8 +566,20 @@
     }
     if (p === "/api/reviews/due") {
       const onlyMistakes = q.get("mistakes") === "1";
-      const cards = onlyMistakes ? st.srsCards.filter((c) => c.lapses > 0) : st.srsCards;
-      return { cards, mistakes_count: st.srsCards.filter((c) => c.lapses > 0).length };
+      const vByHz = new Map();
+      (bundle.hsk4_vocab || []).forEach((v) => { if (v.is_core || !vByHz.has(v.hanzi)) vByHz.set(v.hanzi, v); });
+      const enriched = st.srsCards.map((c) => {
+        const hit = vByHz.get(c.hanzi);
+        if (!hit) return c;
+        return {
+          ...c,
+          radicals: c.radicals || hit.radicals || "",
+          mnemonic_vi: c.mnemonic_vi || hit.mnemonic_vi || "",
+          mnemonic_zh: c.mnemonic_zh || hit.mnemonic_zh || "",
+        };
+      });
+      const cards = onlyMistakes ? enriched.filter((c) => c.lapses > 0) : enriched;
+      return { cards, mistakes_count: enriched.filter((c) => c.lapses > 0).length };
     }
     if (p === "/api/reviews/answer" && method === "POST") {
       const c = st.srsCards.find((x) => x.id === body.card_id);

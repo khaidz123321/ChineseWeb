@@ -2605,3 +2605,224 @@ details.clean-details summary::-webkit-details-marker { display: none; }
   .pic-options { grid-template-columns: 1fr; }
   .zh-hero { font-size: 50px; }
 }
+
+/* ============================================================
+   Radical Breakdown, Mnemonics, Official WB R/W, TB Drills & SRS Stroke Pad
+   ============================================================ */
+.mnem-box {
+  margin-top: 8px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: var(--primary-soft);
+  border: 1px solid var(--border);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-main);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.mnem-rad {
+  font-weight: 700;
+  color: #8A3D4C;
+  font-family: var(--font-ui);
+}
+.mnem-tip {
+  color: var(--text-muted);
+}
+
+.wb-wordbank {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  border: 1px dashed var(--border-strong);
+  margin-bottom: 10px;
+}
+.wb-bank-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  font-family: var(--font-zh);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+.wb-bank-pill strong {
+  color: #8A3D4C;
+  font-family: var(--font-ui);
+  margin-right: 4px;
+}
+
+.wb-choice-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.wb-choice-btn {
+  padding: 5px 11px;
+  min-height: 32px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-main);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.wb-choice-btn:hover { border-color: var(--primary); background: var(--primary-soft); }
+.wb-choice-btn.picked { background: var(--primary); color: #fff; border-color: var(--primary); }
+.wb-choice-btn.is-right { background: #E3F3EB; color: #1E5B43; border-color: #2E6F57; }
+.wb-choice-btn.is-wrong { background: #FBE6E8; color: #8A2C3C; border-color: #B84255; }
+
+.wb-passage-box {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--bg-canvas);
+  border-left: 3px solid var(--primary);
+  font-family: var(--font-zh);
+  font-size: 17px;
+  line-height: 1.75;
+  margin-bottom: 10px;
+}
+
+.wb-order-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.wb-tile-btn {
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  font-family: var(--font-zh);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-main);
+  cursor: pointer;
+}
+.wb-tile-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-soft); }
+.wb-tile-btn:disabled { opacity: 0.35; cursor: default; }
+
+.wb-order-answer {
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  font-family: var(--font-zh);
+  font-size: 17px;
+  font-weight: 600;
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.wb-pic-card {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border);
+  align-items: start;
+}
+.wb-pic-card img {
+  width: 100%;
+  max-height: 150px;
+  object-fit: contain;
+  background: #fff;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  padding: 4px;
+}
+@media (max-width: 640px) {
+  .wb-pic-card { grid-template-columns: 1fr; }
+}
+
+.tb-drill-block {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+}
+
+/* Inline Stroke-Order Writer inside Ôn tập (SRS) */
+.srs-stroke-box {
+  width: 100%;
+  margin-top: 10px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.srs-tz-wrap {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  border-radius: 14px;
+  border: 2px solid var(--primary);
+  background: #fff;
+  overflow: hidden;
+  touch-action: none;
+}
+.srs-tz-wrap .tianzige-grid,
+.srs-tz-wrap canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.srs-tz-wrap canvas.srs-draw-cv { cursor: crosshair; }
+.srs-char-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.srs-char-tab {
+  min-width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-surface);
+  font-family: var(--font-zh);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-main);
+  cursor: pointer;
+}
+.srs-char-tab.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+.stroke-chars-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  max-height: 168px;
+  overflow-y: auto;
+  padding: 6px;
+  border-radius: 12px;
+  background: var(--bg-canvas);
+  border: 1px solid var(--border);
+  width: 100%;
+}
+

@@ -1277,14 +1277,29 @@ async function renderReviewPage() {
                      <button type="button" class="btn btn-soft btn-sm" data-speak-text="${Components.esc(card.hanzi)}">${Icons.speaker} ${Components.esc(I18N.t("listen_btn"))}</button>
                    </div>
 
+                   <div style="width:100%; max-width:440px">
+                     <button type="button" class="btn btn-secondary btn-sm" id="btn-srs-toggle-stroke" style="margin:0 auto">
+                       ✍️ ${I18N.isZh() ? "按笔顺练习书写" : "Tập viết theo nét chữ (田字格)"}
+                     </button>
+                     <div id="srs-stroke-mount" style="display:none; width:100%"></div>
+                   </div>
+
                    ${
                      !State.reviewFlipped
                        ? `<button type="button" class="btn btn-primary btn-lg" id="btn-flip-srs">${Components.esc(I18N.t("flip_card"))}</button>`
                        : `<div class="stack-md center" style="width:100%">
                             <div class="py-text" style="font-size:20px">${Components.renderTonePinyin(card.pinyin, card.tone_numbers)}</div>
-                            <div style="font-size:22px; font-weight:800">${Components.esc(card.meaning_vi)}</div>
-                            <span class="pill">${Components.esc(card.han_viet)}</span>
-                            ${(card.mnemonics || [])[0] ? `<div class="mnemonic-chip">💡 ${Components.esc(card.mnemonics[0].content)}</div>` : ""}
+                            ${!I18N.isZh() ? `<div style="font-size:22px; font-weight:800">${Components.esc(card.meaning_vi)}</div><span class="pill">${Components.esc(card.han_viet)}</span>` : ""}
+                            ${
+                              card.radicals || card.mnemonic_vi || card.mnemonic_zh
+                                ? `<div class="mnem-box" style="width:100%; max-width:460px">
+                                     ${!I18N.isZh() && card.radicals ? `<div class="mnem-rad">🧩 ${Components.esc(card.radicals)}</div>` : ""}
+                                     ${I18N.isZh() ? (card.mnemonic_zh ? `<div class="mnem-tip">💡 ${Components.esc(card.mnemonic_zh)}</div>` : "") : (card.mnemonic_vi ? `<div class="mnem-tip">💡 ${Components.esc(card.mnemonic_vi)}</div>` : "")}
+                                   </div>`
+                                : (card.mnemonics || [])[0]
+                                  ? `<div class="mnemonic-chip">💡 ${Components.esc(card.mnemonics[0].content)}</div>`
+                                  : ""
+                            }
                             <div class="row center" style="padding-top:8px">
                               <button type="button" class="btn btn-soft btn-sm" data-srs-rate="1">${Components.esc(I18N.t("rate_1"))}</button>
                               <button type="button" class="btn btn-secondary btn-sm" data-srs-rate="2">${Components.esc(I18N.t("rate_2"))}</button>
@@ -1301,6 +1316,24 @@ async function renderReviewPage() {
       main.querySelectorAll("[data-rev-mode]").forEach((btn) => {
         btn.addEventListener("click", () => { State.reviewMode = btn.dataset.revMode; renderReviewPage(); });
       });
+
+      const strokeBtn = document.getElementById("btn-srs-toggle-stroke");
+      const strokeMount = document.getElementById("srs-stroke-mount");
+      if (strokeBtn && strokeMount && card) {
+        let mounted = false;
+        strokeBtn.addEventListener("click", async () => {
+          const open = strokeMount.style.display === "none";
+          strokeMount.style.display = open ? "block" : "none";
+          if (open && !mounted && typeof HSK4 !== "undefined" && HSK4.mountInlineStrokePad) {
+            mounted = true;
+            await HSK4.mountInlineStrokePad(strokeMount, card.hanzi, {
+              radicals: card.radicals || "",
+              mnemonic_vi: card.mnemonic_vi || "",
+              mnemonic_zh: card.mnemonic_zh || "",
+            });
+          }
+        });
+      }
 
       document.getElementById("btn-flip-srs")?.addEventListener("click", () => {
         State.reviewFlipped = true; AudioEngine.speak(card.hanzi); drawCard();

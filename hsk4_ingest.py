@@ -10,7 +10,10 @@ import re
 from db import get_conn, init_db
 from hsk4_bank import UNIFIED_CHAPTER_SKILLS
 from hsk4_grammar_full import EXTRA_TEXTBOOK_WORDS, HSK4_FULL_GRAMMAR, TEXTBOOK_CORE_VOCAB
+from hsk4_mnemonics import CORE_MNEMONICS
+from hsk4_tb_drills import TB_COMPARE_DRILLS, TB_CULTURE, TB_EXTENSION_DRILLS
 from hsk4_texts import BOOK_UNIT_TEXTS
+from hsk4_wb_rw import WB_READING_WRITING
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 HSK_JSON = os.path.join(BASE_DIR, "data", "complete-hsk.min.json")
@@ -1234,6 +1237,12 @@ def ingest_hsk4_curriculum(db_path: str | None = None, force: bool = False) -> d
         and bool(u2_wb[2].get("questions"))
         and (u2_wb[1]["questions"][0].get("type") == "mcq")
         and (len(u1_dls[1].get("questions") or []) >= 2)
+        and bool(u1_tx.get("workbook_reading"))
+        and bool(u1_tx.get("workbook_writing"))
+        and bool(u1_tx.get("tb_compare"))
+        and bool(u1_tx.get("tb_extension"))
+        and "七夕" in ((u1_tx.get("culture") or {}).get("title_zh") or "")
+        and conn.execute("SELECT COUNT(*) AS c FROM hsk_vocab WHERE is_core = 1 AND mnemonic_vi != ''").fetchone()["c"] >= 315
     )
     if (
         existing_vocab > 0
@@ -1374,16 +1383,19 @@ def ingest_hsk4_curriculum(db_path: str | None = None, force: bool = False) -> d
             unit_no = 0
             unit_title = f"Nền tảng HSK {lvl_ref}"
 
+        mn = CORE_MNEMONICS.get(hanzi) or {}
         cur.execute(
             """
             INSERT OR REPLACE INTO hsk_vocab (
                 hanzi, traditional, pinyin, tone_numbers, han_viet, meaning_vi, meaning_en,
-                pos, radical, frequency, hsk2_level, hsk3_level, unit_no, unit_title, is_core
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                pos, radical, frequency, hsk2_level, hsk3_level, unit_no, unit_title, is_core,
+                radicals, mnemonic_vi, mnemonic_zh
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 hanzi, trad, pinyin, tones, han_viet, meaning_vi, en_meanings,
                 pos_label, radical, freq, h2, h3, unit_no, unit_title, is_core,
+                mn.get("radicals", ""), mn.get("vi", ""), mn.get("zh", ""),
             ),
         )
         inserted_vocab += 1
@@ -1394,24 +1406,36 @@ def ingest_hsk4_curriculum(db_path: str | None = None, force: bool = False) -> d
             continue
         u_no, u_title = hsk4_unit_map.get(hanzi, (1, unit_title_by_no[1]))
         hv_val = compose_han_viet(hanzi, xue_by_word.get(hanzi) or {}) or e_hv.upper()
+        mn = CORE_MNEMONICS.get(hanzi) or {}
         cur.execute(
             """
             INSERT OR REPLACE INTO hsk_vocab (
                 hanzi, traditional, pinyin, tone_numbers, han_viet, meaning_vi, meaning_en,
-                pos, radical, frequency, hsk2_level, hsk3_level, unit_no, unit_title, is_core
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                pos, radical, frequency, hsk2_level, hsk3_level, unit_no, unit_title, is_core,
+                radicals, mnemonic_vi, mnemonic_zh
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 hanzi, hanzi, e_py, e_tones.replace(" ", ","), hv_val, e_vi, "",
                 POS_VI.get(e_pos, e_pos), e_rad, 3500, 4, 4, u_no, u_title,
                 1 if hanzi in core_vocab_set else 0,
+                mn.get("radicals", ""), mn.get("vi", ""), mn.get("zh", ""),
             ),
         )
         inserted_vocab += 1
 
-    # Seed 10 Book Units (Giáo trình chuẩn HSK 4 Tập 1) including 50 Bài khóa, 热身, 词语搭配 & 文化
+    # Seed 10 Book Units (Giáo trình chuẩn HSK 4 Tập 1) including 50 Bài khóa, 热身, 词语搭配,
+    # official Workbook Reading/Writing (Q23-50), official Textbook 比一比/扩展 drills & verbatim 文化!
     for u in BOOK_UNITS_DATA:
-        unit_texts = BOOK_UNIT_TEXTS.get(u["unit_no"], {"dialogues": [], "passages": []})
+        uno = u["unit_no"]
+        unit_texts = dict(BOOK_UNIT_TEXTS.get(uno, {"dialogues": [], "passages": []}))
+        rw = WB_READING_WRITING.get(uno) or {}
+        unit_texts["workbook_reading"] = rw.get("reading", {})
+        unit_texts["workbook_writing"] = rw.get("writing", {})
+        unit_texts["tb_compare"] = TB_COMPARE_DRILLS.get(uno, {})
+        unit_texts["tb_extension"] = TB_EXTENSION_DRILLS.get(uno, {})
+        if uno in TB_CULTURE:
+            unit_texts["culture"] = TB_CULTURE[uno]
         cur.execute(
             """
             INSERT OR REPLACE INTO book_units (
@@ -1420,7 +1444,7 @@ def ingest_hsk4_curriculum(db_path: str | None = None, force: bool = False) -> d
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
-                u["unit_no"], u["title_zh"], u["title_vi"], u["pinyin"],
+                uno, u["title_zh"], u["title_vi"], u["pinyin"],
                 u["summary_vi"], u["summary_zh"], u["illustration_key"],
                 TEXTBOOK_URL,
                 json.dumps(u["practice"], ensure_ascii=False),
