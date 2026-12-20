@@ -20,6 +20,52 @@ const SKILL_META = {
   },
 };
 
+const ProgressStore = {
+  KEY: "hanxuoi_item_progress_v1",
+  _cache: null,
+  _load() {
+    if (this._cache) return this._cache;
+    try {
+      const raw = localStorage.getItem(this.KEY);
+      this._cache = raw ? JSON.parse(raw) : {};
+    } catch (_) {
+      this._cache = {};
+    }
+    return this._cache;
+  },
+  _save() {
+    try { localStorage.setItem(this.KEY, JSON.stringify(this._cache || {})); } catch (_) {}
+  },
+  get(ns, key, fallback = null) {
+    const db = this._load();
+    return db[ns] && Object.prototype.hasOwnProperty.call(db[ns], key) ? db[ns][key] : fallback;
+  },
+  set(ns, key, val) {
+    const db = this._load();
+    if (!db[ns]) db[ns] = {};
+    db[ns][key] = val;
+    this._save();
+  },
+  del(ns, key) {
+    const db = this._load();
+    if (db[ns] && Object.prototype.hasOwnProperty.call(db[ns], key)) {
+      delete db[ns][key];
+      this._save();
+    }
+  },
+  clearPrefix(ns, prefix) {
+    const db = this._load();
+    if (!db[ns]) return;
+    Object.keys(db[ns]).forEach((k) => { if (k.startsWith(prefix)) delete db[ns][k]; });
+    this._save();
+  },
+  countPrefix(ns, prefix) {
+    const db = this._load();
+    if (!db[ns]) return 0;
+    return Object.keys(db[ns]).filter((k) => k.startsWith(prefix)).length;
+  },
+};
+
 const HSK4State = {
   activeSkill: "listening",
   skillSubMode: "exam",
@@ -361,6 +407,8 @@ const HSK4Views = {
       const orderRight = pairs.map((_, i) => (i * 3 + 2) % Math.max(1, pairs.length));
       // Ensure permutation is bijective for length 4 ([2, 1, 0, 3])
       const perm = pairs.length === 4 ? [2, 0, 3, 1] : pairs.map((_, i) => (i + 1) % pairs.length);
+      const savedWm = ProgressStore.get("warmup", String(data.unit.unit_no), null);
+      if (savedWm && typeof savedWm === "object") HSK4State.warmupMatched = { ...savedWm };
       const matched = HSK4State.warmupMatched || {};
       const selIdx = HSK4State.warmupSelectedWord;
       const doneCount = Object.keys(matched).length;
@@ -444,6 +492,7 @@ const HSK4Views = {
       document.getElementById("btn-warmup-reset")?.addEventListener("click", () => {
         HSK4State.warmupSelectedWord = null;
         HSK4State.warmupMatched = {};
+        ProgressStore.del("warmup", String(data.unit.unit_no));
         this.renderUnitTextsTab(body, data);
       });
       body.querySelectorAll("[data-wm-word]").forEach((btn) => {
@@ -467,6 +516,7 @@ const HSK4Views = {
           if (HSK4State.warmupSelectedWord === ci) {
             HSK4State.warmupMatched[ci] = true;
             HSK4State.warmupSelectedWord = null;
+            ProgressStore.set("warmup", String(data.unit.unit_no), { ...HSK4State.warmupMatched });
             AudioEngine.chime("ok");
             this.renderUnitTextsTab(body, data);
           } else {
@@ -740,22 +790,34 @@ const HSK4Views = {
       const ansIdx = Number(box.dataset.kqaAns);
       const qObj = questions[qi] || {};
       const msg = box.querySelector(".kqa-msg");
+      const kqaKey = `${data.unit.unit_no}-${idx}-${qi}`;
+
+      const paintKqa = (picked, silent = false) => {
+        box.querySelectorAll("[data-kqa-opt]").forEach((b) => {
+          b.classList.remove("is-right", "is-wrong");
+          if (Number(b.dataset.kqaOpt) === picked) b.classList.add(picked === ansIdx ? "is-right" : "is-wrong");
+        });
+        const ok = picked === ansIdx;
+        if (!silent) AudioEngine.chime(ok ? "ok" : "retry");
+        if (msg) {
+          msg.style.display = "block";
+          msg.style.color = ok ? "var(--sage)" : "var(--primary)";
+          const ansZh = (qObj.options_zh || [])[ansIdx] || "";
+          const ansVi = !isZh && (qObj.options_vi || [])[ansIdx] ? ` (${qObj.options_vi[ansIdx]})` : "";
+          msg.textContent = ok
+            ? (isZh ? `✓ 回答正确！${ansZh}` : `✓ Chính xác! ${ansZh}${ansVi}`)
+            : (isZh ? "✕ 还不太对，再看看上面的课文吧。" : `✕ Chưa đúng — xem lại bài khóa phía trên nhé.`);
+        }
+      };
+
+      const savedPick = ProgressStore.get("kewen_qa", kqaKey, null);
+      if (savedPick !== null && savedPick !== undefined) paintKqa(Number(savedPick), true);
+
       box.querySelectorAll("[data-kqa-opt]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const picked = Number(btn.dataset.kqaOpt);
-          box.querySelectorAll("[data-kqa-opt]").forEach((b) => b.classList.remove("is-right", "is-wrong"));
-          const ok = picked === ansIdx;
-          btn.classList.add(ok ? "is-right" : "is-wrong");
-          AudioEngine.chime(ok ? "ok" : "retry");
-          if (msg) {
-            msg.style.display = "block";
-            msg.style.color = ok ? "var(--sage)" : "var(--primary)";
-            const ansZh = (qObj.options_zh || [])[ansIdx] || "";
-            const ansVi = !isZh && (qObj.options_vi || [])[ansIdx] ? ` (${qObj.options_vi[ansIdx]})` : "";
-            msg.textContent = ok
-              ? (isZh ? `✓ 回答正确！${ansZh}` : `✓ Chính xác! ${ansZh}${ansVi}`)
-              : (isZh ? "✕ 还不太对，再看看上面的课文吧。" : `✕ Chưa đúng — xem lại bài khóa phía trên nhé.`);
-          }
+          ProgressStore.set("kewen_qa", kqaKey, picked);
+          paintKqa(picked, false);
         });
       });
     });
@@ -1286,9 +1348,13 @@ const HSK4Views = {
           });
           return;
         }
+        const qKey = `${trKey}-${it.dataset.qi}`;
+        const saved = ProgressStore.get("wbl", qKey, null);
+        if (saved !== null && saved !== undefined) paintItem(it, saved);
         it.querySelectorAll(".wb-opt-btn").forEach((btn) => {
           btn.addEventListener("click", () => {
             const val = btn.dataset.val;
+            ProgressStore.set("wbl", qKey, val);
             paintItem(it, val);
             updateScore();
             const ok = val === it.dataset.ans;
@@ -1309,6 +1375,7 @@ const HSK4Views = {
       });
 
       quizEl.querySelector(`[data-wb-reset="${trKey}"]`)?.addEventListener("click", () => {
+        ProgressStore.clearPrefix("wbl", `${trKey}-`);
         items.forEach((it) => {
           delete it.dataset.picked;
           it.querySelectorAll(".wb-opt-btn").forEach((b) => b.classList.remove("is-correct", "is-wrong"));
@@ -1485,7 +1552,7 @@ const HSK4Views = {
                                <span class="gp-cue">（${Components.esc(it.cue)}）</span>
                              </div>
                              <div class="gp-input-row">
-                               <input type="text" class="gp-input" placeholder="${isZh ? "在此输入你的句子…" : "Tự viết câu hoàn chỉnh tại đây…"}" />
+                               <input type="text" class="gp-input" data-gp-key="${Components.esc(`${g.unit_no || 0}-${g.pattern}-${ii}`)}" placeholder="${isZh ? "在此输入你的句子…" : "Tự viết câu hoàn chỉnh tại đây…"}" />
                                <button type="button" class="btn btn-soft btn-sm" data-gp-toggle="${gi}-${ii}">${isZh ? "参考答案" : "Gợi ý"}</button>
                              </div>
                              <div class="gp-sample" id="gp-sample-${gi}-${ii}" style="display:none">
@@ -1537,24 +1604,42 @@ const HSK4Views = {
         btn.textContent = show ? (isZh ? "收起" : "Ẩn gợi ý") : (isZh ? "参考答案" : "Gợi ý");
       });
     });
+    container.querySelectorAll("[data-gp-key]").forEach((inp) => {
+      const k = inp.dataset.gpKey;
+      const saved = ProgressStore.get("grammar_pr", k, "");
+      if (saved) inp.value = saved;
+      inp.addEventListener("input", () => {
+        if (inp.value) ProgressStore.set("grammar_pr", k, inp.value);
+        else ProgressStore.del("grammar_pr", k);
+      });
+    });
     container.querySelectorAll("[data-gquiz-idx]").forEach((box) => {
       const g = grammarList[Number(box.dataset.gquizIdx)];
       if (!g || !g.quiz) return;
       const qz = g.quiz;
       const fb = box.querySelector(".gq-feedback");
+      const qKey = `${g.unit_no || 0}-${g.pattern}`;
+      const paintGq = (picked, silent = false) => {
+        box.querySelectorAll("[data-gq-opt]").forEach((b) => {
+          b.classList.remove("is-right", "is-wrong");
+          if (Number(b.dataset.gqOpt) === picked) b.classList.add(picked === Number(qz.answer_idx) ? "is-right" : "is-wrong");
+        });
+        const ok = picked === Number(qz.answer_idx);
+        if (!silent) AudioEngine.chime(ok ? "ok" : "retry");
+        if (fb) {
+          fb.style.display = "block";
+          fb.style.color = ok ? "var(--sage)" : "var(--primary)";
+          const exp = isZh ? (qz.explain_zh || "") : (qz.explain_vi || "");
+          fb.textContent = (ok ? "✓ " : "✕ ") + exp;
+        }
+      };
+      const savedGq = ProgressStore.get("grammar_qz", qKey, null);
+      if (savedGq !== null && savedGq !== undefined) paintGq(Number(savedGq), true);
       box.querySelectorAll("[data-gq-opt]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const picked = Number(btn.dataset.gqOpt);
-          box.querySelectorAll("[data-gq-opt]").forEach((b) => b.classList.remove("is-right", "is-wrong"));
-          const ok = picked === Number(qz.answer_idx);
-          btn.classList.add(ok ? "is-right" : "is-wrong");
-          AudioEngine.chime(ok ? "ok" : "retry");
-          if (fb) {
-            fb.style.display = "block";
-            fb.style.color = ok ? "var(--sage)" : "var(--primary)";
-            const exp = isZh ? (qz.explain_zh || "") : (qz.explain_vi || "");
-            fb.textContent = (ok ? "✓ " : "✕ ") + exp;
-          }
+          ProgressStore.set("grammar_qz", qKey, picked);
+          paintGq(picked, false);
         });
       });
     });
@@ -1572,10 +1657,10 @@ const HSK4Views = {
         ${words
           .map(
             (w) => `
-            <article class="vocab-card">
+            <article class="vocab-card vocab-card-clean">
               <div>
                 <div class="row-between">
-                  <span class="vocab-zh">${Components.esc(w.hanzi)}</span>
+                  <button type="button" class="vocab-zh-btn" data-open-cb="${Components.esc(w.hanzi)}" data-cb-py="${Components.esc(w.pinyin || "")}" data-cb-vi="${Components.esc(w.meaning_vi || "")}" title="${isZh ? "点击查看部件拆解" : "Nhấn xem giải thích bộ thủ"}">${Components.esc(w.hanzi)}</button>
                   <button type="button" class="btn btn-soft btn-icon" style="width:36px;height:36px;min-height:36px" data-speak-text="${Components.esc(w.hanzi)}">${Icons.speaker}</button>
                 </div>
                 <div class="py-text" style="font-size:15px">${Components.renderTonePinyin(w.pinyin, w.tone_numbers)}</div>
@@ -1584,22 +1669,10 @@ const HSK4Views = {
                   <span class="pill">${Components.esc(I18N.pos(w.pos))}</span>
                   ${isZh && w.radical ? `<span class="pill">部首 ${Components.esc(w.radical)}</span>` : ""}
                 </div>
-                ${!isZh ? `<div style="font-size:14px; font-weight:600">${Components.esc(w.meaning_vi)}</div>` : `<div style="font-size:12.5px; color:var(--text-soft)">选中汉字可翻译</div>`}
-                ${
-                  w.radicals || w.mnemonic_vi || w.mnemonic_zh
-                    ? `<div class="mnem-box">
-                         ${!isZh && w.radicals ? `<div class="mnem-rad">🧩 ${Components.esc(w.radicals)}</div>` : ""}
-                         ${isZh ? (w.mnemonic_zh ? `<div class="mnem-tip">💡 ${Components.esc(w.mnemonic_zh)}</div>` : "") : (w.mnemonic_vi ? `<div class="mnem-tip">💡 ${Components.esc(w.mnemonic_vi)}</div>` : "")}
-                       </div>`
-                    : ""
-                }
-                ${
-                  w.is_core
-                    ? `<button type="button" class="cb-open-btn" data-open-cb="${Components.esc(w.hanzi)}" data-cb-py="${Components.esc(w.pinyin || "")}" data-cb-vi="${Components.esc(w.meaning_vi || "")}">
-                         ${isZh ? "🔍 逐字部件拆解 & 速记" : "🔍 Xem phân tích bộ thủ & từ liên quan"}
-                       </button>`
-                    : ""
-                }
+                ${!isZh ? `<div style="font-size:14px; font-weight:600; line-height:1.45">${Components.esc(w.meaning_vi)}</div>` : `<div style="font-size:12.5px; color:var(--text-soft)">点击汉字查看拆解 · 划选翻译</div>`}
+                <button type="button" class="cb-open-btn" data-open-cb="${Components.esc(w.hanzi)}" data-cb-py="${Components.esc(w.pinyin || "")}" data-cb-vi="${Components.esc(w.meaning_vi || "")}">
+                  ${isZh ? "🧩 部件拆解 & 速记" : "🧩 Giải thích bộ thủ & từ liên quan"}
+                </button>
               </div>
               <div class="row-between" style="padding-top:8px; border-top:1px solid var(--border)">
                 <button type="button" class="btn btn-soft btn-sm" data-quick-note="${Components.esc(w.hanzi)}" data-qn-py="${Components.esc(w.pinyin)}" data-qn-hv="${Components.esc(w.han_viet)}" data-qn-vi="${Components.esc(w.meaning_vi)}" style="min-height:32px; padding:4px 10px; font-size:12px">
@@ -2917,11 +2990,10 @@ const HSK4Views = {
         <div id="tz-score-fb" style="width:100%"></div>
 
         ${
-          ch.source_word || ch.radicals || ch.mnemonic_vi || ch.mnemonic_zh
-            ? `<div class="mnem-box" style="width:100%">
-                 ${ch.source_word ? `<div style="font-size:12px; font-weight:700; color:var(--text-muted)">${isZh ? `所属本课生词：${Components.esc(ch.source_word)}` : `Từ mới bài học: <strong style="font-family:var(--font-zh); font-size:15px">${Components.esc(ch.source_word)}</strong>${ch.source_meaning ? ` · ${Components.esc(ch.source_meaning)}` : ""}`}</div>` : ""}
-                 ${!isZh && ch.radicals ? `<div class="mnem-rad">🧩 ${Components.esc(ch.radicals)}</div>` : ""}
-                 ${isZh ? (ch.mnemonic_zh ? `<div class="mnem-tip">💡 ${Components.esc(ch.mnemonic_zh)}</div>` : "") : (ch.mnemonic_vi ? `<div class="mnem-tip">💡 ${Components.esc(ch.mnemonic_vi)}</div>` : "")}
+          ch.source_word
+            ? `<div class="row-between" style="width:100%; padding:8px 12px; border-radius:12px; background:var(--bg-canvas); border:1px solid var(--border); gap:8px; flex-wrap:wrap">
+                 <div style="font-size:12.5px; color:var(--text-muted)">${isZh ? `所属生词：<strong style="font-family:var(--font-zh); font-size:15px">${Components.esc(ch.source_word)}</strong>` : `Từ mới bài học: <strong style="font-family:var(--font-zh); font-size:15px">${Components.esc(ch.source_word)}</strong>${ch.source_meaning ? ` · ${Components.esc(ch.source_meaning)}` : ""}`}</div>
+                 <button type="button" class="btn btn-soft btn-sm" id="btn-stroke-open-cb" style="min-height:30px; padding:3px 10px; font-size:12px">${isZh ? "🧩 部件拆解" : "🧩 Giải thích bộ thủ"}</button>
                </div>`
             : ""
         }
@@ -2949,6 +3021,9 @@ const HSK4Views = {
     `;
 
     const canvas = document.getElementById("tianzige-canvas");
+    document.getElementById("btn-stroke-open-cb")?.addEventListener("click", () => {
+      if (ch.source_word) this.openCharBreakdownModal(ch.source_word, { meaning_vi: ch.source_meaning || "" });
+    });
     const ctx = canvas.getContext("2d");
     const animCanvas = document.getElementById("tz-anim-canvas");
     const actx = animCanvas ? animCanvas.getContext("2d") : null;
@@ -3435,10 +3510,10 @@ const HSK4Views = {
 
         <div class="vocab-grid">
           ${res.items.map((w) => `
-            <article class="vocab-card">
+            <article class="vocab-card vocab-card-clean">
               <div>
                 <div class="row-between">
-                  <span class="vocab-zh">${Components.esc(w.hanzi)}</span>
+                  <button type="button" class="vocab-zh-btn" data-open-cb="${Components.esc(w.hanzi)}" data-cb-py="${Components.esc(w.pinyin || "")}" data-cb-vi="${Components.esc(w.meaning_vi || "")}" title="${isZh ? "点击查看部件拆解" : "Nhấn xem giải thích bộ thủ"}">${Components.esc(w.hanzi)}</button>
                   <button type="button" class="btn btn-soft btn-icon" style="width:36px;height:36px;min-height:36px" data-speak-text="${Components.esc(w.hanzi)}">${Icons.speaker}</button>
                 </div>
                 <div class="py-text" style="font-size:15px">${Components.renderTonePinyin(w.pinyin, w.tone_numbers)}</div>
@@ -3447,22 +3522,10 @@ const HSK4Views = {
                   <span class="pill">${Components.esc(I18N.pos(w.pos))}</span>
                   ${isZh && w.radical ? `<span class="pill">部首 ${Components.esc(w.radical)}</span>` : ""}
                 </div>
-                ${!isZh ? `<div style="font-size:14.5px; font-weight:600">${Components.esc(w.meaning_vi)}</div>` : `<div style="font-size:12.5px; color:var(--text-soft)">选中汉字可弹出翻译</div>`}
-                ${
-                  w.radicals || w.mnemonic_vi || w.mnemonic_zh
-                    ? `<div class="mnem-box">
-                         ${!isZh && w.radicals ? `<div class="mnem-rad">🧩 ${Components.esc(w.radicals)}</div>` : ""}
-                         ${isZh ? (w.mnemonic_zh ? `<div class="mnem-tip">💡 ${Components.esc(w.mnemonic_zh)}</div>` : "") : (w.mnemonic_vi ? `<div class="mnem-tip">💡 ${Components.esc(w.mnemonic_vi)}</div>` : "")}
-                       </div>`
-                    : ""
-                }
-                ${
-                  w.is_core
-                    ? `<button type="button" class="cb-open-btn" data-open-cb="${Components.esc(w.hanzi)}" data-cb-py="${Components.esc(w.pinyin || "")}" data-cb-vi="${Components.esc(w.meaning_vi || "")}">
-                         ${isZh ? "🔍 逐字部件拆解 & 速记" : "🔍 Xem phân tích bộ thủ & từ liên quan"}
-                       </button>`
-                    : ""
-                }
+                ${!isZh ? `<div style="font-size:14.5px; font-weight:600; line-height:1.45">${Components.esc(w.meaning_vi)}</div>` : `<div style="font-size:12.5px; color:var(--text-soft)">点击汉字查看拆解 · 划选翻译</div>`}
+                <button type="button" class="cb-open-btn" data-open-cb="${Components.esc(w.hanzi)}" data-cb-py="${Components.esc(w.pinyin || "")}" data-cb-vi="${Components.esc(w.meaning_vi || "")}">
+                  ${isZh ? "🧩 部件拆解 & 速记" : "🧩 Giải thích bộ thủ & từ liên quan"}
+                </button>
               </div>
               <div class="row-between" style="padding-top:6px; border-top:1px solid var(--border)">
                 <button type="button" class="btn btn-soft btn-sm" data-quick-note="${Components.esc(w.hanzi)}" data-qn-py="${Components.esc(w.pinyin)}" data-qn-hv="${Components.esc(w.han_viet)}" data-qn-vi="${Components.esc(w.meaning_vi)}" style="min-height:30px; padding:4px 10px; font-size:12px">${Components.esc(I18N.t("add_to_note"))}</button>
@@ -3483,6 +3546,7 @@ const HSK4Views = {
     document.getElementById("hsk-search")?.addEventListener("input", (e) => { clearTimeout(st); st = setTimeout(() => { HSK4State.vocabQuery = e.target.value; HSK4State.vocabPage = 1; this.renderVocabTab(units); }, 250); });
     document.getElementById("hsk-unit-sel")?.addEventListener("change", (e) => { HSK4State.vocabUnit = Number(e.target.value); HSK4State.vocabPage = 1; this.renderVocabTab(units); });
     document.getElementById("hsk-std-sel")?.addEventListener("change", (e) => { const [std, lv] = e.target.value.split(":"); HSK4State.vocabStd = std; HSK4State.vocabLevel = Number(lv); HSK4State.vocabUnit = 0; HSK4State.vocabPage = 1; this.renderVocabTab(units); });
+    body.querySelectorAll("[data-open-cb]").forEach((btn) => btn.addEventListener("click", () => HSK4.openCharBreakdownModal(btn.dataset.openCb, { pinyin: btn.dataset.cbPy || "", meaning_vi: btn.dataset.cbVi || "" })));
     body.querySelectorAll("[data-add-hsk-srs]").forEach((btn) => btn.addEventListener("click", async () => { const r = await API.hsk4AddSrs(Number(btn.dataset.addHskSrs)); btn.disabled = true; btn.classList.remove("btn-secondary"); btn.classList.add("btn-sage"); btn.textContent = I18N.t("in_srs"); toast(`✓ ${r.hanzi}`); }));
     body.querySelectorAll("[data-quick-note]").forEach((btn) => btn.addEventListener("click", async () => { await API.createNote({ hanzi: btn.dataset.quickNote, pinyin: btn.dataset.qnPy, han_viet: btn.dataset.qnHv, meaning_vi: btn.dataset.qnVi, tag: "HSK 4" }); btn.disabled = true; btn.textContent = "✓"; toast(`✓ ${btn.dataset.quickNote}`); }));
     document.getElementById("btn-vp-prev")?.addEventListener("click", () => { if (HSK4State.vocabPage > 1) { HSK4State.vocabPage--; this.renderVocabTab(units); } });
@@ -3538,6 +3602,7 @@ const HSK4Views = {
     let html = "";
     if (lx2 && lx2.groups && lx2.groups.length) {
       const totalLx = lx2.groups.reduce((s, g) => s + (g.items || []).length, 0);
+      const doneLx = ProgressStore.countPrefix("lx2", `${unitNo}-`);
       html += `
         <details class="wb-acc" open>
           <summary class="wb-acc-sum">
@@ -3545,10 +3610,16 @@ const HSK4Views = {
               <span class="pill pill-primary">${isZh ? `第${unitNo}课` : `Bài ${unitNo}`}</span>
               <strong>${isZh ? `练习 2 · 选择合适的词语填空 (${totalLx}题)` : `Bài tập SGK · 练习 2 · Điền từ vào chỗ trống (${totalLx} câu)`}</strong>
             </div>
-            <span class="wb-acc-chev">▾</span>
+            <div class="row" style="gap:8px; flex-shrink:0">
+              <span class="wb-acc-badge ${doneLx >= totalLx && totalLx > 0 ? "is-ready" : ""}" id="lx2-prog-${unitNo}">${doneLx}/${totalLx}</span>
+              <span class="wb-acc-chev">▾</span>
+            </div>
           </summary>
           <div class="wb-acc-body stack-md">
-            <div style="font-size:13px; color:var(--text-muted)">${isZh ? "课本课后综合练习原题，按 A/B 两组选词填空（每词只用一次）：" : "Nguyên văn bài tập tổng hợp cuối bài (练习 2) trong sách giáo khoa — chọn từ thích hợp điền vào chỗ trống:"}</div>
+            <div class="row-between" style="gap:8px; flex-wrap:wrap">
+              <div style="font-size:13px; color:var(--text-muted)">${isZh ? "作答自动保存，下次打开自动恢复：" : "Tự động lưu ngay từng câu — mở lại làm tiếp không mất bài:"}</div>
+              <button type="button" class="btn-ghost-sm" data-reset-drill="lx2">${isZh ? "重置本项" : "Làm lại"}</button>
+            </div>
             ${lx2.groups
               .map(
                 (gr, gIdx) => `
@@ -3649,37 +3720,67 @@ const HSK4Views = {
     container.querySelectorAll("[data-lx2-row]").forEach((row) => {
       const ans = row.dataset.ans;
       const fb = row.querySelector(".wb-lx2-fb");
+      const rKey = `${unitNo}-${row.dataset.lx2Row}`;
+      const updateLxBadge = () => {
+        const total = container.querySelectorAll("[data-lx2-row]").length;
+        const done = ProgressStore.countPrefix("lx2", `${unitNo}-`);
+        const b = document.getElementById(`lx2-prog-${unitNo}`);
+        if (b) { b.textContent = `${done}/${total}`; b.classList.toggle("is-ready", done >= total && total > 0); }
+      };
+      const paintLx = (val, silent = false) => {
+        const ok = val === ans;
+        row.querySelectorAll("[data-lx2-pick]").forEach((b) => {
+          b.classList.remove("is-right", "is-wrong");
+          if (b.dataset.lx2Pick === val) b.classList.add(ok ? "is-right" : "is-wrong");
+        });
+        if (!silent) AudioEngine.chime(ok ? "ok" : "retry");
+        if (fb) {
+          fb.style.color = ok ? "var(--sage)" : "#8A2C3C";
+          fb.textContent = ok ? `✓ ${ans}` : `✕ ${isZh ? `正确答案：${ans}` : `Đáp án đúng: ${ans}`}`;
+        }
+      };
+      const savedLx = ProgressStore.get("lx2", rKey, null);
+      if (savedLx !== null) paintLx(savedLx, true);
       row.querySelectorAll("[data-lx2-pick]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const val = btn.dataset.lx2Pick;
-          const ok = val === ans;
-          row.querySelectorAll("[data-lx2-pick]").forEach((b) => b.classList.remove("is-right", "is-wrong"));
-          btn.classList.add(ok ? "is-right" : "is-wrong");
-          AudioEngine.chime(ok ? "ok" : "retry");
-          if (fb) {
-            fb.style.color = ok ? "var(--sage)" : "#8A2C3C";
-            fb.textContent = ok ? `✓ ${ans}` : `✕ ${isZh ? `正确答案：${ans}` : `Đáp án đúng: ${ans}`}`;
-          }
+          ProgressStore.set("lx2", rKey, val);
+          paintLx(val, false);
+          updateLxBadge();
         });
       });
+    });
+
+    container.querySelector('[data-reset-drill="lx2"]')?.addEventListener("click", () => {
+      ProgressStore.clearPrefix("lx2", `${unitNo}-`);
+      this.renderOfficialTextbookDrills(container, txObj, unitNo);
     });
 
     container.querySelectorAll("[data-cmp-row]").forEach((row) => {
       const valid = (row.dataset.valid || "").split("|").filter(Boolean);
       const fb = row.querySelector(".wb-cmp-fb");
+      const rKey = `${unitNo}-${row.dataset.cmpRow}`;
+      const paintCmp = (val, silent = false) => {
+        const ok = valid.includes(val);
+        row.querySelectorAll("[data-cmp-pick]").forEach((b) => {
+          b.classList.remove("is-right", "is-wrong");
+          if (b.dataset.cmpPick === val) b.classList.add(ok ? "is-right" : "is-wrong");
+        });
+        if (!silent) AudioEngine.chime(ok ? "ok" : "retry");
+        if (fb) {
+          fb.style.color = ok ? "var(--sage)" : "#8A2C3C";
+          fb.textContent = ok
+            ? `✓ ${isZh ? `正确（可填：${valid.join(" / ")}）` : `Đúng! (Đáp án SGK: ${valid.join(" / ")})`}`
+            : `✕ ${isZh ? `请填：${valid.join(" / ")}` : `Chưa đúng — đáp án SGK: ${valid.join(" / ")}`}`;
+        }
+      };
+      const savedCmp = ProgressStore.get("cmp", rKey, null);
+      if (savedCmp !== null) paintCmp(savedCmp, true);
       row.querySelectorAll("[data-cmp-pick]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const val = btn.dataset.cmpPick;
-          const ok = valid.includes(val);
-          row.querySelectorAll("[data-cmp-pick]").forEach((b) => b.classList.remove("is-right", "is-wrong"));
-          btn.classList.add(ok ? "is-right" : "is-wrong");
-          AudioEngine.chime(ok ? "ok" : "retry");
-          if (fb) {
-            fb.style.color = ok ? "var(--sage)" : "#8A2C3C";
-            fb.textContent = ok
-              ? `✓ ${isZh ? `正确（可填：${valid.join(" / ")}）` : `Đúng! (Đáp án SGK: ${valid.join(" / ")})`}`
-              : `✕ ${isZh ? `请填：${valid.join(" / ")}` : `Chưa đúng — đáp án SGK: ${valid.join(" / ")}`}`;
-          }
+          ProgressStore.set("cmp", rKey, val);
+          paintCmp(val, false);
         });
       });
     });
@@ -3687,17 +3788,26 @@ const HSK4Views = {
     container.querySelectorAll("[data-ext-row]").forEach((row) => {
       const ans = row.dataset.ans;
       const fb = row.querySelector(".wb-ext-fb");
+      const rKey = `${unitNo}-${row.dataset.extRow}`;
+      const paintExt = (val, silent = false) => {
+        const ok = val === ans;
+        row.querySelectorAll("[data-ext-pick]").forEach((b) => {
+          b.classList.remove("is-right", "is-wrong");
+          if (b.dataset.extPick === val) b.classList.add(ok ? "is-right" : "is-wrong");
+        });
+        if (!silent) AudioEngine.chime(ok ? "ok" : "retry");
+        if (fb) {
+          fb.style.color = ok ? "var(--sage)" : "#8A2C3C";
+          fb.textContent = ok ? `✓ ${ans}` : `✕ ${isZh ? `正确答案：${ans}` : `Đáp án đúng: ${ans}`}`;
+        }
+      };
+      const savedExt = ProgressStore.get("ext", rKey, null);
+      if (savedExt !== null) paintExt(savedExt, true);
       row.querySelectorAll("[data-ext-pick]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const val = btn.dataset.extPick;
-          const ok = val === ans;
-          row.querySelectorAll("[data-ext-pick]").forEach((b) => b.classList.remove("is-right", "is-wrong"));
-          btn.classList.add(ok ? "is-right" : "is-wrong");
-          AudioEngine.chime(ok ? "ok" : "retry");
-          if (fb) {
-            fb.style.color = ok ? "var(--sage)" : "#8A2C3C";
-            fb.textContent = ok ? `✓ ${ans}` : `✕ ${isZh ? `正确答案：${ans}` : `Đáp án đúng: ${ans}`}`;
-          }
+          ProgressStore.set("ext", rKey, val);
+          paintExt(val, false);
         });
       });
     });
@@ -3842,22 +3952,31 @@ const HSK4Views = {
     });
 
     stage.querySelectorAll("[data-wbr-q]").forEach((block) => {
+      const qKey = block.dataset.wbrQ;
       const ans = block.dataset.ans;
       const fb = block.querySelector(".wb-r-fb");
+      const paintR = (val, silent = false) => {
+        const ok = val === ans;
+        block.querySelectorAll("[data-wbr-pick]").forEach((b) => {
+          b.classList.remove("is-right", "is-wrong", "picked");
+          if (b.dataset.wbrPick === val) b.classList.add(ok ? "is-right" : "is-wrong");
+        });
+        if (!silent) { AudioEngine.chime(ok ? "ok" : "retry"); CatStickers.pop(ok); }
+        if (fb) {
+          fb.style.color = ok ? "var(--sage)" : "#8A2C3C";
+          fb.textContent = ok
+            ? `✓ ${isZh ? `回答正确（${ans}）` : `Chính xác! (${ans})`}`
+            : `✕ ${isZh ? `正确答案：${ans}` : `Chưa đúng — đáp án sách BT: ${ans}`}`;
+        }
+      };
+      const savedR = ProgressStore.get("wbr", qKey, null);
+      if (savedR !== null) paintR(savedR, true);
       block.querySelectorAll("[data-wbr-pick]").forEach((btn) => {
         btn.addEventListener("click", () => {
           const val = btn.dataset.wbrPick;
+          ProgressStore.set("wbr", qKey, val);
+          paintR(val, false);
           const ok = val === ans;
-          block.querySelectorAll("[data-wbr-pick]").forEach((b) => b.classList.remove("is-right", "is-wrong", "picked"));
-          btn.classList.add(ok ? "is-right" : "is-wrong");
-          AudioEngine.chime(ok ? "ok" : "retry");
-          CatStickers.pop(ok);
-          if (fb) {
-            fb.style.color = ok ? "var(--sage)" : "#8A2C3C";
-            fb.textContent = ok
-              ? `✓ ${isZh ? `回答正确（${ans}）` : `Chính xác! (${ans})`}`
-              : `✕ ${isZh ? `正确答案：${ans}` : `Chưa đúng — đáp án sách BT: ${ans}`}`;
-          }
           API.logSkillAttempt({ skill: "reading", score: ok ? 100 : 40, is_correct: ok }).catch(() => {});
         });
       });
@@ -3952,12 +4071,13 @@ const HSK4Views = {
       </div>
     `;
 
-    // Wire Q44–48 word ordering
+    // Wire Q44–48 word ordering (auto-saved per item)
     stage.querySelectorAll("[data-wbw-order]").forEach((block) => {
+      const qKey = block.dataset.wbwOrder;
       const targetClean = (block.dataset.ans || "").replace(/[。？！，、,.?!\s]/g, "");
       const box = block.querySelector("[data-ans-box]");
       const fb = block.querySelector(".wb-w-fb");
-      let picked = [];
+      let picked = ProgressStore.get("wbw_order", qKey, []) || [];
 
       const renderPicked = () => {
         if (!picked.length) {
@@ -3965,19 +4085,22 @@ const HSK4Views = {
         } else {
           box.textContent = picked.map((p) => p.tok).join("");
         }
+        const usedIdx = new Set(picked.map((p) => String(p.idx)));
+        block.querySelectorAll("[data-tok-idx]").forEach((b) => { b.disabled = usedIdx.has(String(b.dataset.tokIdx)); });
       };
+      renderPicked();
 
       block.querySelectorAll("[data-tok-idx]").forEach((btn) => {
         btn.addEventListener("click", () => {
           picked.push({ idx: btn.dataset.tokIdx, tok: btn.dataset.tok });
-          btn.disabled = true;
+          ProgressStore.set("wbw_order", qKey, picked);
           renderPicked();
         });
       });
 
       block.querySelector("[data-wbw-reset]")?.addEventListener("click", () => {
         picked = [];
-        block.querySelectorAll("[data-tok-idx]").forEach((b) => (b.disabled = false));
+        ProgressStore.del("wbw_order", qKey);
         if (fb) fb.textContent = "";
         renderPicked();
       });
@@ -3997,12 +4120,20 @@ const HSK4Views = {
       });
     });
 
-    // Wire Q49–50 picture sentence builder
+    // Wire Q49–50 picture sentence builder (auto-saved draft per item)
     stage.querySelectorAll("[data-wbw-pic]").forEach((card) => {
+      const qKey = card.dataset.wbwPic;
       const kw = card.dataset.kw || "";
       const input = card.querySelector("[data-pic-input]");
       const fb = card.querySelector(".wb-p-fb");
       const sampleEl = card.querySelector(".wb-pic-sample");
+
+      const savedPic = ProgressStore.get("wbw_pic", qKey, "");
+      if (savedPic && input) input.value = savedPic;
+      input?.addEventListener("input", () => {
+        if (input.value) ProgressStore.set("wbw_pic", qKey, input.value);
+        else ProgressStore.del("wbw_pic", qKey);
+      });
 
       card.querySelector("[data-pic-check]")?.addEventListener("click", () => {
         const val = (input.value || "").trim();
@@ -4080,15 +4211,6 @@ const HSK4Views = {
             <button type="button" class="btn btn-soft btn-sm" id="srs-btn-undo" style="min-height:32px; padding:4px 10px; font-size:12px">↩</button>
             <button type="button" class="btn btn-soft btn-sm" id="srs-btn-clear" style="min-height:32px; padding:4px 10px; font-size:12px">↺ ${Components.esc(I18N.t("reset_btn"))}</button>
           </div>
-
-          ${
-            meta.radicals || meta.mnemonic_vi || meta.mnemonic_zh
-              ? `<div class="mnem-box" style="width:100%">
-                   ${!isZh && meta.radicals ? `<div class="mnem-rad">🧩 ${Components.esc(meta.radicals)}</div>` : ""}
-                   ${isZh ? (meta.mnemonic_zh ? `<div class="mnem-tip">💡 ${Components.esc(meta.mnemonic_zh)}</div>` : "") : (meta.mnemonic_vi ? `<div class="mnem-tip">💡 ${Components.esc(meta.mnemonic_vi)}</div>` : "")}
-                 </div>`
-              : ""
-          }
         </div>
       `;
 
@@ -4224,7 +4346,7 @@ const HSK4Views = {
   async loadCharBreakdowns() {
     if (this._cbCache) return this._cbCache;
     try {
-      const res = await fetch("/static/data/char_breakdowns.json?v=36");
+      const res = await fetch("/static/data/char_breakdowns.json?v=37");
       if (!res.ok) return null;
       this._cbCache = await res.json();
       return this._cbCache;

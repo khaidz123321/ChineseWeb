@@ -3060,4 +3060,23 @@ details.clean-details summary::-webkit-details-marker { display: none; }
   background: var(--bg-canvas);
   border: 1px solid #ECE2E4;
 }
+.vocab-card-clean {
+  justify-content: space-between;
+  gap: 8px;
+}
+.vocab-zh-btn {
+  border: none;
+  background: transparent;
+  padding: 0;
+  font-family: var(--font-zh);
+  font-size: 32px;
+  font-weight: 700;
+  color: var(--text-main);
+  cursor: pointer;
+  text-align: left;
+  line-height: 1.2;
+}
+.vocab-zh-btn:hover {
+  color: var(--primary);
+}
 

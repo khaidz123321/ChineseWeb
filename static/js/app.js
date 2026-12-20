@@ -1290,16 +1290,6 @@ async function renderReviewPage() {
                        : `<div class="stack-md center" style="width:100%">
                             <div class="py-text" style="font-size:20px">${Components.renderTonePinyin(card.pinyin, card.tone_numbers)}</div>
                             ${!I18N.isZh() ? `<div style="font-size:22px; font-weight:800">${Components.esc(card.meaning_vi)}</div><span class="pill">${Components.esc(card.han_viet)}</span>` : ""}
-                            ${
-                              card.radicals || card.mnemonic_vi || card.mnemonic_zh
-                                ? `<div class="mnem-box" style="width:100%; max-width:460px">
-                                     ${!I18N.isZh() && card.radicals ? `<div class="mnem-rad">🧩 ${Components.esc(card.radicals)}</div>` : ""}
-                                     ${I18N.isZh() ? (card.mnemonic_zh ? `<div class="mnem-tip">💡 ${Components.esc(card.mnemonic_zh)}</div>` : "") : (card.mnemonic_vi ? `<div class="mnem-tip">💡 ${Components.esc(card.mnemonic_vi)}</div>` : "")}
-                                   </div>`
-                                : (card.mnemonics || [])[0]
-                                  ? `<div class="mnemonic-chip">💡 ${Components.esc(card.mnemonics[0].content)}</div>`
-                                  : ""
-                            }
                             <div id="srs-cb-mount" style="width:100%; max-width:520px; text-align:left"></div>
                             <div class="row center" style="padding-top:8px">
                               <button type="button" class="btn btn-soft btn-sm" data-srs-rate="1">${Components.esc(I18N.t("rate_1"))}</button>
@@ -1341,13 +1331,15 @@ async function renderReviewPage() {
       });
 
       const cbMount = document.getElementById("srs-cb-mount");
-      if (cbMount && card && State.reviewFlipped && typeof HSK4 !== "undefined" && HSK4.renderCharBreakdownHtml) {
-        HSK4.renderCharBreakdownHtml(card.hanzi, {
-          mnemonic_vi: card.mnemonic_vi || "",
-          mnemonic_zh: card.mnemonic_zh || "",
-        }).then((html) => {
-          if (!html) return;
-          cbMount.innerHTML = `<details class="wb-acc" style="margin-top:4px"><summary class="wb-acc-sum" style="padding:10px 14px"><strong>${I18N.isZh() ? "🔍 逐字部件拆解 & 速记" : "🔍 Xem phân tích từng chữ, bộ thủ & từ liên quan"}</strong><span class="wb-acc-chev">▾</span></summary><div class="wb-acc-body" style="padding:12px">${html}</div></details>`;
+      if (cbMount && card && State.reviewFlipped && typeof HSK4 !== "undefined" && HSK4.openCharBreakdownModal) {
+        cbMount.innerHTML = `<div class="center"><button type="button" class="btn btn-soft btn-sm" id="btn-srs-open-cb">${I18N.isZh() ? "🧩 查看逐字部件拆解 & 速记" : "🧩 Xem giải thích bộ thủ & từ liên quan"}</button></div>`;
+        document.getElementById("btn-srs-open-cb")?.addEventListener("click", () => {
+          HSK4.openCharBreakdownModal(card.hanzi, {
+            pinyin: card.pinyin || "",
+            meaning_vi: card.meaning_vi || "",
+            mnemonic_vi: card.mnemonic_vi || "",
+            mnemonic_zh: card.mnemonic_zh || "",
+          });
         });
       }
 
