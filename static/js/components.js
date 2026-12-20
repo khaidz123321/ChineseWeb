@@ -338,6 +338,9 @@ const Components = {
             <button type="button" class="btn btn-soft btn-sm" id="pop-add-note" style="min-height:32px; padding:4px 10px; font-size:12px">
               ${isZh ? "+ 笔记" : "+ Ghi chú"}
             </button>
+            <button type="button" class="btn btn-soft btn-sm" id="pop-open-cb" style="min-height:32px; padding:4px 10px; font-size:12px">
+              ${isZh ? "🧩 拆解" : "🧩 Bộ thủ"}
+            </button>
           </div>
         `;
       }
@@ -378,6 +381,15 @@ const Components = {
       });
       document.getElementById("pop-add-note")?.addEventListener("click", (e) => {
         saveFn(saveCardPayload, false, e.currentTarget, isZh ? "✓ 已存笔记" : "✓ Đã lưu ghi chú");
+      });
+      document.getElementById("pop-open-cb")?.addEventListener("click", () => {
+        if (typeof HSK4 !== "undefined" && HSK4.openCharBreakdownModal && saveCardPayload) {
+          this.closeDictPopover();
+          HSK4.openCharBreakdownModal(saveCardPayload.hanzi, {
+            pinyin: saveCardPayload.pinyin || "",
+            meaning_vi: saveCardPayload.meaning_vi || "",
+          });
+        }
       });
       document.getElementById("pop-save-single-char")?.addEventListener("click", (e) => {
         if (!singleCharFallback) return;

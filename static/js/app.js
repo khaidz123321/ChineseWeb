@@ -1300,6 +1300,7 @@ async function renderReviewPage() {
                                   ? `<div class="mnemonic-chip">💡 ${Components.esc(card.mnemonics[0].content)}</div>`
                                   : ""
                             }
+                            <div id="srs-cb-mount" style="width:100%; max-width:520px; text-align:left"></div>
                             <div class="row center" style="padding-top:8px">
                               <button type="button" class="btn btn-soft btn-sm" data-srs-rate="1">${Components.esc(I18N.t("rate_1"))}</button>
                               <button type="button" class="btn btn-secondary btn-sm" data-srs-rate="2">${Components.esc(I18N.t("rate_2"))}</button>
@@ -1338,6 +1339,17 @@ async function renderReviewPage() {
       document.getElementById("btn-flip-srs")?.addEventListener("click", () => {
         State.reviewFlipped = true; AudioEngine.speak(card.hanzi); drawCard();
       });
+
+      const cbMount = document.getElementById("srs-cb-mount");
+      if (cbMount && card && State.reviewFlipped && typeof HSK4 !== "undefined" && HSK4.renderCharBreakdownHtml) {
+        HSK4.renderCharBreakdownHtml(card.hanzi, {
+          mnemonic_vi: card.mnemonic_vi || "",
+          mnemonic_zh: card.mnemonic_zh || "",
+        }).then((html) => {
+          if (!html) return;
+          cbMount.innerHTML = `<details class="wb-acc" style="margin-top:4px"><summary class="wb-acc-sum" style="padding:10px 14px"><strong>${I18N.isZh() ? "🔍 逐字部件拆解 & 速记" : "🔍 Xem phân tích từng chữ, bộ thủ & từ liên quan"}</strong><span class="wb-acc-chev">▾</span></summary><div class="wb-acc-body" style="padding:12px">${html}</div></details>`;
+        });
+      }
 
       main.querySelectorAll("[data-srs-rate]").forEach((btn) => {
         btn.addEventListener("click", async () => {
