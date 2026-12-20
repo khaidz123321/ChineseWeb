@@ -52,7 +52,7 @@ def build_pages():
     )
     html = html.replace(
         '<script src="./static/js/api.js',
-        '<script src="./static/js/static_adapter.js?v=34"></script>\n  <script src="./static/js/api.js',
+        '<script src="./static/js/static_adapter.js?v=35"></script>\n  <script src="./static/js/api.js',
     )
     with open(os.path.join(DIST_DIR, "index.html"), "w", encoding="utf-8") as f:
         f.write(html)
@@ -114,7 +114,7 @@ def build_pages():
         # Also include all words appearing in the 120 chapter exercises so highlighting any text in any exercise translates cleanly!
         ex_text_blob = json.dumps(units, ensure_ascii=False)
         for hz, entry in full_dict.items():
-            if hz not in dict_map and 2 <= len(hz) <= 4 and hz in ex_text_blob and entry.get("vi"):
+            if hz not in dict_map and 2 <= len(hz) <= 6 and hz in ex_text_blob and entry.get("vi"):
                 hv = " ".join(char_hv.get(c, "") for c in hz).strip() or entry.get("sv", "")
                 dict_map[hz] = {"p": entry.get("pinyin", ""), "hv": hv, "vi": entry["vi"]}
 

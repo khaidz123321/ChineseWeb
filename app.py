@@ -87,7 +87,7 @@ def _load_full_dict():
 def translate_chinese_selection(text: str) -> dict:
     clean = re.sub(r"\s+", "", (text or "").strip())
     if not clean:
-        return {"query": "", "exact": None, "segments": []}
+        return {"query": "", "exact": None, "segments": [], "phrase_pinyin": "", "phrase_han_viet": "", "phrase_vi": ""}
 
     d_map, hv_map = _load_full_dict()
 
@@ -97,18 +97,35 @@ def translate_chinese_selection(text: str) -> dict:
             return " ".join(hv_map[c] for c in chars)
         return fallback or " ".join(hv_map.get(c, "") for c in chars).strip()
 
+    def short_vi(raw: str) -> str:
+        if not raw or raw == "—":
+            return ""
+        part = re.split(r"[;；/]", str(raw))[0].strip()
+        if part.startswith("(") and ")" in part:
+            return ""
+        part = re.sub(r"\([^)]*\)", "", part).strip()
+        return part
+
     # Exact match check (strip trailing punctuation)
     stripped = re.sub(r"^[，。！？、：；“”\"'（）()《》【】★\-\s]+|[，。！？、：；“”\"'（）()《》【】★\-\s]+$", "", clean)
     if stripped in d_map:
         hit = dict(d_map[stripped])
+        hit["hanzi"] = stripped
         hit["han_viet"] = compose_hv(stripped, hit.get("sv", ""))
-        return {"query": stripped, "exact": hit, "segments": [hit]}
+        return {
+            "query": stripped,
+            "exact": hit,
+            "segments": [hit],
+            "phrase_pinyin": hit.get("pinyin", ""),
+            "phrase_han_viet": hit.get("han_viet", ""),
+            "phrase_vi": hit.get("vi", ""),
+        }
 
     # Maximum Forward Matching (Longest-Match) segmentation across up to 6-char tokens
     segments = []
     i = 0
     n = len(stripped)
-    while i < n and len(segments) < 16:
+    while i < n and len(segments) < 32:
         ch = stripped[i]
         if not ("\u4e00" <= ch <= "\u9fff"):
             i += 1
@@ -118,6 +135,7 @@ def translate_chinese_selection(text: str) -> dict:
             sub = stripped[i : i + length]
             if sub in d_map:
                 hit = dict(d_map[sub])
+                hit["hanzi"] = sub
                 hit["han_viet"] = compose_hv(sub, hit.get("sv", ""))
                 matched = hit
                 i += length
@@ -128,7 +146,17 @@ def translate_chinese_selection(text: str) -> dict:
             segments.append({"hanzi": ch, "pinyin": "", "han_viet": hv_map.get(ch, ""), "vi": "—"})
             i += 1
 
-    return {"query": stripped, "exact": None, "segments": segments}
+    phrase_py = " ".join(s.get("pinyin", "").strip() for s in segments if s.get("pinyin"))
+    phrase_hv = " ".join(s.get("han_viet", "").strip() for s in segments if s.get("han_viet"))
+    phrase_vi = " ".join(short_vi(s.get("vi", "")) for s in segments if short_vi(s.get("vi", "")))
+    return {
+        "query": stripped,
+        "exact": None,
+        "segments": segments,
+        "phrase_pinyin": phrase_py,
+        "phrase_han_viet": phrase_hv,
+        "phrase_vi": phrase_vi,
+    }
 
 
 def _lookup_char_pinyin(ch: str) -> str:
@@ -627,9 +655,9 @@ def api_skip_lesson(lesson_id: int):
 
 @app.get("/api/translate")
 def api_translate_selection():
-    q = (request.query.getunicode("q") or "").strip()[:80]
+    q = (request.query.getunicode("q") or "").strip()[:160]
     if not q:
-        return {"query": "", "exact": None, "segments": []}
+        return {"query": "", "exact": None, "segments": [], "phrase_pinyin": "", "phrase_han_viet": "", "phrase_vi": ""}
     return translate_chinese_selection(q)
 
 
@@ -1801,7 +1829,7 @@ def api_create_note():
         han_viet = (data.get("han_viet") or "").strip()
         meaning_vi = (data.get("meaning_vi") or "").strip()
 
-        # Smart auto-fill from the 3,317-word HSK SQLite dictionary if fields left blank
+        # Smart auto-fill from the 3,330-word HSK SQLite dictionary or phrase segmenter if fields left blank
         if not (pinyin and meaning_vi):
             hit = conn.execute(
                 "SELECT pinyin, han_viet, meaning_vi FROM hsk_vocab WHERE hanzi = ? LIMIT 1",
@@ -1811,8 +1839,38 @@ def api_create_note():
                 pinyin = pinyin or hit["pinyin"]
                 han_viet = han_viet or hit["han_viet"]
                 meaning_vi = meaning_vi or hit["meaning_vi"]
+            else:
+                tr = translate_chinese_selection(hanzi)
+                pinyin = pinyin or tr.get("phrase_pinyin", "")
+                han_viet = han_viet or tr.get("phrase_han_viet", "")
+                meaning_vi = meaning_vi or tr.get("phrase_vi", "")
 
         now = datetime.utcnow().isoformat(timespec="seconds")
+        existing = conn.execute(
+            "SELECT * FROM user_notes WHERE user_id = ? AND hanzi = ? LIMIT 1",
+            (u["id"], hanzi),
+        ).fetchone()
+        already_in_srs = False
+        if existing and data.get("add_to_srs"):
+            note_id = existing["id"]
+            chk = conn.execute(
+                "SELECT id FROM review_cards WHERE user_id = ? AND item_type = 'note' AND item_id = ? LIMIT 1",
+                (u["id"], note_id),
+            ).fetchone()
+            already_in_srs = bool(chk)
+            if not chk:
+                conn.execute(
+                    """
+                    INSERT OR IGNORE INTO review_cards (user_id, item_type, item_id, due_at, interval_days, ease_factor, repetitions, lapses)
+                    VALUES (?, 'note', ?, ?, 0, 2.5, 0, 0)
+                    """,
+                    (u["id"], note_id, now),
+                )
+            conn.commit()
+            out = dict(existing)
+            out["in_srs"] = True
+            return {"note": out, "already_in_srs": already_in_srs}
+
         cur = conn.execute(
             """
             INSERT INTO user_notes (user_id, hanzi, pinyin, han_viet, meaning_vi, note_text, tag, unit_no, created_at, updated_at)
@@ -1839,7 +1897,7 @@ def api_create_note():
         row = conn.execute("SELECT * FROM user_notes WHERE id = ?", (note_id,)).fetchone()
         out = dict(row)
         out["in_srs"] = bool(data.get("add_to_srs"))
-        return {"note": out}
+        return {"note": out, "already_in_srs": already_in_srs}
     finally:
         conn.close()
 

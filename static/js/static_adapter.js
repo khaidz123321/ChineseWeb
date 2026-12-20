@@ -13,7 +13,7 @@
 
   function loadBundle() {
     if (!bundlePromise) {
-      bundlePromise = fetch("./static/data/bundle.json?v=34")
+      bundlePromise = fetch("./static/data/bundle.json?v=35")
         .then((r) => {
           if (!r.ok) throw new Error("Không tải được dữ liệu tĩnh HánXuôi.");
           return r.json();
@@ -84,21 +84,31 @@
     ["与其", "不如"], ["如果", "就"], ["既然", "就"],
   ];
 
+  function shortViGloss(raw) {
+    if (!raw || raw === "—") return "";
+    const part = String(raw).split(/[;；/]/)[0].trim();
+    if (part.startsWith("(") && part.includes(")")) return "";
+    return part.replace(/\([^)]*\)/g, "").trim();
+  }
+
   function translateSelection(q, dictMap) {
     const stripped = String(q || "").trim().replace(/^[，。！？、：；“”"'（）()《》【】★\-\s]+|[，。！？、：；“”"'（）()《》【】★\-\s]+$/g, "");
-    if (!stripped) return { query: "", exact: null, segments: [] };
+    if (!stripped) return { query: "", exact: null, segments: [], phrase_pinyin: "", phrase_han_viet: "", phrase_vi: "" };
     if (dictMap[stripped]) {
       const h = dictMap[stripped];
       const exact = { hanzi: stripped, pinyin: h.p || "", han_viet: h.hv || "", vi: h.vi || "" };
-      return { query: stripped, exact, segments: [exact] };
+      return {
+        query: stripped, exact, segments: [exact],
+        phrase_pinyin: exact.pinyin, phrase_han_viet: exact.han_viet, phrase_vi: exact.vi,
+      };
     }
     const segments = [];
     let i = 0;
-    while (i < stripped.length && segments.length < 16) {
+    while (i < stripped.length && segments.length < 32) {
       const ch = stripped[i];
       if (!/[\u4e00-\u9fff]/.test(ch)) { i++; continue; }
       let hit = null;
-      for (let len = Math.min(5, stripped.length - i); len > 0; len--) {
+      for (let len = Math.min(6, stripped.length - i); len > 0; len--) {
         const sub = stripped.slice(i, i + len);
         if (dictMap[sub]) {
           const d = dictMap[sub];
@@ -110,7 +120,10 @@
       if (hit) segments.push(hit);
       else { segments.push({ hanzi: ch, pinyin: "", han_viet: "", vi: "—" }); i++; }
     }
-    return { query: stripped, exact: null, segments };
+    const phrase_pinyin = segments.map((s) => s.pinyin).filter(Boolean).join(" ");
+    const phrase_han_viet = segments.map((s) => s.han_viet).filter(Boolean).join(" ");
+    const phrase_vi = segments.map((s) => shortViGloss(s.vi)).filter(Boolean).join(" ");
+    return { query: stripped, exact: null, segments, phrase_pinyin, phrase_han_viet, phrase_vi };
   }
 
   function scoreSpeechLocal(body, dictMap) {
@@ -549,16 +562,39 @@
     }
     if (p === "/api/notes" && method === "POST") {
       const hz = (body.hanzi || "").trim();
+      const tr = translateSelection(hz, bundle.dict_map);
       const hit = bundle.dict_map[hz] || {};
+      const existingNote = st.notes.find((n) => n.hanzi === hz);
+      const alreadyCard = st.srsCards.some((c) => c.hanzi === hz);
+      if (existingNote && body.add_to_srs) {
+        existingNote.in_srs = true;
+        if (!alreadyCard) {
+          st.srsCards.push({
+            id: Date.now(), item_type: "note", item_id: existingNote.id,
+            hanzi: existingNote.hanzi, pinyin: existingNote.pinyin || tr.phrase_pinyin || "",
+            han_viet: existingNote.han_viet || tr.phrase_han_viet || "",
+            meaning_vi: existingNote.meaning_vi || tr.phrase_vi || "",
+            lapses: 0, mnemonics: [],
+          });
+        }
+        saveState(st);
+        return { note: existingNote, already_in_srs: alreadyCard };
+      }
       const note = {
-        id: st.nextNoteId++, hanzi: hz, pinyin: body.pinyin || hit.p || "", han_viet: (body.han_viet || hit.hv || "").toUpperCase(),
-        meaning_vi: body.meaning_vi || hit.vi || "", note_text: body.note_text || "", tag: body.tag || "Cần nhớ",
-        unit_no: Number(body.unit_no || 0), updated_at: new Date().toISOString().slice(0, 10), in_srs: !!body.add_to_srs,
+        id: st.nextNoteId++, hanzi: hz,
+        pinyin: body.pinyin || hit.p || tr.phrase_pinyin || "",
+        han_viet: (body.han_viet || hit.hv || tr.phrase_han_viet || "").toUpperCase(),
+        meaning_vi: body.meaning_vi || hit.vi || tr.phrase_vi || "",
+        note_text: body.note_text || "", tag: body.tag || "Cần nhớ",
+        unit_no: Number(body.unit_no || 0), updated_at: new Date().toISOString().slice(0, 10),
+        in_srs: !!body.add_to_srs || alreadyCard,
       };
       st.notes.unshift(note);
-      if (body.add_to_srs) st.srsCards.push({ id: Date.now(), item_type: "note", item_id: note.id, hanzi: note.hanzi, pinyin: note.pinyin, han_viet: note.han_viet, meaning_vi: note.meaning_vi, lapses: 0, mnemonics: [] });
+      if (body.add_to_srs && !alreadyCard) {
+        st.srsCards.push({ id: Date.now(), item_type: "note", item_id: note.id, hanzi: note.hanzi, pinyin: note.pinyin, han_viet: note.han_viet, meaning_vi: note.meaning_vi, lapses: 0, mnemonics: [] });
+      }
       saveState(st);
-      return { note };
+      return { note, already_in_srs: alreadyCard };
     }
     if (p.match(/^\/api\/notes\/\d+$/) && method === "DELETE") {
       const nid = Number(p.split("/")[3]);
@@ -567,7 +603,13 @@
     if (p.match(/^\/api\/notes\/\d+\/srs$/) && method === "POST") {
       const nid = Number(p.split("/")[3]);
       const n = st.notes.find((x) => x.id === nid);
-      if (n) { n.in_srs = true; st.srsCards.push({ id: Date.now(), item_type: "note", item_id: nid, hanzi: n.hanzi, pinyin: n.pinyin, han_viet: n.han_viet, meaning_vi: n.meaning_vi, lapses: 0, mnemonics: [] }); saveState(st); }
+      if (n) {
+        n.in_srs = true;
+        if (!st.srsCards.some((c) => c.hanzi === n.hanzi)) {
+          st.srsCards.push({ id: Date.now(), item_type: "note", item_id: nid, hanzi: n.hanzi, pinyin: n.pinyin, han_viet: n.han_viet, meaning_vi: n.meaning_vi, lapses: 0, mnemonics: [] });
+        }
+        saveState(st);
+      }
       return { ok: true, note_id: nid };
     }
     if (p === "/api/reviews/due") {

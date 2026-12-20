@@ -722,7 +722,7 @@ const HSK4Views = {
           ${qaHtml}
 
           <div class="reader-sheet-foot">
-            <span>${isZh ? "点击任意汉字即可查词翻译" : "Chạm chữ Hán bất kỳ để tra nghĩa"}</span>
+            <span>${isZh ? "点击任意汉字查词或加入复习卡 · 划选词句可整段翻译" : "Chạm chữ Hán để tra & thêm vào Ôn tập (Card) · Bôi đen từ/cụm từ để dịch"}</span>
             <div class="row" style="gap:4px">
               <button type="button" class="link-quiet" id="btn-tx-prev">${Components.esc(I18N.t("prev_btn"))}</button>
               <button type="button" class="link-quiet" id="btn-tx-next">${Components.esc(I18N.t("next_btn"))}</button>

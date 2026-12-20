@@ -196,62 +196,198 @@ const Components = {
     `;
   },
 
+  _extractContextWord(anchorEl, cleanChar) {
+    if (!anchorEl || !anchorEl.classList || !anchorEl.classList.contains("tap-char") || cleanChar.length !== 1) {
+      return { windowText: cleanChar, charPos: 0 };
+    }
+    const left = [];
+    let cur = anchorEl.previousSibling;
+    while (cur && left.length < 4 && cur.nodeType === 1 && cur.classList.contains("tap-char")) {
+      left.unshift(cur.textContent || "");
+      cur = cur.previousSibling;
+    }
+    const right = [];
+    cur = anchorEl.nextSibling;
+    while (cur && right.length < 4 && cur.nodeType === 1 && cur.classList.contains("tap-char")) {
+      right.push(cur.textContent || "");
+      cur = cur.nextSibling;
+    }
+    return { windowText: left.join("") + cleanChar + right.join(""), charPos: left.length };
+  },
+
   async openDictPopover(queryText, anchorEl) {
+    const activeSel = window.getSelection();
+    if (activeSel && !activeSel.isCollapsed && activeSel.toString().trim().length > 0) return;
+
     const clean = String(queryText || "").replace(/[。！？，、,.!?\s]/g, "");
     if (!clean) return;
+    const isZh = I18N.isZh();
     const pop = document.getElementById("dict-popover");
     pop.classList.remove("hidden");
 
     const rect = anchorEl.getBoundingClientRect();
-    const top = Math.min(window.innerHeight - 240, Math.max(12, rect.bottom + 8));
-    const left = Math.min(window.innerWidth - 345, Math.max(12, rect.left));
+    const top = Math.min(window.innerHeight - 280, Math.max(12, rect.bottom + 8));
+    const left = Math.min(window.innerWidth - 355, Math.max(12, rect.left));
     pop.style.top = `${top}px`;
     pop.style.left = `${left}px`;
-    pop.innerHTML = `<div style="color:var(--text-muted); font-size:13.5px">Đang tra "${this.esc(clean)}"...</div>`;
-
-    AudioEngine.speak(clean);
+    pop.innerHTML = `<div style="color:var(--text-muted); font-size:13.5px">${isZh ? `正在查词 “${this.esc(clean)}”...` : `Đang tra “${this.esc(clean)}”...`}</div>`;
 
     try {
-      const res = await API.dict(clean);
-      const word = (res.matches || [])[0];
+      let lookupTarget = clean;
+      let coveringSeg = null;
+      let singleCharFallback = null;
+      if (clean.length === 1 && anchorEl?.classList?.contains("tap-char")) {
+        const ctx = this._extractContextWord(anchorEl, clean);
+        if (ctx.windowText.length > 1) {
+          const ctxRes = await API.translate(ctx.windowText);
+          let cursor = 0;
+          for (const seg of (ctxRes.segments || [])) {
+            const segLen = Array.from(seg.hanzi || "").length;
+            if (cursor <= ctx.charPos && ctx.charPos < cursor + segLen) {
+              if (segLen > 1 && seg.vi && seg.vi !== "—") {
+                coveringSeg = seg;
+                lookupTarget = seg.hanzi;
+              }
+              break;
+            }
+            cursor += segLen;
+          }
+          if (coveringSeg) {
+            const scRes = await API.translate(clean);
+            singleCharFallback = scRes.exact || (scRes.segments || [])[0] || null;
+          }
+        }
+      }
+
+      AudioEngine.speak(lookupTarget);
+      const res = await API.dict(lookupTarget);
+      const word = coveringSeg
+        ? {
+            hanzi: coveringSeg.hanzi,
+            pinyin: coveringSeg.pinyin || "",
+            tone_numbers: "",
+            han_viet: coveringSeg.han_viet || "",
+            meaning_vi: coveringSeg.vi || "",
+            mnemonics: (res.matches && res.matches[0] && res.matches[0].hanzi === coveringSeg.hanzi ? res.matches[0].mnemonics : []) || [],
+          }
+        : (res.matches || [])[0];
       const part = res.particle;
 
+      let saveCardPayload = null;
       let bodyHtml = "";
       if (word) {
         const mn = (word.mnemonics || [])[0];
+        saveCardPayload = {
+          hanzi: word.hanzi,
+          pinyin: word.pinyin || "",
+          han_viet: word.han_viet || "",
+          meaning_vi: word.meaning_vi || "",
+        };
         bodyHtml = `
-          <div class="row-between">
-            <div>
-              <span style="font-family:var(--font-zh); font-size:30px; font-weight:700">${this.esc(word.hanzi)}</span>
-              <span class="py-text" style="margin-left:6px; font-size:15px">${this.renderTonePinyin(word.pinyin, word.tone_numbers)}</span>
+          <div class="row-between" style="gap:8px">
+            <div style="min-width:0">
+              <span style="font-family:var(--font-zh); font-size:28px; font-weight:700">${this.esc(word.hanzi)}</span>
+              <span class="py-text" style="margin-left:6px; font-size:14.5px">${this.renderTonePinyin(word.pinyin, word.tone_numbers)}</span>
             </div>
             <button type="button" class="btn btn-sm btn-soft" data-speak-text="${this.esc(word.hanzi)}">🔊</button>
           </div>
-          <div style="font-size:16px; font-weight:700; margin:4px 0">${this.esc(word.meaning_vi)}</div>
-          <div class="row" style="margin-bottom:6px">
-            <span class="pill">${this.esc(word.han_viet)}</span>
-            ${word.han_viet_guessable ? `<span class="pill pill-sage">Đoán được ✨</span>` : ""}
+          <div style="font-size:15.5px; font-weight:700; margin:4px 0">${this.esc(word.meaning_vi)}</div>
+          <div class="row" style="margin-bottom:6px; gap:6px; flex-wrap:wrap">
+            ${word.han_viet ? `<span class="pill">${this.esc(word.han_viet)}</span>` : ""}
+            ${word.han_viet_guessable ? `<span class="pill pill-sage">${isZh ? "汉越近音" : "Đoán được ✨"}</span>` : ""}
           </div>
-          ${mn ? `<div style="font-size:13px; color:var(--text-muted)">💡 ${this.esc(mn.content)}</div>` : ""}
+          ${mn ? `<div style="font-size:12.5px; color:var(--text-muted); margin-bottom:6px">💡 ${this.esc(mn.content)}</div>` : ""}
+          ${
+            singleCharFallback && singleCharFallback.hanzi !== word.hanzi
+              ? `<div class="pop-char-hint">${isZh ? `单字 “${this.esc(singleCharFallback.hanzi)}”` : `Chữ lẻ “${this.esc(singleCharFallback.hanzi)}”`}: ${this.esc(singleCharFallback.pinyin || "")} · ${this.esc(singleCharFallback.vi || "—")}
+                   <button type="button" class="pop-mini-save" id="pop-save-single-char">+ ${isZh ? "加单字" : "Card chữ lẻ"}</button>
+                 </div>`
+              : ""
+          }
         `;
       } else if (part) {
+        saveCardPayload = {
+          hanzi: part.hanzi,
+          pinyin: part.pinyin || "",
+          han_viet: "",
+          meaning_vi: part.function_vi || "",
+        };
         bodyHtml = `
           <div class="row-between">
-            <span style="font-family:var(--font-zh); font-size:30px; font-weight:700">${this.esc(part.hanzi)}</span>
-            <span class="pill pill-primary">Trợ từ</span>
+            <span style="font-family:var(--font-zh); font-size:28px; font-weight:700">${this.esc(part.hanzi)}</span>
+            <span class="pill pill-primary">${isZh ? "虚词" : "Trợ từ"}</span>
           </div>
-          <p style="margin:6px 0 0; font-size:14px">${this.esc(part.function_vi)}</p>
+          <p style="margin:6px 0 0; font-size:13.5px">${this.esc(part.function_vi)}</p>
         `;
       } else {
+        saveCardPayload = { hanzi: lookupTarget, pinyin: "", han_viet: "", meaning_vi: "" };
         bodyHtml = `
           <div class="row-between">
-            <span style="font-family:var(--font-zh); font-size:26px; font-weight:700">${this.esc(clean)}</span>
-            <button type="button" class="btn btn-sm btn-soft" data-speak-text="${this.esc(clean)}">🔊</button>
+            <span style="font-family:var(--font-zh); font-size:26px; font-weight:700">${this.esc(lookupTarget)}</span>
+            <button type="button" class="btn btn-sm btn-soft" data-speak-text="${this.esc(lookupTarget)}">🔊</button>
+          </div>
+        `;
+      }
+
+      if (saveCardPayload && saveCardPayload.hanzi) {
+        bodyHtml += `
+          <div class="pop-actions-row">
+            <button type="button" class="btn btn-primary btn-sm" id="pop-add-srs" style="min-height:32px; padding:4px 12px; font-size:12.5px">
+              ${isZh ? "+ 加入复习卡片" : "+ Thêm vào Ôn tập (Card)"}
+            </button>
+            <button type="button" class="btn btn-soft btn-sm" id="pop-add-note" style="min-height:32px; padding:4px 10px; font-size:12px">
+              ${isZh ? "+ 笔记" : "+ Ghi chú"}
+            </button>
           </div>
         `;
       }
 
       pop.innerHTML = bodyHtml;
+
+      const saveFn = async (payload, addSrs, btnEl, okLabel) => {
+        if (!btnEl) return;
+        btnEl.disabled = true;
+        try {
+          const out = await API.createNote({
+            hanzi: payload.hanzi,
+            pinyin: payload.pinyin,
+            han_viet: payload.han_viet,
+            meaning_vi: payload.meaning_vi,
+            tag: isZh ? "课文" : "Bài khóa",
+            add_to_srs: addSrs,
+          });
+          if (out.already_in_srs && addSrs) {
+            btnEl.textContent = isZh ? "✓ 已在复习卡中" : "✓ Đã có trong Ôn tập";
+            btnEl.classList.remove("btn-primary");
+            btnEl.classList.add("btn-sage");
+            toast(isZh ? `“${payload.hanzi}” 已在复习卡片中` : `“${payload.hanzi}” đã có trong Ôn tập!`);
+          } else {
+            btnEl.textContent = okLabel;
+            btnEl.classList.remove("btn-primary", "btn-soft");
+            btnEl.classList.add("btn-sage");
+            toast(addSrs ? (isZh ? `✓ 已加入复习卡 “${payload.hanzi}”` : `✓ Đã thêm “${payload.hanzi}” vào Ôn tập (Card)!`) : (isZh ? `✓ 已记入笔记 “${payload.hanzi}”` : `✓ Đã lưu ghi chú “${payload.hanzi}”!`));
+          }
+        } catch (err) {
+          btnEl.disabled = false;
+          toast(err.message || "Không thể lưu từ.");
+        }
+      };
+
+      document.getElementById("pop-add-srs")?.addEventListener("click", (e) => {
+        saveFn(saveCardPayload, true, e.currentTarget, isZh ? "✓ 已加入复习" : "✓ Đã thêm vào Ôn tập");
+      });
+      document.getElementById("pop-add-note")?.addEventListener("click", (e) => {
+        saveFn(saveCardPayload, false, e.currentTarget, isZh ? "✓ 已存笔记" : "✓ Đã lưu ghi chú");
+      });
+      document.getElementById("pop-save-single-char")?.addEventListener("click", (e) => {
+        if (!singleCharFallback) return;
+        saveFn({
+          hanzi: singleCharFallback.hanzi,
+          pinyin: singleCharFallback.pinyin || "",
+          han_viet: singleCharFallback.han_viet || "",
+          meaning_vi: singleCharFallback.vi || "",
+        }, true, e.currentTarget, isZh ? "✓ 已加" : "✓ Đã thêm");
+      });
     } catch (e) {
       pop.innerHTML = `<p style="margin:0; color:var(--danger); font-size:13.5px">${this.esc(e.message)}</p>`;
     }
@@ -354,13 +490,17 @@ const SelectionTranslator = {
   },
 
   async handleSelection(ev) {
-    if (!I18N.isZh()) return;
-    if (ev && ev.target && ev.target.closest("#selection-translator")) return;
+    if (ev && ev.target && (ev.target.closest("#selection-translator") || ev.target.closest("#dict-popover"))) return;
 
     const sel = window.getSelection();
     if (!sel || sel.isCollapsed || sel.rangeCount === 0) return;
     const raw = sel.toString().trim();
-    if (!raw || raw.length > 60 || !/[\u4e00-\u9fff]/.test(raw)) return;
+    if (!raw || raw.length > 160 || !/[\u4e00-\u9fff]/.test(raw)) return;
+    if (raw === this._lastQuery && !document.getElementById("selection-translator")?.classList.contains("hidden")) return;
+    this._lastQuery = raw;
+
+    // Close single-char tap popover so popups never overlap
+    Components.closeDictPopover();
 
     const range = sel.getRangeAt(0);
     const rect = range.getBoundingClientRect();
@@ -369,93 +509,135 @@ const SelectionTranslator = {
     const box = document.getElementById("selection-translator");
     if (!box) return;
 
-    const popW = Math.min(340, window.innerWidth - 24);
+    const isZh = I18N.isZh();
+    const popW = Math.min(390, window.innerWidth - 24);
     const left = Math.min(window.innerWidth - popW - 12, Math.max(12, rect.left + rect.width / 2 - popW / 2));
-    const preferBelow = rect.bottom + 185 < window.innerHeight;
-    const top = preferBelow ? rect.bottom + 10 : Math.max(12, rect.top - 175);
+    const preferBelow = rect.bottom + 240 < window.innerHeight;
+    const top = preferBelow ? rect.bottom + 10 : Math.max(12, rect.top - 220);
 
     box.style.left = `${left}px`;
     box.style.top = `${top}px`;
     box.classList.remove("hidden");
-    box.innerHTML = `<div style="font-size:13px; color:var(--text-muted)">正在翻译 “${Components.esc(raw.slice(0, 18))}”...</div>`;
+    box.innerHTML = `<div style="font-size:13px; color:var(--text-muted)">${isZh ? `正在翻译 “${Components.esc(raw.slice(0, 22))}”…` : `Đang dịch “${Components.esc(raw.slice(0, 22))}”…`}</div>`;
 
     try {
       const res = await API.translate(raw);
       const exact = res.exact;
       const segs = res.segments || [];
+      const phrasePy = res.phrase_pinyin || segs.map((s) => s.pinyin).filter(Boolean).join(" ");
+      const phraseHv = res.phrase_han_viet || segs.map((s) => s.han_viet).filter(Boolean).join(" ");
+      const phraseVi = res.phrase_vi || segs.map((s) => s.vi).filter((v) => v && v !== "—").join(" ");
+      const gTransUrl = `https://translate.google.com/?sl=zh-CN&tl=vi&text=${encodeURIComponent(res.query || raw)}&op=translate`;
 
       if (exact) {
         box.innerHTML = `
-          <div class="row-between">
-            <div>
+          <div class="row-between" style="gap:6px">
+            <div style="min-width:0">
               <span style="font-family:var(--font-zh); font-size:24px; font-weight:700">${Components.esc(exact.hanzi)}</span>
               <span class="py-text" style="font-size:14px; margin-left:6px">${Components.renderTonePinyin(exact.pinyin)}</span>
             </div>
-            <div class="row" style="gap:4px">
-              <button type="button" class="btn btn-soft btn-icon" style="width:32px;height:32px;min-height:32px" data-speak-text="${Components.esc(exact.hanzi)}" title="朗读">${Icons.speaker}</button>
-              <button type="button" class="btn btn-soft btn-icon" style="width:32px;height:32px;min-height:32px" id="sel-close-btn" title="关闭">✕</button>
+            <div class="row" style="gap:4px; flex-shrink:0">
+              <button type="button" class="btn btn-soft btn-icon" style="width:30px;height:30px;min-height:30px" data-speak-text="${Components.esc(exact.hanzi)}" title="${isZh ? "朗读" : "Nghe"}">${Icons.speaker}</button>
+              <button type="button" class="btn btn-soft btn-icon" style="width:30px;height:30px;min-height:30px" id="sel-close-btn" title="${isZh ? "关闭" : "Đóng"}">✕</button>
             </div>
           </div>
-          <div class="row" style="margin:5px 0">
+          <div class="row" style="margin:5px 0; gap:6px; flex-wrap:wrap">
             ${exact.han_viet ? `<span class="pill">${Components.esc(exact.han_viet)}</span>` : ""}
             ${exact.hsk ? `<span class="pill pill-primary">HSK ${exact.hsk}</span>` : ""}
           </div>
-          <div style="font-size:14.5px; font-weight:700; color:var(--text-main)">${Components.esc(exact.vi || "—")}</div>
-          <div style="margin-top:8px; display:flex; justify-content:flex-end">
-            <button type="button" class="btn btn-secondary btn-sm" id="sel-save-note" style="min-height:30px; padding:3px 11px; font-size:12px">+ 记入生词本</button>
+          <div style="font-size:14.5px; font-weight:700; color:var(--text-main); line-height:1.45">${Components.esc(exact.vi || "—")}</div>
+          <div class="pop-actions-row">
+            <button type="button" class="btn btn-primary btn-sm" id="sel-save-srs" style="min-height:30px; padding:3px 11px; font-size:12px">${isZh ? "+ 加入复习卡片" : "+ Thêm Card Ôn tập"}</button>
+            <button type="button" class="btn btn-soft btn-sm" id="sel-save-note" style="min-height:30px; padding:3px 10px; font-size:12px">${isZh ? "+ 笔记" : "+ Ghi chú"}</button>
+            <a href="${gTransUrl}" target="_blank" rel="noopener noreferrer" class="sel-ext-link">${isZh ? "谷歌翻译 ↗" : "Google Dịch ↗"}</a>
           </div>
         `;
       } else if (segs.length) {
         const rows = segs
           .map(
-            (s) => `
+            (s, si) => `
             <div class="sel-seg-row">
-              <div>
-                <strong style="font-family:var(--font-zh); font-size:16px">${Components.esc(s.hanzi)}</strong>
-                <span style="font-size:12px; color:var(--text-muted); margin-left:4px">${Components.esc(s.pinyin)}</span>
+              <div style="min-width:0; flex:1">
+                <strong style="font-family:var(--font-zh); font-size:15.5px">${Components.esc(s.hanzi)}</strong>
+                ${s.pinyin ? `<span style="font-size:11.5px; color:var(--text-muted); margin-left:4px">${Components.esc(s.pinyin)}</span>` : ""}
               </div>
-              <span style="text-align:right; color:var(--text-main); font-weight:600">${Components.esc(s.vi)}</span>
+              <span style="text-align:right; color:var(--text-main); font-weight:600; max-width:52%; line-height:1.35">${Components.esc(s.vi)}</span>
+              ${s.vi && s.vi !== "—" ? `<button type="button" class="pop-mini-save" data-sel-seg-srs="${si}" title="${isZh ? "加入复习卡" : "Thêm từ này vào Ôn tập"}">+</button>` : ""}
             </div>`
           )
           .join("");
         box.innerHTML = `
-          <div class="row-between">
-            <strong style="font-family:var(--font-zh); font-size:16px">${Components.esc(res.query)}</strong>
-            <div class="row" style="gap:4px">
-              <button type="button" class="btn btn-soft btn-icon" style="width:30px;height:30px;min-height:30px" data-speak-text="${Components.esc(res.query)}" title="朗读">${Icons.speaker}</button>
-              <button type="button" class="btn btn-soft btn-icon" style="width:30px;height:30px;min-height:30px" id="sel-close-btn" title="关闭">✕</button>
+          <div class="row-between" style="gap:6px">
+            <strong style="font-family:var(--font-zh); font-size:16px; line-height:1.4; min-width:0">${Components.esc(res.query)}</strong>
+            <div class="row" style="gap:4px; flex-shrink:0">
+              <button type="button" class="btn btn-soft btn-icon" style="width:30px;height:30px;min-height:30px" data-speak-text="${Components.esc(res.query)}" title="${isZh ? "朗读" : "Nghe"}">${Icons.speaker}</button>
+              <button type="button" class="btn btn-soft btn-icon" style="width:30px;height:30px;min-height:30px" id="sel-close-btn" title="${isZh ? "关闭" : "Đóng"}">✕</button>
             </div>
           </div>
+          <div class="sel-phrase-summary">
+            ${phrasePy ? `<div class="py-text" style="font-size:12.5px; margin-bottom:2px">${Components.esc(phrasePy)}</div>` : ""}
+            <div style="font-size:13.5px; font-weight:700; color:var(--text-main); line-height:1.45">${Components.esc(phraseVi || "—")}</div>
+            ${phraseHv ? `<div style="font-size:11.5px; color:var(--text-muted); margin-top:2px">${isZh ? "汉越音：" : "Hán Việt: "}${Components.esc(phraseHv)}</div>` : ""}
+          </div>
           <div class="sel-seg-list">${rows}</div>
-          <div style="margin-top:8px; display:flex; justify-content:flex-end">
-            <button type="button" class="btn btn-secondary btn-sm" id="sel-save-note" style="min-height:30px; padding:3px 11px; font-size:12px">+ 记入生词本</button>
+          <div class="pop-actions-row">
+            <button type="button" class="btn btn-primary btn-sm" id="sel-save-srs" style="min-height:30px; padding:3px 11px; font-size:12px">${isZh ? "+ 整句加入复习" : "+ Thêm cả cụm vào Ôn tập"}</button>
+            <button type="button" class="btn btn-soft btn-sm" id="sel-save-note" style="min-height:30px; padding:3px 10px; font-size:12px">${isZh ? "+ 笔记" : "+ Ghi chú"}</button>
+            <a href="${gTransUrl}" target="_blank" rel="noopener noreferrer" class="sel-ext-link">${isZh ? "谷歌翻译 ↗" : "Google Dịch ↗"}</a>
           </div>
         `;
       } else {
-        box.innerHTML = `<div style="font-size:13px; color:var(--text-muted)">未找到匹配词条。</div>`;
+        box.innerHTML = `<div style="font-size:13px; color:var(--text-muted)">${isZh ? "未找到匹配词条。" : "Không tìm thấy từ phù hợp."}</div>`;
       }
 
       document.getElementById("sel-close-btn")?.addEventListener("click", () => this.hide());
-      document.getElementById("sel-save-note")?.addEventListener("click", async () => {
-        const target = exact || {
-          hanzi: res.query,
-          pinyin: segs.map((s) => s.pinyin).filter(Boolean).join(" "),
-          han_viet: segs.map((s) => s.han_viet).filter(Boolean).join(" "),
-          vi: segs.map((s) => s.vi).filter(Boolean).join(" / "),
-        };
-        await API.createNote({
-          hanzi: target.hanzi,
-          pinyin: target.pinyin || "",
-          han_viet: target.han_viet || "",
-          meaning_vi: target.vi || "",
-          tag: "划词",
-          add_to_srs: true,
+
+      const target = exact || {
+        hanzi: res.query,
+        pinyin: phrasePy,
+        han_viet: phraseHv,
+        vi: phraseVi,
+      };
+      const saveTarget = async (item, addSrs, btnEl) => {
+        if (btnEl) btnEl.disabled = true;
+        try {
+          const out = await API.createNote({
+            hanzi: item.hanzi,
+            pinyin: item.pinyin || "",
+            han_viet: item.han_viet || "",
+            meaning_vi: item.vi || "",
+            tag: isZh ? "划词" : "Bôi đen",
+            add_to_srs: addSrs,
+          });
+          if (btnEl) {
+            btnEl.textContent = out.already_in_srs && addSrs ? (isZh ? "✓ 已在卡包" : "✓ Đã có") : "✓";
+            btnEl.classList.add("btn-sage");
+            btnEl.classList.remove("btn-primary");
+          }
+          toast(
+            addSrs
+              ? (out.already_in_srs
+                ? (isZh ? `“${item.hanzi}” 已在复习卡片中` : `“${item.hanzi}” đã có trong Ôn tập!`)
+                : (isZh ? `✓ 已加入复习卡片 “${item.hanzi}”` : `✓ Đã thêm “${item.hanzi}” vào Ôn tập (Card)!`))
+              : (isZh ? `✓ 已记入笔记 “${item.hanzi}”` : `✓ Đã lưu ghi chú “${item.hanzi}”!`)
+          );
+          if (addSrs && !btnEl?.dataset?.selSegSrs) this.hide();
+        } catch (err) {
+          if (btnEl) btnEl.disabled = false;
+          toast(err.message || "Không thể lưu.");
+        }
+      };
+
+      document.getElementById("sel-save-srs")?.addEventListener("click", (e) => saveTarget(target, true, e.currentTarget));
+      document.getElementById("sel-save-note")?.addEventListener("click", (e) => saveTarget(target, false, e.currentTarget));
+      box.querySelectorAll("[data-sel-seg-srs]").forEach((b) => {
+        b.addEventListener("click", () => {
+          const s = segs[Number(b.dataset.selSegSrs)];
+          if (s) saveTarget(s, true, b);
         });
-        toast(`✓ 已保存 “${target.hanzi}”`);
-        this.hide();
       });
     } catch (_) {
-      box.innerHTML = `<div style="font-size:13px; color:var(--danger)">翻译暂时不可用</div>`;
+      box.innerHTML = `<div style="font-size:13px; color:var(--danger)">${isZh ? "翻译暂时不可用" : "Không thể dịch lúc này."}</div>`;
     }
   },
 
