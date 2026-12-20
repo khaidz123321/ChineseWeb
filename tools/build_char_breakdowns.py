@@ -15,6 +15,7 @@ import sys
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, BASE_DIR)
 
+from hsk4_char_stories import CHAR_STORIES  # noqa: E402
 from hsk4_grammar_full import TEXTBOOK_CORE_VOCAB  # noqa: E402
 from hsk4_mnemonics import CORE_MNEMONICS  # noqa: E402
 
@@ -291,6 +292,7 @@ SINGLE_CHAR_VI = {
     "适": "phù hợp, vừa vặn, thích ứng", "门": "cánh cửa, môn học", "随": "đi theo, tùy ý, thuận tiện", "顾": "chăm sóc, ngoái nhìn, khách hàng",
     "馆": "quán, tòa nhà (quán ăn, bảo tàng)", "验": "kiểm nghiệm, kinh nghiệm",
     "羡": "ngưỡng mộ, ao ước", "慕": "ngưỡng mộ, yêu mến ai đó",
+    "够": "đủ, đầy đủ",
 }
 
 
@@ -599,8 +601,10 @@ def build():
         ch_vi = SINGLE_CHAR_VI.get(ch) or full_vi((xue_map.get(ch) or {}).get("vi") or hsk_vi.get(ch, ""), 2)
         clause_raw, parent_vi, parent_zh = char_mnem_hint(ch)
 
-        # Build coherent step-by-step memory story
-        if len(top_parts) == 1:
+        # Prefer hand-crafted vivid visual story (434/436 chars + 羡/慕 flagship = 436/436!)
+        if ch in CHAR_STORIES:
+            story_vi, story_zh = CHAR_STORIES[ch]
+        elif len(top_parts) == 1:
             story_vi = f"Chữ {ch} là chữ đơn thể ({st_count} nét). Hãy hình dung trực tiếp đường nét của {ch} như biểu tượng cho “{ch_vi or rad_name}”."
             story_zh = f"“{ch}”是独体字（{st_count}画），可直接联想到“{rad_zh}”的形象。"
         else:

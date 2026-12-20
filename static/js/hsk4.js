@@ -4430,7 +4430,7 @@ const HSK4Views = {
   async loadCharBreakdowns() {
     if (this._cbCache) return this._cbCache;
     try {
-      const res = await fetch("/static/data/char_breakdowns.json?v=38");
+      const res = await fetch("/static/data/char_breakdowns.json?v=39");
       if (!res.ok) return null;
       this._cbCache = await res.json();
       return this._cbCache;
