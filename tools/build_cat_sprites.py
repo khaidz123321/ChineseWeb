@@ -405,6 +405,60 @@ def build_splat_tile() -> Image.Image:
     return im
 
 
+def add_anger_mark(im: Image.Image, ox: int, oy: int, big: bool = False):
+    """Tiny cute anime anger vein puff 💢 in rose-red."""
+    d = ImageDraw.Draw(im)
+    col = HEART
+    if not big:
+        for dx, dy in [(0,1),(1,1),(1,0), (3,0),(3,1),(4,1), (0,3),(1,3),(1,4), (3,4),(3,3),(4,3)]:
+            if 0 <= ox + dx < 32 and 0 <= oy + dy < 32:
+                d.point((ox + dx, oy + dy), fill=col)
+    else:
+        for dx, dy in [(0,2),(1,2),(2,1),(2,0), (4,0),(4,1),(5,2),(6,2), (0,4),(1,4),(2,5),(2,6), (4,6),(4,5),(5,4),(6,4)]:
+            if 0 <= ox + dx < 32 and 0 <= oy + dy < 32:
+                d.point((ox + dx, oy + dy), fill=col)
+
+
+def build_sulk_tile(front: Image.Image, big: bool = False) -> Image.Image:
+    """Grumpy pouting white cat with furrowed brows, flat pout, puffed cheeks & 💢!"""
+    im = front.copy()
+    px = im.load()
+    # Furrowed angry brows slanting inward above eyes (x=13, 19; y=10..12)
+    px[11, 9] = OUTLINE; px[12, 10] = OUTLINE
+    px[21, 9] = OUTLINE; px[20, 10] = OUTLINE
+    # Flat grumpy mouth line replacing smile
+    for x in (14, 15, 16, 17, 18):
+        px[x, 15] = OUTLINE
+    # Puffed rosy cheeks
+    for (x, y) in [(11, 13), (12, 13), (12, 14), (20, 13), (21, 13), (20, 14)]:
+        px[x, y] = PINK
+    # Cute anger puff on top-right
+    add_anger_mark(im, 23 if big else 24, 1 if big else 2, big=big)
+    return im
+
+
+def build_headpat_tile(front: Image.Image, relieved: bool = False) -> Image.Image:
+    """Gentle soothing headpat frame: softly closed forgiving eyes + blush (+ tiny heart when forgiven!)."""
+    im = front.copy()
+    px = im.load()
+    for cx in (13, 19):
+        for y in (10, 11, 12):
+            px[cx, y] = WHITE
+        if relieved:
+            px[cx, 10] = OUTLINE; px[cx - 1, 11] = OUTLINE; px[cx + 1, 11] = OUTLINE
+        else:
+            for dx in (-1, 0, 1):
+                px[cx + dx, 11] = OUTLINE
+    # Soft hand/pat sparkle bar right above head!
+    if not relieved:
+        for x in (12, 13, 14, 15, 16, 17, 18, 19):
+            px[x, 3] = STAR_GOLD
+        px[14, 2] = STAR_GOLD; px[15, 2] = STAR_GOLD; px[16, 2] = STAR_GOLD
+    else:
+        add_heart(im, 24, 2)
+    return im
+
+
 def main():
     raw = Image.open(RAW_GIF).convert("RGBA")
     sheet = Image.new("RGBA", (256, 192), CLEAR)  # 8x6 tiles of 32x32
@@ -441,6 +495,10 @@ def main():
     paste_tile(sheet, build_dizzy_tile(front, phase=1), 1, 5)
     paste_tile(sheet, build_dizzy_tile(front, phase=2), 2, 5)
     paste_tile(sheet, build_splat_tile(), 3, 5)
+    paste_tile(sheet, build_sulk_tile(front, big=False), 4, 5)
+    paste_tile(sheet, build_sulk_tile(front, big=True), 5, 5)
+    paste_tile(sheet, build_headpat_tile(front, relieved=False), 6, 5)
+    paste_tile(sheet, build_headpat_tile(front, relieved=True), 7, 5)
 
     sheet_path = os.path.join(OUT_DIR, "white_cat_sheet.png")
     sheet.save(sheet_path)

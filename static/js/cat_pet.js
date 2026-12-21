@@ -11,9 +11,9 @@
 
 const PixelCat = {
   KEY: "hanxuoi_cat_v1",
-  SHEET: "/static/img/cat/white_cat_sheet.png?v=47",
-  HOUSE_OPEN: "/static/img/cat/cat_house_open.png?v=47",
-  HOUSE_CLOSED: "/static/img/cat/cat_house_closed.png?v=47",
+  SHEET: "/static/img/cat/white_cat_sheet.png?v=48",
+  HOUSE_OPEN: "/static/img/cat/cat_house_open.png?v=48",
+  HOUSE_CLOSED: "/static/img/cat/cat_house_closed.png?v=48",
 
   SIZE: 48,            // rendered CSS px (1.5x crisp 32x32 pixel art)
   TILE: 32,
@@ -44,6 +44,9 @@ const PixelCat = {
     drag:         [[6, 4], [7, 4]],
     dizzy:        [[0, 5], [1, 5], [2, 5]],
     splat:        [[3, 5]],
+    sulk:         [[4, 5], [5, 5]],
+    headpat:      [[6, 5]],
+    headpat_ok:   [[7, 5]],
   },
 
   LINES: {
@@ -107,6 +110,23 @@ const PixelCat = {
     dunk_house: [
       { vi: "Úi! Bay thẳng vô chuồng luôn, 10 điểm!", zh: "哇！直接飞进猫窝，满分十分！" },
     ],
+    sulk_home: [
+      { vi: "Hừ!! Thả hoài à, mèo dỗi về chuồng đây!", zh: "哼！！老扔我，本喵生气回窝啦！" },
+      { vi: "Giận lắm rồi nha! Đừng hòng gọi mèo ra sớm!", zh: "真的生气啦！别想那么快叫我出来！" },
+    ],
+    sulk_refuse: [
+      { vi: "Hừ! Chưa hết dỗi đâu! Đợi chút rồi xoa đầu đi!", zh: "哼！还没消气呢！过会儿再摸头哄我！" },
+      { vi: "Không cho kéo nữa! Xoa đầu mèo đi mới tha!", zh: "不许再抓啦！摸摸头才原谅你！" },
+    ],
+    sulk_pat_1: [
+      { vi: "Hừm... xoa nhẹ vậy cũng tạm được...", zh: "哼……轻点摸头还算可以啦……" },
+    ],
+    sulk_pat_2: [
+      { vi: "Grừ... sắp tha thứ rồi đó, thêm chút nữa~", zh: "呼噜……快原谅你了，再摸一下嘛~" },
+    ],
+    sulk_forgive: [
+      { vi: "Thôi được rồi, hết dỗi rồi nè! Đừng thả cao nữa nha~ ♥", zh: "好吧好吧，原谅你啦！下次别扔这么高哦~ ♥" },
+    ],
   },
 
   _root: null,
@@ -133,6 +153,12 @@ const PixelCat = {
   jumpTarget: null,    // { el, x, y }
   fallPeakY: null,     // tracks highest Y during jump/fall for dizzy detection
   dizzyDuration: 2.5,
+  highDropCount: 0,    // consecutive high drops / hard throws
+  lastHighDropAt: 0,
+  isSulking: false,    // grumpy tantrum state after 2-3 consecutive high drops
+  sulkLockUntil: 0,    // temporary no-drag cooldown timestamp
+  headpatCount: 0,     // click-to-headpat soothing progress (3 pats to forgive!)
+  sulkMarchTarget: null,
   dragging: false,
   dragMoved: false,
   dragOffX: 0,
@@ -376,6 +402,12 @@ const PixelCat = {
     this._catEl.addEventListener("pointerdown", (e) => {
       if (e.button !== 0 && e.pointerType === "mouse") return;
       e.stopPropagation();
+      const now = performance.now();
+      // If sulking (locked cooldown OR pouting outside house): clicking gives a gentle headpat instead of dragging!
+      if (this.isSulking && (this.state === "sulk" || this.state === "sulk_lock" || this.state === "headpat" || now < this.sulkLockUntil)) {
+        this._applyHeadpat();
+        return;
+      }
       this.dragging = true;
       this.dragMoved = false;
       this.dragOffX = e.clientX - this.x;
@@ -429,6 +461,8 @@ const PixelCat = {
           this.say(this._pickLine("dizzy_pet"), 2600, true);
           return;
         }
+        // Being kind lowers consecutive drop frustration!
+        this.highDropCount = Math.max(0, this.highDropCount - 1);
         // Gentle click / pet!
         this._setState("pet", 1.9);
         this.scaleX = 1.15;
@@ -498,10 +532,18 @@ const PixelCat = {
     this._catEl.addEventListener("pointerup", endDrag);
     this._catEl.addEventListener("pointercancel", endDrag);
 
-    // Clicking the Cat House releases the cat when inside (or calls cat home!)
+    // Clicking the Cat House releases the cat when inside (or soothes if sulking!)
     this._houseEl.addEventListener("click", () => {
       const hr = this._getHouseRect();
+      const now = performance.now();
       if (this.inHouse) {
+        if (this.isSulking && now < this.sulkLockUntil) {
+          this._houseEl.classList.remove("is-sulking");
+          void this._houseEl.offsetWidth;
+          this._houseEl.classList.add("is-sulking");
+          this._toastHouse(this._pickLine("sulk_refuse"));
+          return;
+        }
         this.inHouse = false;
         this._savePrefs();
         this._updateHouseVisual();
@@ -510,12 +552,17 @@ const PixelCat = {
           this.y = hr.top + 10;
           this.ledge = { el: this._houseEl, x1: hr.left + 12, x2: hr.right - 12, y: Math.round(hr.top + 10), isHouse: true, isFloor: false };
         }
-        this.scaleX = 0.88;
-        this.scaleY = 1.15;
-        this._setState("stretch", 2.0);
-        this.say(this._pickLine("out_house"), 3200, true);
+        if (this.isSulking) {
+          // Comes out pouting & un-draggable until you click to headpat!
+          this._setState("sulk", 9);
+          this.say(this._pickLine("sulk_refuse"), 3200, true);
+        } else {
+          this.scaleX = 0.88;
+          this.scaleY = 1.15;
+          this._setState("stretch", 2.0);
+          this.say(this._pickLine("out_house"), 3200, true);
+        }
       } else {
-        // Call the cat back near house? Just show gentle hint
         this._housePulse();
         this._toastHouse(this._isZh() ? "把小白猫拖进来就可以关窝休息哦~" : "Kéo bé mèo trắng thả vào đây để nhốt ngủ nhé~");
       }
@@ -563,6 +610,50 @@ const PixelCat = {
         }
       }
     });
+  },
+
+  _applyHeadpat() {
+    this.headpatCount = (this.headpatCount || 0) + 1;
+    this.scaleX = 1.14;
+    this.scaleY = 0.88;
+    const lockExpired = performance.now() >= this.sulkLockUntil;
+    if (this.headpatCount >= 3 || (lockExpired && this.headpatCount >= 2)) {
+      // Forgiven! Warm happy ^ ^ heart recovery
+      this.isSulking = false;
+      this.highDropCount = 0;
+      this.headpatCount = 0;
+      this.sulkLockUntil = 0;
+      this._setState("headpat_ok", 2.1);
+      this.say(this._pickLine("sulk_forgive"), 3400, true);
+    } else {
+      this._setState("headpat", 1.2);
+      this.say(this._pickLine(this.headpatCount === 1 ? "sulk_pat_1" : "sulk_pat_2"), 2600, true);
+    }
+  },
+
+  _startSulkStormHome() {
+    this.isSulking = true;
+    this.headpatCount = 0;
+    this.sulkLockUntil = performance.now() + 5500;
+    this.say(this._pickLine("sulk_home"), 3200, true);
+    const hr = this._getHouseRect();
+    if (!hr) {
+      this._setState("sulk_lock", 4.5);
+      return;
+    }
+    const tx = hr.left + hr.width / 2;
+    const ty = hr.top + 28;
+    this.facing = tx >= this.x ? 1 : -1;
+    // Dramatic sulky jump straight back into the Cat House!
+    const peakY = Math.min(this.y, ty) - 70;
+    const hUp = Math.max(20, this.y - peakY);
+    const hDown = Math.max(10, ty - peakY);
+    this.vy = -Math.sqrt(2 * this.GRAVITY * hUp);
+    const tTotal = (-this.vy / this.GRAVITY) + Math.sqrt(2 * hDown / this.GRAVITY);
+    this.vx = (tx - this.x) / Math.max(0.25, tTotal);
+    this.ledge = null;
+    this.sulkMarchTarget = { x: tx, y: ty };
+    this._setState("sulk_march", 2.5);
   },
 
   _toastHouse(msg) {
@@ -704,7 +795,28 @@ const PixelCat = {
         this.nextIdleChatAt = ts + 28000 + Math.random() * 22000;
       }
 
-      if (this.state === "jump" || this.state === "fall" || this.state === "thrown") {
+      if (this.state === "sulk_march") {
+        // Determined parabolic hop straight back into the Cat House!
+        this.vy += this.GRAVITY * dt;
+        this.x += this.vx * dt;
+        this.y += this.vy * dt;
+        this.facing = this.vx >= 0 ? 1 : -1;
+        this.stateTimer -= dt;
+        const t = this.sulkMarchTarget;
+        if (this.stateTimer <= 0 || (t && this.vy >= 0 && Math.hypot(this.x - t.x, this.y - t.y) < 38)) {
+          this.inHouse = true;
+          this.ledge = null;
+          this.vx = 0;
+          this.vy = 0;
+          this.sulkMarchTarget = null;
+          this._savePrefs();
+          this._updateHouseVisual();
+          this._houseEl.classList.remove("is-sulking");
+          void this._houseEl.offsetWidth;
+          this._houseEl.classList.add("is-sulking");
+          this._toastHouse(this._pickLine("sulk_refuse"));
+        }
+      } else if (this.state === "jump" || this.state === "fall" || this.state === "thrown") {
         const prevY = this.y;
         const isThrown = this.state === "thrown";
         this.vy += this.GRAVITY * dt;
@@ -780,13 +892,17 @@ const PixelCat = {
           this.vy = 0;
           this.jumpTarget = null;
           if (dropDist >= 200 || (isThrown && impactSpd >= 520)) {
+            const now = performance.now();
+            if (now - this.lastHighDropAt > 30000) this.highDropCount = 0;
+            this.lastHighDropAt = now;
+            this.highDropCount++;
             // High fall or hard throw! Hilarious pancake splat -> dizzy spinning stars!
             this.scaleX = 1.38;
             this.scaleY = 0.62;
             this.slideVx = carryVx * 0.5;
-            this.dizzyDuration = dropDist >= 340 || impactSpd >= 780 ? 3.2 : 2.3;
+            this.dizzyDuration = dropDist >= 340 || impactSpd >= 780 ? 2.6 : 1.9;
             this._setState("splat", 0.28);
-            this.say(this._pickLine("dizzy"), 3200, true);
+            this.say(this._pickLine("dizzy"), 2600, true);
           } else {
             // Normal soft squash & stretch landing (+ gentle skid if tossed sideways)
             this.scaleX = 1.24;
@@ -833,7 +949,28 @@ const PixelCat = {
           }
         } else if (this.state === "dizzy") {
           if (this.stateTimer <= 0) {
-            this._setState("stretch", 1.3);
+            // After 3 consecutive high drops (or 2 if already sulking), storm back to the house pouting!
+            if (this.isSulking) {
+              this.sulkLockUntil = performance.now() + 4500;
+              this._setState("sulk_lock", 4.5);
+              this.say(this._pickLine("sulk_refuse"), 3000, true);
+            } else if (this.highDropCount >= 3) {
+              this._startSulkStormHome();
+            } else {
+              this._setState("stretch", 1.3);
+            }
+          }
+        } else if (this.state === "sulk" || this.state === "sulk_lock") {
+          if (this.state === "sulk_lock" && this.stateTimer <= 0 && !this.isSulking) {
+            this._setState("idle", 1.2);
+          }
+        } else if (this.state === "headpat") {
+          if (this.stateTimer <= 0) {
+            this._setState(this.isSulking ? "sulk" : "idle", 5);
+          }
+        } else if (this.state === "headpat_ok") {
+          if (this.stateTimer <= 0) {
+            this._setState("stretch", 1.2);
           }
         } else if (this.state === "walk" || this.state === "run") {
           const spd = this.state === "run" ? this.RUN_SPEED : this.WALK_SPEED;
@@ -979,13 +1116,30 @@ const PixelCat = {
       case "splat":
         seq = this.ANIMS.splat;
         break;
+      case "sulk":
+      case "sulk_lock":
+        seq = this.ANIMS.sulk;
+        fps = 3.5;
+        break;
+      case "sulk_march":
+        seq = this.facing >= 0 ? this.ANIMS.walk_e : this.ANIMS.walk_w;
+        fps = 11;
+        break;
+      case "headpat":
+        seq = this.ANIMS.headpat;
+        break;
+      case "headpat_ok":
+        seq = this.ANIMS.headpat_ok;
+        break;
     }
 
     const idx = Math.floor(this.animTime * fps) % seq.length;
     const [col, row] = seq[idx];
     const wobble = this.state === "dizzy"
       ? Math.sin(this.animTime * 10) * 6
-      : (this.state === "thrown" ? this.airAngle : 0);
+      : (this.state === "sulk_lock"
+        ? Math.sin(this.animTime * 18) * 3
+        : (this.state === "thrown" ? this.airAngle : 0));
     this._spriteEl.style.backgroundPosition = `${-col * this.SIZE}px ${-row * this.SIZE}px`;
     this._spriteEl.style.transform = `rotate(${wobble.toFixed(1)}deg) scale(${(flip ? -1 : 1) * this.scaleX}, ${this.scaleY})`;
   },
