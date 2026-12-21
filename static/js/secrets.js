@@ -166,6 +166,127 @@ const SecretHints = {
       hint_vi: "Mẹo buổi sáng: Đọc to 1 đoạn bài khóa lúc đầu óc còn trong trẻo là khung giờ vàng để luyện thanh điệu và phản xạ nói.",
       hint_zh: "晨读黄金档：早晨头脑最清醒，大声朗读一段课文，对纠正声调和培养语感特别有效。",
     },
+    // ===== 10 Harder / Rarer Hidden Milestones & Secret Easter Eggs (v44) =====
+    {
+      id: "unstoppable_12",
+      rarity: "rare",
+      icon: "⚡",
+      sticker: "high",
+      title_vi: "Cơn lốc 12 câu",
+      title_zh: "十二连胜风暴",
+      msg_vi: "Không thể tin nổi — chuỗi trả lời chuẩn xác liền mạch của bạn quá đẳng cấp!",
+      msg_zh: "太惊人了！这一波超长连胜，你的状态简直所向披靡！",
+      hint_vi: "Bí mật điểm 250+ HSK 4: Người giỏi không đọc từng chữ lẻ — họ quét theo cụm ý nghĩa (Chủ ngữ + Khung ngữ pháp + Động từ chính).",
+      hint_zh: "HSK 4 高分秘诀：高手不逐字翻译，而是按意群扫读（主语 + 关联词框架 + 核心动词）。",
+    },
+    {
+      id: "radical_scholar_20",
+      rarity: "rare",
+      icon: "🔍",
+      sticker: "high",
+      title_vi: "Học giả bộ thủ",
+      title_zh: "部首小学者",
+      msg_vi: "Bạn đã kiên nhẫn giải mã rất nhiều mặt chữ Hán khác nhau — nền tảng cực vững!",
+      msg_zh: "你已经耐心拆解了好多不同的汉字，基本功扎实极了！",
+      hint_vi: "Quy luật 40 bộ thủ vàng: Chỉ cần thuộc khoảng 40 bộ hay gặp nhất (氵, 亻, 讠, 扌, 心/⺗, 木, 口, 艹, 辶, 女, 钅, 贝), bạn đoán được nghĩa hơn nửa chữ HSK 4!",
+      hint_zh: "40个核心部首法则：掌握最常见的约40个偏旁（氵、亻、讠、扌、心、木、口、艹、辶、钅、贝），就能猜出一大半 HSK 4 汉字的大意。",
+    },
+    {
+      id: "calligrapher_10",
+      rarity: "rare",
+      icon: "🖌️",
+      sticker: "high",
+      title_vi: "Bút pháp cân đối",
+      title_zh: "墨韵小书家",
+      msg_vi: "Bạn luyện viết nét tay nghiêm túc thật sự — và đã có chữ đạt điểm cực đẹp!",
+      msg_zh: "你认真练了这么多手写汉字，还拿到了超高评分！",
+      hint_vi: "Mẹo ô chữ 田字格: Khi chữ có bộ 口 hoặc 日 bên trái (như 吗, 明, 唱), hãy viết nó nhỏ hơn và đặt cao hơn một chút để tổng thể chữ đứng vững như thư pháp!",
+      hint_zh: "田字格平衡术：左边是“口”或“日”（如明、唱）时，通常写得偏小、偏上一点，整字立刻端正有神。",
+    },
+    {
+      id: "cue_century",
+      rarity: "epic",
+      icon: "💯",
+      sticker: "high",
+      title_vi: "Cột mốc trăm thẻ",
+      title_zh: "百卡破壁者",
+      msg_vi: "Bạn đã lướt qua cả trăm thẻ ôn tập! Rào cản khó nhất của người học đã ở lại sau lưng!",
+      msg_zh: "你已经闯过百张抽认卡大关！最难的起步坡道已经被你甩在身后了！",
+      hint_vi: "Đường cong Ebbinghaus: Sau ngưỡng 100 thẻ đầu tiên, não bắt đầu tự tạo mạng lưới liên tưởng giữa từ cũ và từ mới — càng học về sau càng nhanh!",
+      hint_zh: "艾宾浩斯拐点：跨过最初100张卡片后，大脑会自动把新词和旧词连成网络，越往后记词越省力。",
+    },
+    {
+      id: "grammar_grandmaster",
+      rarity: "epic",
+      icon: "👑",
+      sticker: "high",
+      title_vi: "Bậc thầy khung câu",
+      title_zh: "句型大宗师",
+      msg_vi: "Một kho bài tập ngữ pháp và phân biệt từ khó nhằn đã bị bạn chinh phục gọn ghẽ!",
+      msg_zh: "这么多容易混淆的语法和辨析题，全被你稳稳拿下了！",
+      hint_vi: "Bẫy kinh điển đề thi HSK 4: 尽管 luôn nói sự thật đã xảy ra (đi với 但是/还是); 即使 luôn nói giả định (đi với 也). Nhớ đúng 1 cặp này ăn chắc điểm vàng!",
+      hint_zh: "HSK 4 经典陷阱：“尽管”引出既定事实，常配“但是/还是”；“即使”引出假设让步，必配“也”。记住这一对稳拿关键分！",
+    },
+    {
+      id: "polymath_4skills",
+      rarity: "epic",
+      icon: "🧭",
+      sticker: "cheer",
+      title_vi: "Toàn diện 4 kỹ năng",
+      title_zh: "听说读写全能",
+      msg_vi: "Hiếm ai rèn đều cả Nghe, Nói, Đọc lẫn Viết như bạn — trình độ lên chắc tay lắm!",
+      msg_zh: "很少有人能把听、说、读、写四项都练得这么均衡，进步一定肉眼可见！",
+      hint_vi: "Vòng lặp 4 kỹ năng: Nghe nạp âm thanh thật → Đọc nạp khung câu → Viết khóa mặt chữ → Nói biến kiến thức thành phản xạ của chính bạn.",
+      hint_zh: "四技能闭环：听输入真实语音 → 读积累句型框架 → 写锁定字形结构 → 说把知识变成自己的肌肉记忆。",
+    },
+    {
+      id: "midnight_witch",
+      rarity: "epic",
+      icon: "🌌",
+      sticker: "companion",
+      title_vi: "Tinh linh nửa đêm",
+      title_zh: "午夜星光守望者",
+      msg_vi: "Cả thành phố ngủ say rồi mà bạn vẫn giữ một ngọn đèn tiếng Trung sáng rực!",
+      msg_zh: "整座城市都安静睡着了，你却还点着一盏学中文的小灯！",
+      hint_vi: "Câu danh ngôn tiếng Trung dành cho bạn: “成功没有捷径，唯有坚持。” (Thành công không có đường tắt, chỉ có sự kiên trì.) — Xong câu này đi ngủ sớm giữ sức nhé!",
+      hint_zh: "送你一句中文座右铭：“成功没有捷径，唯有坚持。”——做完这一题记得早点休息，好梦会帮你巩固记忆哦！",
+    },
+    {
+      id: "brand_boop",
+      rarity: "rare",
+      icon: "🪭",
+      sticker: "cheer",
+      title_vi: "Mật mã chữ 顺",
+      title_zh: "“顺”字彩蛋",
+      msg_vi: "Ôi! Bạn tình cờ tìm thấy bí mật ẩn ngay trên logo của HánXuôi luôn!",
+      msg_zh: "哇！你竟然发现了藏在左上角图标里的秘密彩蛋！",
+      hint_vi: "Giải mã chữ 顺 (Thuận): bên trái là 川 (dòng sông chảy xuôi), bên phải là 页 (cái đầu) — học đúng phương pháp như nước xuôi dòng, mọi thứ sẽ dần trôi chảy!",
+      hint_zh: "“顺”字拆解：左“川”象征顺流之水，右“页”为头首——顺着规律学中文，越学越顺畅，一路通关 HSK 4！",
+    },
+    {
+      id: "unit_perfectionist",
+      rarity: "legend",
+      icon: "🏆",
+      sticker: "high",
+      title_vi: "Chinh phục trọn bài",
+      title_zh: "整课满星通关",
+      msg_vi: "Huyền thoại xuất hiện! Bạn đã hoàn thành trọn vẹn 100% Cue Card của cả một bài học!",
+      msg_zh: "传说级成就达成！你已经完整通关了一整课全部抽认卡！",
+      hint_vi: "Chân lý ít mà chất: Thuộc sâu 1 bài đến mức phản xạ không cần nghĩ còn mạnh gấp nhiều lần việc đọc lướt 5 bài rồi quên sạch.",
+      hint_zh: "少即是多：把一整课练到脱口而出的条件反射，远胜过走马观花刷五课却记不牢。",
+    },
+    {
+      id: "silent_scholar",
+      rarity: "legend",
+      icon: "💎",
+      sticker: "high",
+      title_vi: "Cảnh giới thuần Trung",
+      title_zh: "纯中文大师",
+      msg_vi: "Bạn vừa đạt chuỗi câu đúng liên tiếp ngay trong môi trường 100% tiếng Trung — quá nể!",
+      msg_zh: "你居然在纯中文沉浸模式下连续答对五题，真正的语言高手！",
+      hint_vi: "Cảnh giới cuối: Khi đọc một câu tiếng Trung mà hình ảnh tự hiện ra trong đầu — không còn phải dịch thầm qua tiếng Việt — bạn đã vượt qua bức tường lớn nhất!",
+      hint_zh: "最高境界：当你读到一句中文，脑海里直接浮现画面而不再经过母语翻译时，你已经彻底打破了语言高墙！",
+    },
   ],
 
   _load() {
@@ -176,10 +297,11 @@ const SecretHints = {
         unlocked: parsed.unlocked && typeof parsed.unlocked === "object" ? parsed.unlocked : {},
         counters: parsed.counters && typeof parsed.counters === "object" ? parsed.counters : {},
         session_streak: 0,
+        session_zh_streak: 0,
         session_misses: 0,
       };
     } catch (_) {
-      return { unlocked: {}, counters: {}, session_streak: 0, session_misses: 0 };
+      return { unlocked: {}, counters: {}, session_streak: 0, session_zh_streak: 0, session_misses: 0 };
     }
   },
 
@@ -195,33 +317,49 @@ const SecretHints = {
     } catch (_) {}
   },
 
-  _playSparkleChime() {
+  _playSparkleChime(rarity = "common") {
     try {
       const Ctx = window.AudioContext || window.webkitAudioContext;
       if (!Ctx) return;
       const ctx = new Ctx();
-      const notes = [523.25, 659.25, 783.99, 1046.5];
+      const notes = rarity === "legend"
+        ? [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98]
+        : rarity === "epic"
+          ? [493.88, 659.25, 783.99, 987.77, 1318.5]
+          : [523.25, 659.25, 783.99, 1046.5];
       notes.forEach((freq, idx) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        osc.type = "triangle";
+        osc.type = rarity === "legend" ? "sine" : "triangle";
         osc.frequency.value = freq;
-        const t = ctx.currentTime + idx * 0.08;
+        const t = ctx.currentTime + idx * (rarity === "legend" ? 0.07 : 0.08);
         gain.gain.setValueAtTime(0.0001, t);
-        gain.gain.exponentialRampToValueAtTime(0.09, t + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.34);
+        gain.gain.exponentialRampToValueAtTime(rarity === "legend" ? 0.11 : 0.09, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start(t);
-        osc.stop(t + 0.36);
+        osc.stop(t + 0.45);
       });
     } catch (_) {}
   },
 
+  _boopTimes: [],
   init() {
     if (this._listening || typeof window === "undefined") return;
     this._listening = true;
     window.addEventListener("hanxuoi:saved", () => this.evaluateProgress());
+    document.addEventListener("click", (e) => {
+      if (e.target && e.target.closest && e.target.closest(".brand-mark")) {
+        const now = Date.now();
+        this._boopTimes = this._boopTimes.filter((t) => now - t < 4000);
+        this._boopTimes.push(now);
+        if (this._boopTimes.length >= 7) {
+          this._boopTimes = [];
+          this.unlock("brand_boop");
+        }
+      }
+    });
   },
 
   unlock(id, silent = false) {
@@ -238,29 +376,47 @@ const SecretHints = {
     return true;
   },
 
+  _DECK_TOTALS: { 1: 110, 2: 103, 3: 107, 4: 106, 5: 112, 6: 108, 7: 113, 8: 103, 9: 108, 10: 103 },
+
   _getProgressCounts() {
     let raw = {};
     try {
       raw = JSON.parse(localStorage.getItem("hanxuoi_item_progress_v1") || "{}");
     } catch (_) {}
     const size = (ns) => (raw[ns] && typeof raw[ns] === "object" ? Object.keys(raw[ns]).length : 0);
+    const cueKeys = raw.cue_done && typeof raw.cue_done === "object" ? Object.keys(raw.cue_done) : [];
+    let fullDeck = false;
+    for (let u = 1; u <= 10; u++) {
+      const cnt = cueKeys.filter((k) => k.startsWith(`u${u}-`)).length;
+      if (cnt >= (this._DECK_TOTALS[u] || 100)) { fullDeck = true; break; }
+    }
     return {
-      cue_done: size("cue_done"),
+      cue_done: cueKeys.length,
+      full_deck: fullDeck,
       wbl: size("wbl"),
+      reading: size("kewen_qa") + size("wbr"),
       kewen_qa: size("kewen_qa"),
+      writing: size("wbw_order") + size("wbw_pic"),
       grammar: size("grammar_qz") + size("cmp") + size("lx2"),
-      total_items: size("cue_done") + size("wbl") + size("kewen_qa") + size("grammar_qz") + size("cmp") + size("lx2") + size("ext") + size("wbr") + size("wbw_order") + size("wbw_pic"),
+      total_items: cueKeys.length + size("wbl") + size("kewen_qa") + size("grammar_qz") + size("cmp") + size("lx2") + size("ext") + size("wbr") + size("wbw_order") + size("wbw_pic"),
     };
   },
 
   evaluateProgress() {
     const p = this._getProgressCounts();
+    const st = this._getState();
     if (p.total_items >= 1) this.unlock("first_spark");
     if (p.cue_done >= 10) this.unlock("cue_explorer");
     if (p.cue_done >= 30) this.unlock("cue_master_30");
+    if (p.cue_done >= 100) this.unlock("cue_century");
+    if (p.full_deck) this.unlock("unit_perfectionist");
     if (p.wbl >= 5) this.unlock("listener_ear");
     if (p.kewen_qa >= 5) this.unlock("text_scholar");
     if (p.grammar >= 5) this.unlock("grammar_whiz");
+    if (p.grammar >= 25) this.unlock("grammar_grandmaster");
+    if (p.wbl >= 1 && p.reading >= 1 && p.writing >= 1 && (st.counters.speaking || 0) >= 1) {
+      this.unlock("polymath_4skills");
+    }
     this._checkTimeOfDay();
   },
 
@@ -270,22 +426,50 @@ const SecretHints = {
     const hasActivity = p.total_items >= 1 || (st.counters.answers || 0) >= 1;
     if (!hasActivity) return;
     const h = new Date().getHours();
+    if (h >= 0 && h <= 2) this.unlock("midnight_witch");
     if (h >= 22 || h <= 4) this.unlock("night_owl");
     else if (h >= 5 && h <= 7) this.unlock("early_bird");
   },
 
-  trackBreakdown() {
+  trackSkill(skill) {
+    if (!skill) return;
+    const st = this._getState();
+    st.counters[skill] = (st.counters[skill] || 0) + 1;
+    this._save();
+    this.evaluateProgress();
+  },
+
+  trackBreakdown(word) {
     const st = this._getState();
     st.counters.breakdowns = (st.counters.breakdowns || 0) + 1;
+    if (word) {
+      const seen = Array.isArray(st.counters.seen_cb) ? st.counters.seen_cb : [];
+      if (!seen.includes(word)) {
+        seen.push(word);
+        st.counters.seen_cb = seen.slice(-80);
+      }
+      if (st.counters.seen_cb.length >= 20) this.unlock("radical_scholar_20");
+    }
     this._save();
     if (st.counters.breakdowns >= 5) this.unlock("radical_detective");
   },
 
-  trackStroke(score) {
+  trackStroke(score, hanzi) {
     const st = this._getState();
     st.counters.strokes = (st.counters.strokes || 0) + 1;
+    if (hanzi) {
+      const seen = Array.isArray(st.counters.seen_strokes) ? st.counters.seen_strokes : [];
+      if (!seen.includes(hanzi)) {
+        seen.push(hanzi);
+        st.counters.seen_strokes = seen.slice(-80);
+      }
+    }
+    if (Number(score) >= 90) st.counters.stroke_high = (st.counters.stroke_high || 0) + 1;
     this._save();
     if (st.counters.strokes >= 3 || Number(score) >= 85) this.unlock("stroke_craft");
+    if ((st.counters.seen_strokes || []).length >= 10 && (st.counters.stroke_high || 0) >= 1) {
+      this.unlock("calligrapher_10");
+    }
     this._checkTimeOfDay();
   },
 
@@ -307,16 +491,25 @@ const SecretHints = {
   trackAnswer(scoreOrOk) {
     const st = this._getState();
     const ok = typeof scoreOrOk === "boolean" ? scoreOrOk : Number(scoreOrOk) >= 75;
+    const isZhMode = typeof I18N !== "undefined" && I18N.isZh();
     st.counters.answers = (st.counters.answers || 0) + 1;
     if (ok) {
       st.session_streak = (st.session_streak || 0) + 1;
+      if (isZhMode) {
+        st.session_zh_streak = (st.session_zh_streak || 0) + 1;
+        if (st.session_zh_streak >= 5) this.unlock("silent_scholar");
+      } else {
+        st.session_zh_streak = 0;
+      }
       if (st.session_misses >= 3) {
         this.unlock("comeback_heart");
         st.session_misses = 0;
       }
       if (st.session_streak >= 5) this.unlock("hot_streak_5");
+      if (st.session_streak >= 12) this.unlock("unstoppable_12");
     } else {
       st.session_streak = 0;
+      st.session_zh_streak = 0;
       st.session_misses = (st.session_misses || 0) + 1;
     }
     this._save();
@@ -335,14 +528,23 @@ const SecretHints = {
     if (this._showing || !this._queue.length) return;
     const item = this._queue.shift();
     this._showing = true;
-    this._playSparkleChime();
+    this._playSparkleChime(item.rarity || "common");
     this._showModal(item, this._queue.length > 0);
+  },
+
+  _rarityLabel(rarity, isZh) {
+    if (rarity === "legend") return isZh ? "👑 传说彩蛋" : "👑 Huyền thoại";
+    if (rarity === "epic") return isZh ? "💎 史诗彩蛋" : "💎 Cực hiếm";
+    if (rarity === "rare") return isZh ? "✨ 稀有彩蛋" : "✨ Hiếm";
+    return "";
   },
 
   _showModal(item, hasMore = false, isReplay = false) {
     const isZh = typeof I18N !== "undefined" && I18N.isZh();
     const esc = typeof Components !== "undefined" ? Components.esc : (s) => String(s || "");
     const stickerImg = (typeof CatStickers !== "undefined" && CatStickers.IMG && CatStickers.IMG[item.sticker]) || "/static/img/stickers/cat_cheer.png?v=11";
+    const rarity = item.rarity || "common";
+    const rTag = this._rarityLabel(rarity, isZh);
 
     let host = document.getElementById("secret-hint-overlay");
     if (!host) {
@@ -352,15 +554,19 @@ const SecretHints = {
       document.body.appendChild(host);
     }
 
-    const sparkles = Array.from({ length: 12 }, (_, i) => `<i class="secret-spark s-${i + 1}"></i>`).join("");
+    const sparkCnt = rarity === "legend" ? 18 : rarity === "epic" ? 15 : 12;
+    const sparkles = Array.from({ length: sparkCnt }, (_, i) => `<i class="secret-spark s-${(i % 12) + 1}" style="--ang:${Math.round((360 / sparkCnt) * i)}deg"></i>`).join("");
     const banner = isReplay
       ? (isZh ? "✨ 已解锁秘密小贴士" : "✨ Bí mật đã mở khóa")
       : (isZh ? "🎉 恭喜！解锁了一个隐藏彩蛋" : "🎉 Chúc mừng! Bạn vừa mở khóa bí mật");
 
     host.innerHTML = `
-      <div class="secret-card" role="dialog" aria-modal="true">
+      <div class="secret-card rarity-${rarity}" role="dialog" aria-modal="true">
         <div class="secret-sparkles" aria-hidden="true">${sparkles}</div>
-        <div class="secret-banner">${esc(banner)}</div>
+        <div class="secret-banner-row">
+          <div class="secret-banner">${esc(banner)}</div>
+          ${rTag ? `<span class="secret-rarity-pill r-${rarity}">${esc(rTag)}</span>` : ""}
+        </div>
         <div class="secret-stage">
           <div class="secret-glow"></div>
           <img src="${stickerImg}" alt="" class="secret-sticker" />
@@ -415,11 +621,13 @@ const SecretHints = {
       ? `<div class="secret-vault-grid">
            ${unlocked.map((it) => {
              const dt = it.at ? new Date(it.at).toLocaleDateString(isZh ? "zh-CN" : "vi-VN") : "";
-             return `<button type="button" class="secret-vault-item" data-secret-replay="${esc(it.id)}">
+             const rCls = it.rarity ? `r-${it.rarity}` : "r-common";
+             const rTag = this._rarityLabel(it.rarity || "common", isZh);
+             return `<button type="button" class="secret-vault-item ${rCls}" data-secret-replay="${esc(it.id)}">
                <span class="secret-vault-icon">${it.icon}</span>
                <span class="secret-vault-body">
                  <strong>${esc(isZh ? it.title_zh : it.title_vi)}</strong>
-                 <small>${esc(dt)}</small>
+                 <small>${rTag ? `${esc(rTag)} · ` : ""}${esc(dt)}</small>
                </span>
              </button>`;
            }).join("")}

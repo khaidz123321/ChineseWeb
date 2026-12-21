@@ -3603,3 +3603,47 @@ details.clean-details summary::-webkit-details-marker { display: none; }
   flex-shrink: 0;
 }
 
+/* Rarity Tiers for Hard-to-Find Secret Achievements (v44) */
+.secret-banner-row {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.secret-banner-row .secret-banner { margin-bottom: 0; }
+.secret-rarity-pill {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+.secret-rarity-pill.r-rare { background: #F5E6F0; color: #7C3F67; border-color: #DFC0D4; }
+.secret-rarity-pill.r-epic { background: #EDE3F5; color: #5D367F; border-color: #D2BAE6; }
+.secret-rarity-pill.r-legend { background: linear-gradient(135deg, #FDF2D4, #F9E3E8); color: #8A5314; border-color: #E3BF76; }
+
+.secret-card.rarity-rare {
+  border-color: #D6B0C6;
+  box-shadow: 0 22px 52px rgba(96, 48, 80, 0.24), 0 0 0 4px rgba(235, 209, 226, 0.72);
+}
+.secret-card.rarity-epic {
+  background: linear-gradient(180deg, #FFFDFE 0%, #F5ECF8 100%);
+  border-color: #C4A2DA;
+  box-shadow: 0 24px 58px rgba(77, 41, 107, 0.28), 0 0 0 4px rgba(217, 194, 237, 0.72);
+}
+.secret-card.rarity-legend {
+  background: linear-gradient(180deg, #FFFEF8 0%, #FDF0E6 55%, #F8E6EC 100%);
+  border: 2px solid #DFB66A;
+  box-shadow: 0 26px 64px rgba(138, 83, 20, 0.28), 0 0 0 5px rgba(244, 219, 162, 0.65);
+}
+.secret-card.rarity-legend .secret-glow {
+  background: radial-gradient(circle, rgba(234, 184, 86, 0.6) 0%, rgba(217, 132, 152, 0.28) 52%, transparent 74%);
+}
+.secret-vault-item.r-rare { border-color: #DFC0D4; background: linear-gradient(135deg, #FFFFFF 0%, #FAF0F6 100%); }
+.secret-vault-item.r-epic { border-color: #D2BAE6; background: linear-gradient(135deg, #FFFFFF 0%, #F4ECF9 100%); }
+.secret-vault-item.r-legend { border-color: #E2BE73; background: linear-gradient(135deg, #FFFDF5 0%, #FCF0E1 100%); }
+

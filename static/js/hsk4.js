@@ -1177,6 +1177,7 @@ const HSK4Views = {
           });
           AudioEngine.chime(speechRes.passed ? "ok" : "retry");
           CatStickers.pop(speechRes.total_score);
+          if (typeof SecretHints !== "undefined" && SecretHints.trackSkill) SecretHints.trackSkill("speaking");
           API.logSkillAttempt({ skill: "speaking", score: speechRes.total_score, is_correct: speechRes.passed }).catch(() => {});
         } catch (err) {
           toast(err.message);
@@ -2587,6 +2588,7 @@ const HSK4Views = {
           });
           if (speechRes.passed) item.completed = true;
           CatStickers.pop(speechRes.total_score);
+          if (typeof SecretHints !== "undefined" && SecretHints.trackSkill) SecretHints.trackSkill("speaking");
           API.logSkillAttempt({ skill: "speaking", item_id: item.id, score: speechRes.total_score, is_correct: speechRes.passed }).catch(() => {});
         } catch (_) {}
         draw();
@@ -2866,7 +2868,7 @@ const HSK4Views = {
         });
         AudioEngine.chime(res.passed ? "ok" : "retry");
         CatStickers.pop(res.total_score);
-        if (typeof SecretHints !== "undefined" && SecretHints.trackStroke) SecretHints.trackStroke(res.total_score);
+        if (typeof SecretHints !== "undefined" && SecretHints.trackStroke) SecretHints.trackStroke(res.total_score, ch.hanzi);
         if (res.passed) item.completed = true;
         const samplesHtml = (d.samples || []).map((s) => `<div class="row-between"><div><strong style="font-family:var(--font-zh); font-size:19px">${Components.esc(s.zh)}</strong><div style="font-size:13px; color:var(--text-muted)">${Components.esc(isZh ? s.py : s.vi)}</div></div><button type="button" class="btn btn-soft btn-sm" data-speak-text="${Components.esc(s.zh)}">${Icons.speaker}</button></div>`).join("");
         document.getElementById("w-eval-fb").innerHTML = `
@@ -3451,7 +3453,7 @@ const HSK4Views = {
         }
         AudioEngine.chime(res.passed ? "ok" : "retry");
         CatStickers.pop(res.total_score);
-        if (typeof SecretHints !== "undefined" && SecretHints.trackStroke) SecretHints.trackStroke(res.total_score);
+        if (typeof SecretHints !== "undefined" && SecretHints.trackStroke) SecretHints.trackStroke(res.total_score, ch.hanzi);
         setHint(isZh ? (res.advice_zh || defaultHint) : (res.advice_vi || defaultHint), !res.passed && res.total_score > 0);
         const fbEl = document.getElementById("tz-score-fb");
         if (fbEl) fbEl.innerHTML = this.renderRubricCard(res);
@@ -4606,7 +4608,7 @@ const HSK4Views = {
   async loadCueCards() {
     if (this._cueCache) return this._cueCache;
     try {
-      const res = await fetch("/static/data/cue_cards.json?v=43");
+      const res = await fetch("/static/data/cue_cards.json?v=44");
       if (!res.ok) return null;
       this._cueCache = await res.json();
       return this._cueCache;
@@ -5047,7 +5049,7 @@ const HSK4Views = {
   async loadExplanations() {
     if (this._expCache) return this._expCache;
     try {
-      const res = await fetch("/static/data/explanations.json?v=43");
+      const res = await fetch("/static/data/explanations.json?v=44");
       if (!res.ok) return null;
       this._expCache = await res.json();
       return this._expCache;
@@ -5060,7 +5062,7 @@ const HSK4Views = {
   async loadCharBreakdowns() {
     if (this._cbCache) return this._cbCache;
     try {
-      const res = await fetch("/static/data/char_breakdowns.json?v=43");
+      const res = await fetch("/static/data/char_breakdowns.json?v=44");
       if (!res.ok) return null;
       this._cbCache = await res.json();
       return this._cbCache;
@@ -5237,7 +5239,7 @@ const HSK4Views = {
   },
 
   async openCharBreakdownModal(word, meta = {}) {
-    if (typeof SecretHints !== "undefined" && SecretHints.trackBreakdown) SecretHints.trackBreakdown();
+    if (typeof SecretHints !== "undefined" && SecretHints.trackBreakdown) SecretHints.trackBreakdown(word);
     const isZh = I18N.isZh();
     document.getElementById("cb-modal-backdrop")?.remove();
     const wrap = document.createElement("div");
