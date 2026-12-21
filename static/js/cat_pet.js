@@ -11,9 +11,9 @@
 
 const PixelCat = {
   KEY: "hanxuoi_cat_v1",
-  SHEET: "/static/img/cat/white_cat_sheet.png?v=46",
-  HOUSE_OPEN: "/static/img/cat/cat_house_open.png?v=46",
-  HOUSE_CLOSED: "/static/img/cat/cat_house_closed.png?v=46",
+  SHEET: "/static/img/cat/white_cat_sheet.png?v=47",
+  HOUSE_OPEN: "/static/img/cat/cat_house_open.png?v=47",
+  HOUSE_CLOSED: "/static/img/cat/cat_house_closed.png?v=47",
 
   SIZE: 48,            // rendered CSS px (1.5x crisp 32x32 pixel art)
   TILE: 32,
@@ -95,6 +95,18 @@ const PixelCat = {
       { vi: "Ủa ai đó... đầu vẫn còn lâng lâng sao bay~", zh: "咦？谁在摸我……脑袋还在转圈呢~" },
       { vi: "Từ từ thôi, cho mèo hết chóng mặt đã...", zh: "慢点摸呀，让我先缓一缓头晕……" },
     ],
+    thrown: [
+      { vi: "Á á á đừng ném mèo mừ~!", zh: "哇哇哇，别扔小猫呀~！" },
+      { vi: "Waaa bay vèo như siêu nhân luôn!", zh: "咻——像超人一样飞起来啦！" },
+      { vi: "Meowww! Gió thổi rách tai rồi nè!", zh: "喵呜！风吹得耳朵都歪啦！" },
+    ],
+    wall_bonk: [
+      { vi: "Ui da! Cụng tường rồi!", zh: "哎呦！撞到墙啦！" },
+      { vi: "Bộp! Tường cứng quá sen ơi!", zh: "咚！墙壁好硬呀铲屎官！" },
+    ],
+    dunk_house: [
+      { vi: "Úi! Bay thẳng vô chuồng luôn, 10 điểm!", zh: "哇！直接飞进猫窝，满分十分！" },
+    ],
   },
 
   _root: null,
@@ -126,6 +138,9 @@ const PixelCat = {
   dragOffX: 0,
   dragOffY: 0,
   dragLastX: 0,
+  dragSamples: [],     // recent [{x, y, t}] for mouse-fling throw velocity
+  slideVx: 0,          // brief skid velocity after sideways throw landing
+  airAngle: 0,         // dynamic tilt while flung through the air
   lastBubbleAt: 0,
   nextIdleChatAt: 0,
   blinkTimer: 2.4,
@@ -368,6 +383,9 @@ const PixelCat = {
       this.dragLastX = e.clientX;
       this.vx = 0;
       this.vy = 0;
+      this.slideVx = 0;
+      this.airAngle = 0;
+      this.dragSamples = [{ x: e.clientX, y: e.clientY, t: performance.now() }];
       this._setState("drag", 99);
       this._catEl.setPointerCapture(e.pointerId);
       this._catEl.classList.add("is-dragging");
@@ -384,6 +402,11 @@ const PixelCat = {
       this.dragMoved = true;
       const dx = e.clientX - this.dragLastX;
       this.dragLastX = e.clientX;
+      const now = performance.now();
+      this.dragSamples.push({ x: e.clientX, y: e.clientY, t: now });
+      while (this.dragSamples.length > 2 && now - this.dragSamples[0].t > 120) {
+        this.dragSamples.shift();
+      }
       this.x = Math.max(20, Math.min(window.innerWidth - 20, e.clientX - this.dragOffX));
       this.y = Math.max(this.SIZE, Math.min(window.innerHeight - 6, e.clientY - this.dragOffY + this.SIZE * 0.55));
       if (Math.abs(dx) > 0.6) this.facing = dx > 0 ? 1 : -1;
@@ -432,12 +455,44 @@ const PixelCat = {
         return;
       }
 
-      // Drop mid-air with real gravity onto the nearest box top edge below!
+      // Compute release throw velocity from recent mouse-fling samples!
+      const now = performance.now();
+      let throwVx = 0;
+      let throwVy = 0;
+      const recent = this.dragSamples.filter((s) => now - s.t <= 125);
+      if (recent.length >= 2) {
+        const first = recent[0];
+        const last = recent[recent.length - 1];
+        const dtMs = Math.max(12, last.t - first.t);
+        if (now - last.t <= 85) {
+          throwVx = ((last.x - first.x) / dtMs) * 1000 * 1.08;
+          throwVy = ((last.y - first.y) / dtMs) * 1000 * 1.08;
+        }
+      }
+      this.dragSamples = [];
+      const speed = Math.hypot(throwVx, throwVy);
       this.ledge = null;
-      this.vx = 0;
-      this.vy = 20;
       this.fallPeakY = this.y;
-      this._setState("fall", 5);
+
+      if (speed >= 190) {
+        const maxSpd = 1150;
+        if (speed > maxSpd) {
+          throwVx = (throwVx / speed) * maxSpd;
+          throwVy = (throwVy / speed) * maxSpd;
+        }
+        this.vx = throwVx;
+        this.vy = throwVy;
+        this.facing = throwVx >= 0 ? 1 : -1;
+        this.scaleX = 0.88;
+        this.scaleY = 1.15;
+        this._setState("thrown", 8);
+        this.say(this._pickLine("thrown"), 2400, true);
+      } else {
+        // Gentle vertical drop onto nearest box top edge below
+        this.vx = 0;
+        this.vy = 20;
+        this._setState("fall", 5);
+      }
     };
 
     this._catEl.addEventListener("pointerup", endDrag);
@@ -649,36 +704,94 @@ const PixelCat = {
         this.nextIdleChatAt = ts + 28000 + Math.random() * 22000;
       }
 
-      if (this.state === "jump" || this.state === "fall") {
+      if (this.state === "jump" || this.state === "fall" || this.state === "thrown") {
         const prevY = this.y;
+        const isThrown = this.state === "thrown";
         this.vy += this.GRAVITY * dt;
+        if (isThrown) {
+          // Gentle aerodynamic drag while flung
+          const drag = Math.pow(0.988, dt * 60);
+          this.vx *= drag;
+          this.vy *= drag;
+          this.facing = this.vx >= 0 ? 1 : -1;
+          this.airAngle = Math.max(-36, Math.min(36, this.vx / 18));
+        } else {
+          this.airAngle *= Math.pow(0.85, dt * 60);
+        }
         this.x += this.vx * dt;
         this.y += this.vy * dt;
         if (this.fallPeakY === null || this.y < this.fallPeakY) this.fallPeakY = this.y;
 
-        // Keep inside horizontal viewport
-        if (this.x < 22) { this.x = 22; this.vx = Math.abs(this.vx) * 0.4; }
-        if (this.x > window.innerWidth - 22) { this.x = window.innerWidth - 22; this.vx = -Math.abs(this.vx) * 0.4; }
+        // Slam-dunk check: flung straight into the Cozy Cat House!
+        if (isThrown && !this.inHouse) {
+          const hr = this._getHouseRect();
+          if (hr && this.x >= hr.left + 4 && this.x <= hr.right - 4 && this.y >= hr.top + 14 && this.y <= hr.bottom + 4) {
+            this.inHouse = true;
+            this.ledge = null;
+            this.vx = 0;
+            this.vy = 0;
+            this.airAngle = 0;
+            this._savePrefs();
+            this._updateHouseVisual();
+            this._housePulse();
+            this._toastHouse(this._pickLine("dunk_house"));
+            this._applyTransform();
+            this.rafId = requestAnimationFrame((t) => this._loop(t));
+            return;
+          }
+        }
+
+        // Elastic viewport wall & ceiling bounces!
+        const bounce = isThrown ? 0.58 : 0.4;
+        if (this.x < 22) {
+          this.x = 22;
+          if (isThrown && Math.abs(this.vx) > 220) {
+            this.scaleX = 0.72;
+            this.scaleY = 1.24;
+            this.say(this._pickLine("wall_bonk"), 1900, true);
+          }
+          this.vx = Math.abs(this.vx) * bounce;
+        }
+        if (this.x > window.innerWidth - 22) {
+          this.x = window.innerWidth - 22;
+          if (isThrown && Math.abs(this.vx) > 220) {
+            this.scaleX = 0.72;
+            this.scaleY = 1.24;
+            this.say(this._pickLine("wall_bonk"), 1900, true);
+          }
+          this.vx = -Math.abs(this.vx) * bounce;
+        }
+        if (this.y < this.SIZE && this.vy < 0) {
+          this.y = this.SIZE;
+          this.vy = Math.abs(this.vy) * bounce;
+          this.scaleX = 1.22;
+          this.scaleY = 0.78;
+        }
 
         const finishLanding = (lg) => {
           const dropDist = this.fallPeakY !== null ? (this.y - this.fallPeakY) : 0;
+          const impactSpd = Math.hypot(this.vx, this.vy);
+          const carryVx = isThrown ? Math.max(-420, Math.min(420, this.vx * 0.55)) : 0;
           this.fallPeakY = null;
+          this.airAngle = 0;
           this.y = lg.y;
           this.ledge = lg;
           this.vx = 0;
           this.vy = 0;
           this.jumpTarget = null;
-          if (dropDist >= 200) {
-            // High fall! Hilarious pancake splat -> dizzy spinning stars!
+          if (dropDist >= 200 || (isThrown && impactSpd >= 520)) {
+            // High fall or hard throw! Hilarious pancake splat -> dizzy spinning stars!
             this.scaleX = 1.38;
             this.scaleY = 0.62;
-            this.dizzyDuration = dropDist >= 340 ? 3.2 : 2.3;
+            this.slideVx = carryVx * 0.5;
+            this.dizzyDuration = dropDist >= 340 || impactSpd >= 780 ? 3.2 : 2.3;
             this._setState("splat", 0.28);
             this.say(this._pickLine("dizzy"), 3200, true);
           } else {
-            // Normal soft squash & stretch landing
+            // Normal soft squash & stretch landing (+ gentle skid if tossed sideways)
             this.scaleX = 1.24;
             this.scaleY = 0.76;
+            this.slideVx = carryVx;
             this._setState(Math.random() < 0.35 ? "idle" : "walk", Math.random() < 0.35 ? 1.2 : 2.2);
           }
         };
@@ -699,7 +812,14 @@ const PixelCat = {
           }
         }
       } else {
-        // Grounded states: verify current box ledge still exists & is visible
+        // Grounded states: apply landing skid friction safely clamped to current ledge
+        if (this.ledge && Math.abs(this.slideVx) > 8) {
+          this.x = Math.max(this.ledge.x1 + 14, Math.min(this.ledge.x2 - 14, this.x + this.slideVx * dt));
+          this.slideVx *= Math.pow(0.84, dt * 60);
+        } else {
+          this.slideVx = 0;
+        }
+        // Verify current box ledge still exists & is visible
         if (!this._refreshCurrentLedge()) {
           this.ledge = null;
           this.vy = 0;
@@ -807,6 +927,12 @@ const PixelCat = {
           ? (this.facing >= 0 ? this.ANIMS.jump_e : this.ANIMS.jump_w)
           : (this.facing >= 0 ? this.ANIMS.fall_e : this.ANIMS.fall_w);
         break;
+      case "thrown":
+        seq = Math.abs(this.vx) > 420
+          ? (this.facing >= 0 ? this.ANIMS.jump_e : this.ANIMS.jump_w)
+          : (this.vy < -60 ? this.ANIMS.drag : (this.facing >= 0 ? this.ANIMS.fall_e : this.ANIMS.fall_w));
+        fps = 8;
+        break;
       case "fall":
         seq = this.facing >= 0 ? this.ANIMS.fall_e : this.ANIMS.fall_w;
         break;
@@ -857,7 +983,9 @@ const PixelCat = {
 
     const idx = Math.floor(this.animTime * fps) % seq.length;
     const [col, row] = seq[idx];
-    const wobble = this.state === "dizzy" ? Math.sin(this.animTime * 10) * 6 : 0;
+    const wobble = this.state === "dizzy"
+      ? Math.sin(this.animTime * 10) * 6
+      : (this.state === "thrown" ? this.airAngle : 0);
     this._spriteEl.style.backgroundPosition = `${-col * this.SIZE}px ${-row * this.SIZE}px`;
     this._spriteEl.style.transform = `rotate(${wobble.toFixed(1)}deg) scale(${(flip ? -1 : 1) * this.scaleX}, ${this.scaleY})`;
   },
