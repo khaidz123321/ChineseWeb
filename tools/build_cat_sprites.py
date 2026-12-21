@@ -24,6 +24,15 @@ HEART = (214, 92, 118, 255)      # vivid rose heart
 ZZZ_COL = (163, 82, 98, 255)     # vintage dusty rose Zzz
 STAR_GOLD = (232, 180, 74, 255)   # spinning dizzy star gold
 STAR_ROSE = (214, 92, 118, 255)   # spinning dizzy star rose
+BOWL_MAIN = (224, 166, 179, 255)  # pastel ceramic dusty rose bowl
+BOWL_HI = (246, 214, 221, 255)    # ceramic rim highlight
+BOWL_SH = (182, 118, 134, 255)    # ceramic shadow
+BOWL_IN = (118, 86, 94, 255)      # bowl dark interior
+KIBBLE = (196, 132, 72, 255)      # golden toasted kibble
+KIBBLE_HI = (228, 172, 108, 255)  # kibble highlight
+KIBBLE_DK = (142, 88, 46, 255)    # kibble shadow
+FISH = (240, 126, 126, 255)       # cute coral-pink fish biscuit
+FISH_HI = (252, 182, 182, 255)
 CLEAR = (0, 0, 0, 0)
 
 
@@ -459,9 +468,190 @@ def build_headpat_tile(front: Image.Image, relieved: bool = False) -> Image.Imag
     return im
 
 
+def build_sniff_tile(phase: int = 0) -> Image.Image:
+    """Side-view white cat leaning forward/down sniffing food bowl on the right!"""
+    im = Image.new("RGBA", (32, 32), CLEAR)
+    d = ImageDraw.Draw(im)
+    dy = 1 if phase == 1 else 0
+    # Upright tail gently curled back-left
+    d.line([(6, 17), (3, 9)], fill=OUTLINE, width=3)
+    d.line([(6, 17), (3, 9)], fill=WHITE, width=1)
+    # Body leaning forward right
+    d.rounded_rectangle([5, 16, 21, 27], radius=4, fill=WHITE, outline=OUTLINE)
+    # Hind & front legs planted on floor
+    d.rounded_rectangle([6, 24, 10, 29], radius=1, fill=WHITE, outline=OUTLINE)
+    d.rounded_rectangle([16, 24, 20, 29], radius=1, fill=WHITE, outline=OUTLINE)
+    # Lowered curious head leaning down toward bowl on right
+    d.rounded_rectangle([17, 16 + dy, 28, 25 + dy], radius=4, fill=WHITE, outline=OUTLINE)
+    d.polygon([(19, 17 + dy), (20, 11 + dy), (23, 16 + dy)], fill=WHITE, outline=OUTLINE)
+    d.polygon([(24, 16 + dy), (27, 11 + dy), (27, 17 + dy)], fill=WHITE, outline=OUTLINE)
+    d.line([(18, 18 + dy), (20, 23 + dy)], fill=WHITE)
+    d.line([(20, 17 + dy), (26, 17 + dy)], fill=WHITE)
+    d.point((21, 14 + dy), fill=PINK)
+    d.point((26, 14 + dy), fill=PINK)
+    # Focused sniffing eye & twitching pink nose right at front!
+    px = im.load()
+    px[24, 20 + dy] = OUTLINE
+    px[25, 20 + dy] = OUTLINE
+    px[28, 22 + dy] = PINK
+    # Little sniff wiggle line
+    px[30, 21 + dy] = STAR_ROSE if phase == 1 else SHADE
+    if phase == 1:
+        px[30, 23 + dy] = SHADE
+    return im
+
+
+def build_eat_tile(phase: int = 0) -> Image.Image:
+    """White cat munching happily down at food bowl (head dipped vs chewing with crumbs!)."""
+    im = Image.new("RGBA", (32, 32), CLEAR)
+    d = ImageDraw.Draw(im)
+    # Crouched comfy eating body facing right
+    d.line([(6, 18), (4, 12)], fill=OUTLINE, width=3)
+    d.line([(6, 18), (4, 12)], fill=WHITE, width=1)
+    d.rounded_rectangle([5, 17, 21, 28], radius=4, fill=WHITE, outline=OUTLINE)
+    d.rounded_rectangle([6, 25, 10, 29], radius=1, fill=WHITE, outline=OUTLINE)
+    d.rounded_rectangle([15, 25, 19, 29], radius=1, fill=WHITE, outline=OUTLINE)
+    # Head dipped low in phase 0, slightly lifted chewing in phase 1!
+    hy = 19 if phase == 0 else 16
+    d.rounded_rectangle([18, hy, 28, hy + 8], radius=3, fill=WHITE, outline=OUTLINE)
+    d.polygon([(20, hy + 1), (21, hy - 4), (24, hy)], fill=WHITE, outline=OUTLINE)
+    d.polygon([(24, hy), (27, hy - 4), (27, hy + 1)], fill=WHITE, outline=OUTLINE)
+    d.line([(18, hy + 1), (20, hy + 6)], fill=WHITE)
+    d.line([(21, hy + 1), (26, hy + 1)], fill=WHITE)
+    d.point((22, hy - 1), fill=PINK)
+    d.point((26, hy - 1), fill=PINK)
+    px = im.load()
+    # Happy closed eating eye
+    px[23, hy + 4] = OUTLINE; px[24, hy + 4] = OUTLINE; px[25, hy + 3] = OUTLINE
+    px[28, hy + 5] = PINK
+    # Chewing crumbs popping in phase 1!
+    if phase == 1:
+        px[29, hy + 7] = KIBBLE
+        px[30, hy + 5] = KIBBLE_HI
+        px[27, hy + 9] = KIBBLE_DK
+    return im
+
+
+def build_lick_lips_tile(front: Image.Image) -> Image.Image:
+    """Proud satisfied cat licking its lips with a cute tiny pink tongue!"""
+    im = front.copy()
+    px = im.load()
+    for cx in (13, 19):
+        for y in (10, 11, 12):
+            px[cx, y] = WHITE
+        px[cx, 10] = OUTLINE; px[cx - 1, 11] = OUTLINE; px[cx + 1, 11] = OUTLINE
+    # Cute little pink tongue sticking out right side of mouth!
+    for (x, y) in [(17, 15), (18, 15), (18, 16)]:
+        px[x, y] = FISH
+    px[17, 16] = PINK
+    return im
+
+
+def build_full_happy_tile(front: Image.Image) -> Image.Image:
+    """Plump contented full-belly cat with blissful closed eyes & sparkles!"""
+    im = front.copy()
+    d = ImageDraw.Draw(im)
+    px = im.load()
+    for cx in (13, 19):
+        for y in (10, 11, 12):
+            px[cx, y] = WHITE
+        for dx in (-1, 0, 1):
+            px[cx + dx, 12] = OUTLINE
+    # Slightly rounder happy tummy tint
+    d.ellipse([12, 20, 20, 27], fill=WHITE, outline=SHADE)
+    add_star(im, 8, 5, STAR_GOLD)
+    add_star(im, 24, 5, STAR_ROSE)
+    return im
+
+
+def build_hungry_beg_tile(front: Image.Image, phase: int = 0) -> Image.Image:
+    """Big sparkling pleading eyes + cute tiny floating fish thought bubble!"""
+    im = front.copy()
+    px = im.load()
+    # Bigger sparkly pleading eyes with bright white glint
+    for cx in (13, 19):
+        for dy in (0, 1, 2):
+            for dx in (-1, 0):
+                px[cx + dx, 10 + dy] = OUTLINE
+        px[cx - 1, 10] = WHITE  # big anime sparkle glint!
+    # Tiny open 'meow?' mouth
+    px[15, 15] = PINK; px[16, 15] = OUTLINE; px[16, 16] = FISH
+    # Raised tiny begging paw in phase 1!
+    if phase == 1:
+        for y in (20, 21, 22):
+            px[9, y] = WHITE
+            px[8, y] = OUTLINE
+        px[9, 19] = OUTLINE
+    # Tiny pixel fish floating above-right!
+    fy = 2 if phase == 0 else 1
+    for (x, y) in [(24, fy+2), (25, fy+1), (26, fy+1), (27, fy+2), (25, fy+3), (26, fy+3), (28, fy+2), (29, fy+1), (29, fy+3)]:
+        if 0 <= x < 32 and 0 <= y < 32:
+            px[x, y] = FISH
+    if 0 <= fy + 2 < 32:
+        px[25, fy + 2] = OUTLINE
+        px[26, fy + 2] = FISH_HI
+    return im
+
+
+def build_food_bowl(level: int = 2) -> Image.Image:
+    """
+    Cute 40x28 pixel ceramic cat food bowl matching Vintage Dusty Rose palette.
+    level: 2 = full (kibble mound + fish biscuit), 1 = half, 0 = empty
+    """
+    im = Image.new("RGBA", (40, 28), CLEAR)
+    d = ImageDraw.Draw(im)
+
+    # Outer bowl base shadow
+    d.ellipse([5, 21, 34, 27], fill=(170, 146, 152, 95))
+    # Ceramic bowl trapezoidal body
+    body_pts = [(5, 11), (34, 11), (31, 24), (8, 24)]
+    d.polygon(body_pts, fill=BOWL_MAIN, outline=OUTLINE)
+    # Right ceramic shadow & left highlight
+    d.polygon([(27, 12), (33, 12), (30, 23), (25, 23)], fill=BOWL_SH)
+    d.line([(7, 13), (9, 22)], fill=BOWL_HI, width=2)
+    # Cute mini cream fish emblem centered on front of bowl!
+    for (x, y) in [(17, 18), (18, 17), (19, 17), (20, 18), (18, 19), (19, 19), (21, 18), (22, 17), (22, 19)]:
+        d.point((x, y), fill=WHITE)
+    d.point((18, 18), fill=BOWL_SH)
+
+    # Bowl rim ellipse (open top)
+    d.ellipse([4, 7, 35, 15], fill=BOWL_HI, outline=OUTLINE)
+    d.ellipse([7, 9, 32, 14], fill=BOWL_IN, outline=OUTLINE)
+
+    if level == 2:
+        # Heaping golden kibble mound + coral-pink fish biscuit on top!
+        d.ellipse([8, 4, 31, 13], fill=KIBBLE, outline=OUTLINE)
+        # Individual toasted kibble bumps
+        for (kx, ky) in [(11, 8), (15, 6), (20, 5), (25, 7), (27, 9), (13, 10), (19, 9), (23, 10)]:
+            d.point((kx, ky), fill=KIBBLE_HI)
+        for (kx, ky) in [(12, 11), (17, 11), (22, 11), (26, 11)]:
+            d.point((kx, ky), fill=KIBBLE_DK)
+        # Cute coral-pink fish cracker sticking out on right!
+        for (fx, fy) in [(22, 4), (23, 3), (24, 3), (25, 4), (23, 5), (24, 5), (26, 4), (27, 3), (27, 5)]:
+            d.point((fx, fy), fill=FISH)
+        d.point((23, 4), fill=OUTLINE)
+        # Subtle savory steam wisps above full bowl
+        d.point((14, 2), fill=WHITE)
+        d.point((15, 1), fill=SHADE)
+        d.point((21, 1), fill=WHITE)
+    elif level == 1:
+        # Half-eaten low kibble layer
+        d.ellipse([10, 8, 29, 13], fill=KIBBLE, outline=KIBBLE_DK)
+        for (kx, ky) in [(13, 10), (18, 9), (23, 10), (26, 11)]:
+            d.point((kx, ky), fill=KIBBLE_HI)
+    else:
+        # Empty clean interior with tiny paw mark/crumbs
+        d.point((16, 12), fill=KIBBLE_DK)
+        d.point((22, 11), fill=KIBBLE_DK)
+        d.ellipse([11, 10, 28, 13], fill=(148, 112, 122, 255))
+        d.point((16, 12), fill=KIBBLE_DK)
+
+    return im
+
+
 def main():
     raw = Image.open(RAW_GIF).convert("RGBA")
-    sheet = Image.new("RGBA", (256, 192), CLEAR)  # 8x6 tiles of 32x32
+    sheet = Image.new("RGBA", (256, 224), CLEAR)  # 8x7 tiles of 32x32
 
     # Recolor all 32 base MIT oneko tiles
     for row in range(4):
@@ -500,6 +690,16 @@ def main():
     paste_tile(sheet, build_headpat_tile(front, relieved=False), 6, 5)
     paste_tile(sheet, build_headpat_tile(front, relieved=True), 7, 5)
 
+    # Row 6: Authentic feeding, sniffing, chewing, lip-licking, full & hungry-begging frames (v49)!
+    paste_tile(sheet, build_sniff_tile(phase=0), 0, 6)
+    paste_tile(sheet, build_sniff_tile(phase=1), 1, 6)
+    paste_tile(sheet, build_eat_tile(phase=0), 2, 6)
+    paste_tile(sheet, build_eat_tile(phase=1), 3, 6)
+    paste_tile(sheet, build_lick_lips_tile(front), 4, 6)
+    paste_tile(sheet, build_full_happy_tile(front), 5, 6)
+    paste_tile(sheet, build_hungry_beg_tile(front, phase=0), 6, 6)
+    paste_tile(sheet, build_hungry_beg_tile(front, phase=1), 7, 6)
+
     sheet_path = os.path.join(OUT_DIR, "white_cat_sheet.png")
     sheet.save(sheet_path)
 
@@ -507,6 +707,18 @@ def main():
     house_closed = build_cat_house(closed=True)
     house_open.save(os.path.join(OUT_DIR, "cat_house_open.png"))
     house_closed.save(os.path.join(OUT_DIR, "cat_house_closed.png"))
+
+    # Draggable ceramic pixel food bowls (full / half / empty)
+    bowls = [build_food_bowl(2), build_food_bowl(1), build_food_bowl(0)]
+    bowls[0].save(os.path.join(OUT_DIR, "food_bowl_full.png"))
+    bowls[1].save(os.path.join(OUT_DIR, "food_bowl_half.png"))
+    bowls[2].save(os.path.join(OUT_DIR, "food_bowl_empty.png"))
+
+    bp = Image.new("RGBA", (136, 30), (250, 243, 243, 255))
+    bp.paste(bowls[0], (2, 1), bowls[0])
+    bp.paste(bowls[1], (48, 1), bowls[1])
+    bp.paste(bowls[2], (94, 1), bowls[2])
+    bp.resize((bp.width * 4, bp.height * 4), Image.NEAREST).save(os.path.join(PREVIEW_DIR, "food_bowl_preview.png"))
 
     # Previews for visual QA
     sheet.resize((sheet.width * 4, sheet.height * 4), Image.NEAREST).save(os.path.join(PREVIEW_DIR, "white_cat_sheet_preview.png"))

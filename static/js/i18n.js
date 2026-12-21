@@ -302,8 +302,9 @@ const I18N = {
     if (typeof SecretHints !== "undefined" && SecretHints.trackLang) {
       SecretHints.trackLang(this.lang);
     }
-    if (typeof PixelCat !== "undefined" && PixelCat._updateHouseVisual) {
-      PixelCat._updateHouseVisual();
+    if (typeof PixelCat !== "undefined") {
+      if (PixelCat._updateHouseVisual) PixelCat._updateHouseVisual();
+      if (PixelCat._updateBowlVisual) PixelCat._updateBowlVisual();
     }
   },
 

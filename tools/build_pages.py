@@ -59,7 +59,7 @@ def build_pages():
     )
     html = html.replace(
         '<script src="./static/js/api.js',
-        '<script src="./static/js/static_adapter.js?v=48"></script>\n  <script src="./static/js/api.js',
+        '<script src="./static/js/static_adapter.js?v=49"></script>\n  <script src="./static/js/api.js',
     )
     with open(os.path.join(DIST_DIR, "index.html"), "w", encoding="utf-8") as f:
         f.write(html)
@@ -188,6 +188,9 @@ def build_pages():
     assert os.path.exists(os.path.join(DIST_DIR, "static", "img", "cat", "white_cat_sheet.png"))
     assert os.path.exists(os.path.join(DIST_DIR, "static", "img", "cat", "cat_house_open.png"))
     assert os.path.exists(os.path.join(DIST_DIR, "static", "img", "cat", "cat_house_closed.png"))
+    assert os.path.exists(os.path.join(DIST_DIR, "static", "img", "cat", "food_bowl_full.png"))
+    assert os.path.exists(os.path.join(DIST_DIR, "static", "img", "cat", "food_bowl_half.png"))
+    assert os.path.exists(os.path.join(DIST_DIR, "static", "img", "cat", "food_bowl_empty.png"))
     assert os.path.exists(os.path.join(DIST_DIR, "static", "img", "memes", "meme_victory.jpg"))
     assert os.path.exists(os.path.join(DIST_DIR, "static", "img", "stickers", "cat_high.png"))
 
