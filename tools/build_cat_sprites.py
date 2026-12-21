@@ -22,6 +22,8 @@ SHADE = (240, 229, 232, 255)     # subtle belly/tail blush shadow
 PINK = (233, 158, 176, 255)      # soft pastel rose ears/nose/cheeks
 HEART = (214, 92, 118, 255)      # vivid rose heart
 ZZZ_COL = (163, 82, 98, 255)     # vintage dusty rose Zzz
+STAR_GOLD = (232, 180, 74, 255)   # spinning dizzy star gold
+STAR_ROSE = (214, 92, 118, 255)   # spinning dizzy star rose
 CLEAR = (0, 0, 0, 0)
 
 
@@ -320,9 +322,92 @@ def build_cat_house(closed: bool = False) -> Image.Image:
     return im
 
 
+def add_star(im: Image.Image, cx: int, cy: int, color):
+    """Tiny crisp 5px pixel star."""
+    d = ImageDraw.Draw(im)
+    for dx, dy in [(0, 0), (-1, 0), (1, 0), (0, -1), (0, 1)]:
+        if 0 <= cx + dx < 32 and 0 <= cy + dy < 32:
+            d.point((cx + dx, cy + dy), fill=color)
+
+
+def build_dizzy_tile(front: Image.Image, phase: int = 0) -> Image.Image:
+    """Sitting white cat with dizzy X / > < eyes, wavy mouth, and orbiting stars!"""
+    im = front.copy()
+    px = im.load()
+    # Clear vertical eyes at exact coords (x=13, 19; y=10..12) & mouth/nose area
+    for cx in (13, 19):
+        for y in (10, 11, 12):
+            px[cx, y] = WHITE
+    if phase in (0, 1):
+        # Cute dizzy X-eyes + wavy mouth
+        for cx in (13, 19):
+            px[cx - 1, 10] = OUTLINE
+            px[cx + 1, 10] = OUTLINE
+            px[cx, 11] = OUTLINE
+            px[cx - 1, 12] = OUTLINE
+            px[cx + 1, 12] = OUTLINE
+        # Tiny wavy dizzy mouth
+        for (x, y) in [(14, 15), (15, 16), (16, 15), (17, 16), (18, 15)]:
+            px[x, y] = OUTLINE
+        # Rosy flustered cheeks
+        for (x, y) in [(11, 13), (12, 13), (20, 13), (21, 13)]:
+            px[x, y] = PINK
+    else:
+        # Recovering > < blink eyes
+        px[12, 10] = OUTLINE; px[13, 11] = OUTLINE; px[12, 12] = OUTLINE
+        px[20, 10] = OUTLINE; px[19, 11] = OUTLINE; px[20, 12] = OUTLINE
+
+    # Orbiting dizzy halo ring + 2 spinning stars above head (y=2..4)
+    if phase == 0:
+        add_star(im, 9, 3, STAR_GOLD)
+        add_star(im, 23, 4, STAR_ROSE)
+        px[16, 2] = STAR_GOLD
+    elif phase == 1:
+        add_star(im, 14, 2, STAR_ROSE)
+        add_star(im, 24, 3, STAR_GOLD)
+        px[8, 4] = STAR_ROSE
+    else:
+        add_star(im, 19, 2, STAR_GOLD)
+        px[11, 3] = STAR_ROSE
+        px[23, 3] = STAR_GOLD
+    return im
+
+
+def build_splat_tile() -> Image.Image:
+    """Hilarious flat pancake impact frame on landing from a very high drop!"""
+    im = Image.new("RGBA", (32, 32), CLEAR)
+    d = ImageDraw.Draw(im)
+    # Wide squashed pancake body lying flat along y=22..29
+    d.rounded_rectangle([2, 22, 29, 29], radius=4, fill=WHITE, outline=OUTLINE)
+    d.line([(4, 28), (27, 28)], fill=SHADE)
+    # Splayed paws peeking far left & right
+    d.rounded_rectangle([0, 26, 4, 29], radius=1, fill=WHITE, outline=OUTLINE)
+    d.rounded_rectangle([27, 26, 31, 29], radius=1, fill=WHITE, outline=OUTLINE)
+    # Flattened wide head peeking above body
+    d.rounded_rectangle([8, 17, 23, 25], radius=4, fill=WHITE, outline=OUTLINE)
+    # Flattened splayed ears
+    d.polygon([(6, 20), (4, 15), (10, 18)], fill=WHITE, outline=OUTLINE)
+    d.polygon([(22, 18), (27, 15), (25, 20)], fill=WHITE, outline=OUTLINE)
+    d.line([(9, 19), (22, 19)], fill=WHITE)
+    d.line([(9, 24), (22, 24)], fill=WHITE)
+    d.point((7, 17), fill=PINK)
+    d.point((24, 17), fill=PINK)
+    # Shut tight > < impact eyes + tiny pink nose
+    px = im.load()
+    px[11, 20] = OUTLINE; px[12, 21] = OUTLINE; px[11, 22] = OUTLINE
+    px[20, 20] = OUTLINE; px[19, 21] = OUTLINE; px[20, 22] = OUTLINE
+    px[15, 22] = PINK; px[16, 22] = PINK
+    # Little dust puffs flying off both sides!
+    for (x, y) in [(1, 21), (2, 20), (3, 21), (28, 21), (29, 20), (30, 21)]:
+        px[x, y] = SHADE
+    # Tiny impact star pop above head
+    add_star(im, 16, 13, STAR_GOLD)
+    return im
+
+
 def main():
     raw = Image.open(RAW_GIF).convert("RGBA")
-    sheet = Image.new("RGBA", (256, 160), CLEAR)  # 8x5 tiles of 32x32
+    sheet = Image.new("RGBA", (256, 192), CLEAR)  # 8x6 tiles of 32x32
 
     # Recolor all 32 base MIT oneko tiles
     for row in range(4):
@@ -350,6 +435,12 @@ def main():
     paste_tile(sheet, build_stretch_tile(), 5, 4)
     paste_tile(sheet, build_drag_tile(-1), 6, 4)
     paste_tile(sheet, build_drag_tile(1), 7, 4)
+
+    # Row 5: High-fall dizzy / stunned & pancake splat expressions (v46)!
+    paste_tile(sheet, build_dizzy_tile(front, phase=0), 0, 5)
+    paste_tile(sheet, build_dizzy_tile(front, phase=1), 1, 5)
+    paste_tile(sheet, build_dizzy_tile(front, phase=2), 2, 5)
+    paste_tile(sheet, build_splat_tile(), 3, 5)
 
     sheet_path = os.path.join(OUT_DIR, "white_cat_sheet.png")
     sheet.save(sheet_path)

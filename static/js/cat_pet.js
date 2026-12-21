@@ -11,9 +11,9 @@
 
 const PixelCat = {
   KEY: "hanxuoi_cat_v1",
-  SHEET: "/static/img/cat/white_cat_sheet.png?v=45",
-  HOUSE_OPEN: "/static/img/cat/cat_house_open.png?v=45",
-  HOUSE_CLOSED: "/static/img/cat/cat_house_closed.png?v=45",
+  SHEET: "/static/img/cat/white_cat_sheet.png?v=46",
+  HOUSE_OPEN: "/static/img/cat/cat_house_open.png?v=46",
+  HOUSE_CLOSED: "/static/img/cat/cat_house_closed.png?v=46",
 
   SIZE: 48,            // rendered CSS px (1.5x crisp 32x32 pixel art)
   TILE: 32,
@@ -42,6 +42,8 @@ const PixelCat = {
     loaf:         [[4, 4]],
     stretch:      [[5, 4]],
     drag:         [[6, 4], [7, 4]],
+    dizzy:        [[0, 5], [1, 5], [2, 5]],
+    splat:        [[3, 5]],
   },
 
   LINES: {
@@ -84,6 +86,15 @@ const PixelCat = {
       { vi: "Buồn ngủ quá... hay cho mình vô chuồng xíu?", zh: "有点困了……要不要把我放回窝里？" },
       { vi: "Phải bước đúng từng nét bút thuận mới đẹp!", zh: "写汉字按笔顺来才会更好看哦！" },
     ],
+    dizzy: [
+      { vi: "Ái... sao trước mắt toàn sao thế này?!", zh: "哎呀……眼前怎么全是小星星？！" },
+      { vi: "Choáng quá trời ơi, thả cao vậy sen?!", zh: "晕头转向啦，铲屎官怎么放这么高？！" },
+      { vi: "Meow... viền khung quay vòng vòng rồi~", zh: "喵……边框都在转圈圈了~" },
+    ],
+    dizzy_pet: [
+      { vi: "Ủa ai đó... đầu vẫn còn lâng lâng sao bay~", zh: "咦？谁在摸我……脑袋还在转圈呢~" },
+      { vi: "Từ từ thôi, cho mèo hết chóng mặt đã...", zh: "慢点摸呀，让我先缓一缓头晕……" },
+    ],
   },
 
   _root: null,
@@ -108,6 +119,8 @@ const PixelCat = {
   inHouse: false,
   ledge: null,         // { el, x1, x2, y, isFloor, isHouse }
   jumpTarget: null,    // { el, x, y }
+  fallPeakY: null,     // tracks highest Y during jump/fall for dizzy detection
+  dizzyDuration: 2.5,
   dragging: false,
   dragMoved: false,
   dragOffX: 0,
@@ -389,6 +402,10 @@ const PixelCat = {
       try { this._catEl.releasePointerCapture(e.pointerId); } catch (_) {}
 
       if (!this.dragMoved) {
+        if (this.state === "dizzy" || this.state === "splat") {
+          this.say(this._pickLine("dizzy_pet"), 2600, true);
+          return;
+        }
         // Gentle click / pet!
         this._setState("pet", 1.9);
         this.scaleX = 1.15;
@@ -419,6 +436,7 @@ const PixelCat = {
       this.ledge = null;
       this.vx = 0;
       this.vy = 20;
+      this.fallPeakY = this.y;
       this._setState("fall", 5);
     };
 
@@ -456,6 +474,7 @@ const PixelCat = {
         // Box scrolled out of view -> gracefully fall onto another visible box!
         this.ledge = null;
         this.vy = 0;
+        this.fallPeakY = this.y;
         this._setState("fall", 5);
         return;
       }
@@ -472,6 +491,7 @@ const PixelCat = {
         if (this.inHouse || this.dragging) return;
         this.ledge = null;
         this.vy = 0;
+        this.fallPeakY = this.y;
         this._setState("fall", 5);
       }, 280);
     });
@@ -570,6 +590,7 @@ const PixelCat = {
     const tTotal = (-this.vy / this.GRAVITY) + Math.sqrt(2 * hDown / this.GRAVITY);
     this.vx = (target.tx - this.x) / Math.max(0.18, tTotal);
     this.ledge = null;
+    this.fallPeakY = this.y;
     this.scaleX = 0.85;
     this.scaleY = 1.18;
     this._setState("jump", 3);
@@ -633,38 +654,48 @@ const PixelCat = {
         this.vy += this.GRAVITY * dt;
         this.x += this.vx * dt;
         this.y += this.vy * dt;
+        if (this.fallPeakY === null || this.y < this.fallPeakY) this.fallPeakY = this.y;
 
         // Keep inside horizontal viewport
         if (this.x < 22) { this.x = 22; this.vx = Math.abs(this.vx) * 0.4; }
         if (this.x > window.innerWidth - 22) { this.x = window.innerWidth - 22; this.vx = -Math.abs(this.vx) * 0.4; }
+
+        const finishLanding = (lg) => {
+          const dropDist = this.fallPeakY !== null ? (this.y - this.fallPeakY) : 0;
+          this.fallPeakY = null;
+          this.y = lg.y;
+          this.ledge = lg;
+          this.vx = 0;
+          this.vy = 0;
+          this.jumpTarget = null;
+          if (dropDist >= 200) {
+            // High fall! Hilarious pancake splat -> dizzy spinning stars!
+            this.scaleX = 1.38;
+            this.scaleY = 0.62;
+            this.dizzyDuration = dropDist >= 340 ? 3.2 : 2.3;
+            this._setState("splat", 0.28);
+            this.say(this._pickLine("dizzy"), 3200, true);
+          } else {
+            // Normal soft squash & stretch landing
+            this.scaleX = 1.24;
+            this.scaleY = 0.76;
+            this._setState(Math.random() < 0.35 ? "idle" : "walk", Math.random() < 0.35 ? 1.2 : 2.2);
+          }
+        };
 
         // Check swept collision against box top edges ONLY when descending (vy >= 0)
         if (this.vy >= 0) {
           const ledges = this.getLedges();
           for (const lg of ledges) {
             if (prevY <= lg.y + 8 && this.y >= lg.y && this.x >= lg.x1 + 6 && this.x <= lg.x2 - 6) {
-              this.y = lg.y;
-              this.ledge = lg;
-              this.vx = 0;
-              this.vy = 0;
-              this.jumpTarget = null;
-              // Squash & stretch landing!
-              this.scaleX = 1.24;
-              this.scaleY = 0.76;
-              this._setState(Math.random() < 0.35 ? "idle" : "walk", Math.random() < 0.35 ? 1.2 : 2.2);
+              finishLanding(lg);
               break;
             }
           }
           // Safety floor fallback
           const floorY = window.innerHeight - (window.innerWidth <= 840 ? 70 : 6);
           if (!this.ledge && this.y >= floorY) {
-            this.y = floorY;
-            this.ledge = { el: null, x1: 10, x2: Math.max(60, window.innerWidth - 10), y: floorY, isFloor: true, isHouse: false };
-            this.vx = 0;
-            this.vy = 0;
-            this.scaleX = 1.22;
-            this.scaleY = 0.78;
-            this._setState("idle", 1.5);
+            finishLanding({ el: null, x1: 10, x2: Math.max(60, window.innerWidth - 10), y: floorY, isFloor: true, isHouse: false });
           }
         }
       } else {
@@ -672,7 +703,18 @@ const PixelCat = {
         if (!this._refreshCurrentLedge()) {
           this.ledge = null;
           this.vy = 0;
+          this.fallPeakY = this.y;
           this._setState("fall", 5);
+        } else if (this.state === "splat") {
+          if (this.stateTimer <= 0) {
+            this.scaleX = 1.08;
+            this.scaleY = 0.94;
+            this._setState("dizzy", this.dizzyDuration || 2.5);
+          }
+        } else if (this.state === "dizzy") {
+          if (this.stateTimer <= 0) {
+            this._setState("stretch", 1.3);
+          }
         } else if (this.state === "walk" || this.state === "run") {
           const spd = this.state === "run" ? this.RUN_SPEED : this.WALK_SPEED;
           this.x += this.facing * spd * dt;
@@ -804,12 +846,20 @@ const PixelCat = {
         seq = this.ANIMS.drag;
         fps = 5;
         break;
+      case "dizzy":
+        seq = this.ANIMS.dizzy;
+        fps = 5;
+        break;
+      case "splat":
+        seq = this.ANIMS.splat;
+        break;
     }
 
     const idx = Math.floor(this.animTime * fps) % seq.length;
     const [col, row] = seq[idx];
+    const wobble = this.state === "dizzy" ? Math.sin(this.animTime * 10) * 6 : 0;
     this._spriteEl.style.backgroundPosition = `${-col * this.SIZE}px ${-row * this.SIZE}px`;
-    this._spriteEl.style.transform = `scale(${(flip ? -1 : 1) * this.scaleX}, ${this.scaleY})`;
+    this._spriteEl.style.transform = `rotate(${wobble.toFixed(1)}deg) scale(${(flip ? -1 : 1) * this.scaleX}, ${this.scaleY})`;
   },
 
   _applyTransform() {

@@ -3687,7 +3687,7 @@ details.clean-details summary::-webkit-details-marker { display: none; }
   width: 48px;
   height: 48px;
   background-repeat: no-repeat;
-  background-size: 384px 240px; /* 8x5 grid of 48x48 (1.5x crisp 32x32) */
+  background-size: 384px 288px; /* 8x6 grid of 48x48 (1.5x crisp 32x32) */
   image-rendering: pixelated;
   image-rendering: crisp-edges;
   transform-origin: center bottom;
