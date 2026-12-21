@@ -29,7 +29,7 @@ const State = {
   micReady: false,
 
   // Review
-  reviewMode: "due",
+  reviewMode: "cue",
   reviewQueue: [],
   reviewFlipped: false,
   reviewDone: 0,
@@ -1244,16 +1244,42 @@ async function renderReviewPage() {
     State.reviewQueue = res.cards || [];
     State.reviewFlipped = false;
     State.reviewDone = 0;
-    if (State.reviewMode === "due") updateDueBadge(State.reviewQueue.length);
+    if (!State.reviewMode) State.reviewMode = "cue";
+    if (State.reviewMode !== "mistakes") updateDueBadge(State.reviewQueue.length);
+
+    if (State.reviewMode === "cue") {
+      const isZh = I18N.isZh();
+      main.innerHTML = `
+        <div class="stack-lg">
+          <div class="row-between" style="flex-wrap:wrap; gap:10px">
+            <h1 style="margin:0; font-size:22px">${Components.esc(I18N.t("review_title"))}</h1>
+            <div class="subtabs">
+              <button type="button" class="subtab active" data-rev-mode="cue">${isZh ? "分课抽认卡" : "Cue Card theo bài"}</button>
+              <button type="button" class="subtab" data-rev-mode="due">${isZh ? "已存卡片" : "Thẻ đã lưu"} (${res.cards?.length || 0})</button>
+              <button type="button" class="subtab" data-rev-mode="mistakes">${Components.esc(I18N.t("review_mistakes"))} (${res.mistakes_count})</button>
+            </div>
+          </div>
+          <div id="cue-studio-mount"></div>
+        </div>
+      `;
+      main.querySelectorAll("[data-rev-mode]").forEach((btn) => {
+        btn.addEventListener("click", () => { State.reviewMode = btn.dataset.revMode; renderReviewPage(); });
+      });
+      if (typeof HSK4 !== "undefined" && HSK4.renderCueCardStudio) {
+        HSK4.renderCueCardStudio(document.getElementById("cue-studio-mount"), { showUnitPicker: true });
+      }
+      return;
+    }
 
     const drawCard = () => {
       const card = State.reviewQueue[0];
       main.innerHTML = `
         <div class="narrow-wrap stack-lg">
-          <div class="row-between">
+          <div class="row-between" style="flex-wrap:wrap; gap:10px">
             <h1 style="margin:0; font-size:22px">${Components.esc(I18N.t("review_title"))}</h1>
             <div class="subtabs">
-              <button type="button" class="subtab ${State.reviewMode === "due" ? "active" : ""}" data-rev-mode="due">${Components.esc(I18N.t("review_today"))}</button>
+              <button type="button" class="subtab" data-rev-mode="cue">${I18N.isZh() ? "分课抽认卡" : "Cue Card theo bài"}</button>
+              <button type="button" class="subtab ${State.reviewMode === "due" ? "active" : ""}" data-rev-mode="due">${I18N.isZh() ? "已存卡片" : "Thẻ đã lưu"}</button>
               <button type="button" class="subtab ${State.reviewMode === "mistakes" ? "active" : ""}" data-rev-mode="mistakes">${Components.esc(I18N.t("review_mistakes"))} (${res.mistakes_count})</button>
             </div>
           </div>
@@ -1351,7 +1377,7 @@ async function renderReviewPage() {
           if (ans.requeue_in_session) { State.reviewQueue.push({ ...popped, lapses: ans.lapses }); CatStickers.pop(false, I18N.isZh() ? "没关系，本轮结尾再复习一次~" : "Không sao, cuối phiên ôn lại sẽ nhớ liền!"); }
           else { State.reviewDone++; AudioEngine.chime("ok"); if (quality >= 3) CatStickers.pop(true); }
           State.reviewFlipped = false;
-          if (State.reviewMode === "due") updateDueBadge(State.reviewQueue.length);
+          if (State.reviewMode !== "mistakes") updateDueBadge(State.reviewQueue.length);
           drawCard();
         });
       });

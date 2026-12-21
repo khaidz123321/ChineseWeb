@@ -345,6 +345,7 @@ const HSK4Views = {
             <button type="button" class="unit-tab-btn ${HSK4State.unitTab === "texts" ? "active" : ""}" data-utab="texts">${Components.esc(I18N.t("unit_tab_texts"))} (${textsCount})</button>
             <button type="button" class="unit-tab-btn ${HSK4State.unitTab === "practice" ? "active" : ""}" data-utab="practice">${Components.esc(I18N.t("unit_tab_practice"))} (${totalEx})</button>
             <button type="button" class="unit-tab-btn ${HSK4State.unitTab === "vocab" ? "active" : ""}" data-utab="vocab">${Components.esc(I18N.t("unit_tab_vocab"))}</button>
+            <button type="button" class="unit-tab-btn ${HSK4State.unitTab === "cue" ? "active" : ""}" data-utab="cue">${isZh ? "抽认卡" : "Cue Card"}</button>
             <button type="button" class="unit-tab-btn ${HSK4State.unitTab === "notes" ? "active" : ""}" data-utab="notes">${Components.esc(I18N.t("unit_tab_notes"))} (${data.notes.length})</button>
           </div>
 
@@ -362,6 +363,7 @@ const HSK4Views = {
       const body = document.getElementById("unit-tab-body");
       if (HSK4State.unitTab === "texts") this.renderUnitTextsTab(body, data);
       else if (HSK4State.unitTab === "vocab") this.renderUnitVocabTab(body, data);
+      else if (HSK4State.unitTab === "cue") this.renderCueCardStudio(body, { unitNo: data.unit.unit_no, showUnitPicker: false });
       else if (HSK4State.unitTab === "notes") this.renderUnitNotesTab(body, data);
       else this.renderUnitPracticeTab(body, data);
     } catch (e) {
@@ -4606,11 +4608,451 @@ const HSK4Views = {
     renderCharPad();
   },
 
+  _cueCache: null,
+  async loadCueCards() {
+    if (this._cueCache) return this._cueCache;
+    try {
+      const res = await fetch("/static/data/cue_cards.json?v=41");
+      if (!res.ok) return null;
+      this._cueCache = await res.json();
+      return this._cueCache;
+    } catch (_) {
+      return null;
+    }
+  },
+
+  async renderCueCardStudio(container, opts = {}) {
+    if (!container) return;
+    const isZh = I18N.isZh();
+    container.innerHTML = `<div class="loading-state"><div class="spinner"></div></div>`;
+    const db = await this.loadCueCards();
+    if (!db || !db.decks) {
+      container.innerHTML = `<div class="card center" style="padding:28px; color:var(--text-muted)">${isZh ? "暂时无法加载抽认卡数据。" : "Không thể tải bộ Cue Card lúc này."}</div>`;
+      return;
+    }
+
+    const showUnitPicker = opts.showUnitPicker !== false;
+    let unitNo = Number(opts.unitNo || ProgressStore.get("cue_cursor", "unit", 1)) || 1;
+    if (unitNo < 1 || unitNo > 10) unitNo = 1;
+    let activeType = ProgressStore.get("cue_cursor", `type_u${unitNo}`, "all") || "all";
+    let shuffleMode = false;
+    let queue = [];
+    let cursor = 0;
+    let flipped = false;
+    let pickedOpt = null;
+    let hintShown = false;
+
+    const TYPE_META = {
+      all: { vi: "Tất cả", zh: "全部" },
+      cloze: { vi: "Điền từ", zh: "选词填空" },
+      audio: { vi: "Nghe đoán", zh: "听音辨词" },
+      meaning: { vi: "Nhìn nghĩa", zh: "看义选字" },
+      grammar: { vi: "Ngữ pháp", zh: "语法句型" },
+      compare: { vi: "Phân biệt", zh: "词语辨析" },
+      vocab: { vi: "Nhận diện", zh: "识字卡片" },
+    };
+
+    const buildQueue = (resetCursor = false) => {
+      const deck = db.decks[String(unitNo)] || { cards: [] };
+      let list = activeType === "all" ? [...(deck.cards || [])] : (deck.cards || []).filter((c) => c.type === activeType);
+      if (shuffleMode) {
+        for (let i = list.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [list[i], list[j]] = [list[j], list[i]];
+        }
+      } else if (activeType === "all") {
+        // Interleave card formats nicely so each session mixes cloze/audio/meaning/vocab/grammar/compare!
+        const buckets = {};
+        list.forEach((c) => { (buckets[c.type] = buckets[c.type] || []).push(c); });
+        const order = ["cloze", "audio", "grammar", "meaning", "compare", "vocab"];
+        const mixed = [];
+        let more = true;
+        while (more) {
+          more = false;
+          for (const k of order) {
+            if (buckets[k] && buckets[k].length) {
+              mixed.push(buckets[k].shift());
+              more = true;
+            }
+          }
+        }
+        list = mixed;
+      }
+      queue = list;
+      const savedIdx = resetCursor ? 0 : Number(ProgressStore.get("cue_cursor", `idx_u${unitNo}_${activeType}`, 0)) || 0;
+      cursor = Math.max(0, Math.min(Math.max(0, queue.length - 1), savedIdx));
+      flipped = false;
+      pickedOpt = null;
+      hintShown = false;
+    };
+
+    const getDoneCount = (uNo) => {
+      const dk = db.decks[String(uNo)];
+      if (!dk) return { done: 0, total: 0 };
+      let done = 0;
+      for (const c of dk.cards || []) {
+        if (ProgressStore.get("cue_done", c.id, null)) done++;
+      }
+      return { done, total: dk.total || (dk.cards || []).length };
+    };
+
+    const render = () => {
+      const deck = db.decks[String(unitNo)] || { cards: [], counts: {} };
+      const counts = deck.counts || {};
+      const card = queue[cursor] || null;
+      const uStats = getDoneCount(unitNo);
+      const qDone = queue.filter((c) => ProgressStore.get("cue_done", c.id, null)).length;
+      const qPct = queue.length ? Math.round((qDone / queue.length) * 100) : 0;
+
+      const unitPickerHtml = showUnitPicker
+        ? `<div class="cue-unit-strip">
+             ${Array.from({ length: 10 }, (_, i) => i + 1)
+               .map((u) => {
+                 const st = getDoneCount(u);
+                 return `<button type="button" class="cue-unit-pill ${u === unitNo ? "active" : ""}" data-cue-unit="${u}">
+                   <span>${isZh ? `第${u}课` : `Bài ${u}`}</span>
+                   <small>${st.done}/${st.total}</small>
+                 </button>`;
+               })
+               .join("")}
+           </div>`
+        : "";
+
+      const typeTabsHtml = `
+        <div class="cue-type-strip">
+          ${["all", "cloze", "audio", "meaning", "grammar", "compare", "vocab"]
+            .map((t) => {
+              const cnt = t === "all" ? (deck.total || 0) : (counts[t] || 0);
+              return `<button type="button" class="cue-type-pill ${activeType === t ? "active" : ""}" data-cue-type="${t}">
+                ${isZh ? TYPE_META[t].zh : TYPE_META[t].vi} <span>(${cnt})</span>
+              </button>`;
+            })
+            .join("")}
+        </div>
+      `;
+
+      let cardBodyHtml = "";
+      if (!card) {
+        cardBodyHtml = `<div class="card center" style="padding:36px 20px"><p style="color:var(--text-muted)">${isZh ? "该分类暂无卡片" : "Chưa có thẻ trong mục này."}</p></div>`;
+      } else {
+        const tm = TYPE_META[card.type] || TYPE_META.vocab;
+        const doneObj = ProgressStore.get("cue_done", card.id, null);
+        const typeLabel = isZh ? tm.zh : (card.type === "compare" && card.label_vi ? card.label_vi : tm.vi);
+
+        // Front content per card format
+        let frontHtml = "";
+        if (card.type === "vocab") {
+          frontHtml = `
+            <div class="zh-hero">${Components.esc(card.hanzi)}</div>
+            <div class="row center" style="gap:8px">
+              <button type="button" class="btn btn-soft btn-sm" data-speak-text="${Components.esc(card.hanzi)}">${Icons.speaker} ${isZh ? "朗读" : "Nghe phát âm"}</button>
+              <button type="button" class="btn btn-soft btn-sm" id="btn-cue-hint">${isZh ? "💡 提示" : "💡 Gợi ý"}</button>
+            </div>
+            ${hintShown ? `<div class="cue-hint-line">${isZh ? (card.radical ? `部首：${Components.esc(card.radical)}` : "") : `${card.han_viet ? `Hán Việt: <strong>${Components.esc(card.han_viet)}</strong> · ` : ""}${Components.esc(card.pos || "")}`}</div>` : ""}
+          `;
+        } else if (card.type === "audio") {
+          frontHtml = `
+            <div class="cue-audio-stage">
+              <div style="font-size:13.5px; color:var(--text-muted); margin-bottom:10px">${isZh ? "先听发音，选出正确的词语（汉字已隐藏）" : "Nghe phát âm trước, chọn đúng từ Hán (đã ẩn chữ & Pinyin)"}</div>
+              <div class="row center" style="gap:8px">
+                <button type="button" class="btn btn-primary" data-speak-text="${Components.esc(card.hanzi)}">${Icons.speaker} ${isZh ? "播放 1.0x" : "Nghe 1.0x"}</button>
+                <button type="button" class="btn btn-soft" id="btn-cue-slow">🐢 0.75x</button>
+              </div>
+            </div>
+          `;
+        } else if (card.type === "meaning") {
+          frontHtml = `
+            <div class="cue-meaning-stage">
+              ${
+                isZh
+                  ? `<div style="font-size:13px; color:var(--text-muted); margin-bottom:6px">根据语境选出正确的生词</div>
+                     <div class="cue-prompt-zh">${Components.esc(card.cue_zh || "")}</div>`
+                  : `<div style="font-size:12.5px; font-weight:700; color:var(--primary); margin-bottom:4px">${Components.esc(card.pos || "từ vựng")}</div>
+                     <div class="cue-meaning-hero">${Components.esc(card.meaning_vi || "")}</div>
+                     ${card.han_viet ? `<span class="pill" style="margin-top:6px">${Components.esc(card.han_viet)}</span>` : ""}`
+              }
+            </div>
+          `;
+        } else if (card.type === "cloze") {
+          frontHtml = `
+            <div class="cue-prompt-zh">${Components.esc(card.prompt_zh || "")}</div>
+            <div class="row center" style="gap:8px">
+              <button type="button" class="btn btn-soft btn-sm" id="btn-cue-hint">${isZh ? "💡 提示" : "💡 Gợi ý"}</button>
+              <button type="button" class="btn btn-soft btn-sm" data-speak-text="${Components.esc(card.full_zh || "")}">${Icons.speaker} ${isZh ? "听整句" : "Nghe câu"}</button>
+            </div>
+            ${hintShown ? `<div class="cue-hint-line">${isZh ? Components.esc(card.hint_zh || "") : `Nghĩa từ cần điền: <strong>${Components.esc(card.meaning_vi || "")}</strong>${card.hint_vi ? ` · ${Components.esc(card.hint_vi)}` : ""}`}</div>` : ""}
+          `;
+        } else if (card.type === "grammar") {
+          frontHtml = `
+            <div class="pill pill-primary" style="font-family:var(--font-zh); font-size:13.5px">${Components.esc(card.pattern || "")}</div>
+            <div class="cue-prompt-zh">${Components.esc(card.prompt_zh || "")}</div>
+          `;
+        } else if (card.type === "compare") {
+          frontHtml = `
+            <div class="pill" style="font-size:12.5px">${Components.esc(isZh ? card.label_zh : card.label_vi)}</div>
+            <div class="cue-prompt-zh">${Components.esc(card.prompt_zh || "")}</div>
+          `;
+        }
+
+        // Interactive multiple-choice options for cloze / audio / meaning / grammar / compare
+        const opts = card.options || [];
+        const validSet = new Set(card.valid || [card.answer]);
+        const optsHtml = opts.length
+          ? `<div class="cue-opts-grid">
+               ${opts
+                 .map((opt) => {
+                   let cls = "cue-opt-btn";
+                   if (pickedOpt !== null || flipped) {
+                     if (validSet.has(opt)) cls += " is-right";
+                     else if (pickedOpt === opt) cls += " is-wrong";
+                   }
+                   return `<button type="button" class="${cls}" data-cue-opt="${Components.esc(opt)}">${Components.esc(opt)}</button>`;
+                 })
+                 .join("")}
+             </div>`
+          : "";
+
+        // Feedback / Explanation box when option picked
+        let pickedExpHtml = "";
+        if (pickedOpt !== null) {
+          const ok = validSet.has(pickedOpt);
+          const om = card.opt_meta || {};
+          const pInfo = om[pickedOpt] || {};
+          const aInfo = om[card.answer] || {};
+          const fmtW = (w, info) => `“${Components.esc(w)}”${info.py ? ` (${Components.esc(info.py)})` : ""}${!isZh && info.vi ? ` — ${Components.esc(info.vi)}` : ""}`;
+          const extraExp = isZh ? (card.explain_zh || "") : (card.explain_vi || "");
+          pickedExpHtml = `
+            <div class="exp-detail-box ${ok ? "is-ok" : "is-bad"}" style="text-align:left">
+              ${
+                ok
+                  ? `<div><strong>✓ ${isZh ? `回答正确：${fmtW(pickedOpt, pInfo)}` : `Chính xác: ${fmtW(pickedOpt, pInfo)}`}</strong></div>`
+                  : `<div><strong>✕ ${isZh ? `你选了 ${fmtW(pickedOpt, pInfo)} — 不符合本题。` : `Bạn chọn ${fmtW(pickedOpt, pInfo)} — chưa phù hợp ở câu này.`}</strong></div>
+                     <div class="exp-sub"><strong>✓ ${isZh ? "正确答案：" : "Đáp án đúng: "}</strong>${fmtW(card.answer, aInfo)}</div>`
+              }
+              ${extraExp ? `<div class="exp-sub">${Components.esc(extraExp)}</div>` : ""}
+            </div>
+          `;
+        }
+
+        // Back reveal panel
+        const backWord = card.hanzi || card.answer || "";
+        const backHtml = flipped
+          ? `<div class="cue-back-panel stack-sm">
+               ${card.type !== "compare" && card.type !== "grammar" ? `
+                 <div class="row center" style="gap:10px; flex-wrap:wrap">
+                   <span style="font-family:var(--font-zh); font-size:28px; font-weight:800">${Components.esc(card.hanzi || "")}</span>
+                   <span class="py-text" style="font-size:17px">${Components.renderTonePinyin(card.pinyin || "", card.tone_numbers || "")}</span>
+                   <button type="button" class="btn-ghost-audio" data-speak-text="${Components.esc(card.hanzi || "")}">${Icons.speaker}</button>
+                 </div>
+                 ${!isZh && card.meaning_vi ? `<div style="font-size:17px; font-weight:700; text-align:center">${Components.esc(card.meaning_vi)}</div>` : ""}
+                 ${!isZh && card.han_viet ? `<div class="center"><span class="pill">${Components.esc(card.han_viet)}</span></div>` : ""}
+               ` : ""}
+               ${card.type === "grammar" ? `
+                 <div style="font-size:14px; font-weight:700; color:var(--primary)">${Components.esc(isZh ? card.formula_zh : card.formula_vi)}</div>
+                 <div style="font-size:13.5px; line-height:1.5">${Components.esc(isZh ? card.explain_zh : card.explain_vi)}</div>
+                 ${!isZh && card.vi_trap ? `<div style="font-size:12.5px; color:#8A391E; background:#FFF7F2; border:1px solid #F3D5C3; padding:6px 10px; border-radius:8px">💡 ${Components.esc(card.vi_trap)}</div>` : ""}
+               ` : ""}
+               ${(card.full_zh || card.example_zh) ? `
+                 <div class="cue-example-box">
+                   <div class="row-between" style="gap:8px; align-items:flex-start">
+                     <div style="flex:1; min-width:0">
+                       <div style="font-family:var(--font-zh); font-size:16px; font-weight:600; line-height:1.55">${Components.esc(card.full_zh || card.example_zh)}</div>
+                       ${(card.full_py || card.example_py) ? `<div class="py-text" style="font-size:12.5px">${Components.esc(card.full_py || card.example_py)}</div>` : ""}
+                       ${!isZh && (card.full_vi || card.example_vi) ? `<div style="font-size:12.5px; color:var(--text-muted)">${Components.esc(card.full_vi || card.example_vi)}</div>` : ""}
+                     </div>
+                     <button type="button" class="btn-ghost-audio" data-speak-text="${Components.esc(card.full_zh || card.example_zh)}" style="width:28px;height:28px;min-height:28px">${Icons.speaker}</button>
+                   </div>
+                 </div>
+               ` : ""}
+
+               <div class="row center" style="gap:6px; flex-wrap:wrap; padding-top:4px">
+                 ${card.hanzi ? `<button type="button" class="btn btn-soft btn-sm" id="btn-cue-cb">🧩 ${isZh ? "部件拆解" : "Bộ thủ & ví dụ"}</button>` : ""}
+                 ${card.hanzi ? `<button type="button" class="btn btn-soft btn-sm" id="btn-cue-stroke">✍️ ${isZh ? "练笔顺" : "Tập viết nét"}</button>` : ""}
+                 ${card.hanzi ? `<button type="button" class="btn btn-soft btn-sm" id="btn-cue-save-srs">+ ${isZh ? "存入我的卡包" : "Lưu Card cá nhân"}</button>` : ""}
+               </div>
+               <div id="cue-inline-stroke" style="display:none; width:100%"></div>
+
+               <div class="cue-rate-row">
+                 <button type="button" class="btn btn-soft btn-sm" data-cue-rate="1">${Components.esc(I18N.t("rate_1"))}</button>
+                 <button type="button" class="btn btn-secondary btn-sm" data-cue-rate="2">${Components.esc(I18N.t("rate_2"))}</button>
+                 <button type="button" class="btn btn-sage btn-sm" data-cue-rate="3">${Components.esc(I18N.t("rate_3"))}</button>
+                 <button type="button" class="btn btn-primary btn-sm" data-cue-rate="4">${Components.esc(I18N.t("rate_4"))}</button>
+               </div>
+             </div>`
+          : "";
+
+        cardBodyHtml = `
+          <div class="card cue-card-box stack-md">
+            <div class="row-between" style="width:100%; gap:8px; flex-wrap:wrap">
+              <div class="row" style="gap:6px">
+                <span class="pill pill-primary">${Components.esc(typeLabel)}</span>
+                <span class="pill">${cursor + 1} / ${queue.length}</span>
+                ${doneObj ? `<span class="pill pill-sage">✓ ${isZh ? "已复习" : "Đã ôn"}</span>` : ""}
+              </div>
+              <div class="row" style="gap:6px">
+                <button type="button" class="btn-ghost-sm" id="btn-cue-shuffle">🔀 ${isZh ? "随机" : "Trộn"}</button>
+                <button type="button" class="btn-ghost-sm" id="btn-cue-reset">↺ ${isZh ? "重置本课" : "Làm lại"}</button>
+              </div>
+            </div>
+
+            <div class="cue-prog-track"><div class="cue-prog-fill" style="width:${qPct}%"></div></div>
+
+            <div class="cue-front-stage stack-md center">
+              ${frontHtml}
+              ${optsHtml}
+              ${pickedExpHtml}
+            </div>
+
+            ${
+              !flipped
+                ? `<div class="center"><button type="button" class="btn btn-primary" id="btn-cue-flip">${Components.esc(I18N.t("flip_card"))}</button></div>`
+                : backHtml
+            }
+
+            <div class="row-between" style="width:100%; padding-top:8px; border-top:1px solid var(--border)">
+              <button type="button" class="btn btn-soft btn-sm" id="btn-cue-prev" ${cursor <= 0 ? "disabled" : ""}>‹ ${isZh ? "上一张" : "Trước"}</button>
+              <span style="font-size:12.5px; color:var(--text-muted)">${isZh ? `本课已复习 ${uStats.done}/${uStats.total}` : `Tiến độ Bài ${unitNo}: ${uStats.done}/${uStats.total} thẻ`}</span>
+              <button type="button" class="btn btn-soft btn-sm" id="btn-cue-next" ${cursor >= queue.length - 1 ? "disabled" : ""}>${isZh ? "下一张" : "Tiếp"} ›</button>
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="stack-md">
+          ${unitPickerHtml}
+          <div class="cue-deck-head">
+            <div>
+              <h2 style="margin:0; font-size:18.5px">
+                ${isZh ? `第${unitNo}课 · ${Components.esc(deck.title_zh || "")}` : `Bài ${unitNo}: ${Components.esc(deck.title_zh || "")} — ${Components.esc(deck.title_vi || "")}`}
+              </h2>
+              <div style="font-size:12.5px; color:var(--text-muted); margin-top:2px">
+                ${isZh ? `围绕本课生词、注释与比一比生成的 ${deck.total || 0} 张多题型抽认卡` : `${deck.total || 0} cue card đa dạng sinh từ từ mới, ngữ pháp & bài tập của riêng Bài ${unitNo}`}
+              </div>
+            </div>
+          </div>
+          ${typeTabsHtml}
+          ${cardBodyHtml}
+        </div>
+      `;
+
+      // Bind events
+      container.querySelectorAll("[data-cue-unit]").forEach((b) => {
+        b.addEventListener("click", () => {
+          unitNo = Number(b.dataset.cueUnit);
+          ProgressStore.set("cue_cursor", "unit", unitNo);
+          activeType = ProgressStore.get("cue_cursor", `type_u${unitNo}`, "all") || "all";
+          buildQueue(false);
+          render();
+        });
+      });
+      container.querySelectorAll("[data-cue-type]").forEach((b) => {
+        b.addEventListener("click", () => {
+          activeType = b.dataset.cueType;
+          ProgressStore.set("cue_cursor", `type_u${unitNo}`, activeType);
+          buildQueue(false);
+          render();
+        });
+      });
+      document.getElementById("btn-cue-hint")?.addEventListener("click", () => { hintShown = !hintShown; render(); });
+      document.getElementById("btn-cue-slow")?.addEventListener("click", () => { if (card && card.hanzi) AudioEngine.speak(card.hanzi, 0.72); });
+      document.getElementById("btn-cue-flip")?.addEventListener("click", () => {
+        flipped = true;
+        if (card && (card.hanzi || card.full_zh)) AudioEngine.speak(card.hanzi || card.full_zh);
+        render();
+      });
+      document.getElementById("btn-cue-shuffle")?.addEventListener("click", () => {
+        shuffleMode = true;
+        buildQueue(true);
+        render();
+      });
+      document.getElementById("btn-cue-reset")?.addEventListener("click", () => {
+        (deck.cards || []).forEach((c) => ProgressStore.del("cue_done", c.id));
+        buildQueue(true);
+        render();
+      });
+      document.getElementById("btn-cue-prev")?.addEventListener("click", () => {
+        if (cursor > 0) {
+          cursor--;
+          ProgressStore.set("cue_cursor", `idx_u${unitNo}_${activeType}`, cursor);
+          flipped = false; pickedOpt = null; hintShown = false; render();
+        }
+      });
+      document.getElementById("btn-cue-next")?.addEventListener("click", () => {
+        if (cursor < queue.length - 1) {
+          cursor++;
+          ProgressStore.set("cue_cursor", `idx_u${unitNo}_${activeType}`, cursor);
+          flipped = false; pickedOpt = null; hintShown = false; render();
+        }
+      });
+      container.querySelectorAll("[data-cue-opt]").forEach((b) => {
+        b.addEventListener("click", () => {
+          if (!card) return;
+          pickedOpt = b.dataset.cueOpt;
+          const valid = card.valid || [card.answer];
+          const ok = valid.includes(pickedOpt);
+          AudioEngine.chime(ok ? "ok" : "retry");
+          flipped = true;
+          ProgressStore.set("cue_done", card.id, { ok, at: Date.now() });
+          render();
+        });
+      });
+      container.querySelectorAll("[data-cue-rate]").forEach((b) => {
+        b.addEventListener("click", () => {
+          if (!card) return;
+          const q = Number(b.dataset.cueRate);
+          if (q <= 1) {
+            // Re-queue card at end of session!
+            const [curItem] = queue.splice(cursor, 1);
+            queue.push(curItem);
+            if (cursor >= queue.length) cursor = 0;
+            CatStickers.pop(false, isZh ? "没关系，本轮结尾再见它一次~" : "Không sao, cuối phiên gặp lại sẽ nhớ liền!");
+          } else {
+            ProgressStore.set("cue_done", card.id, { ok: true, rating: q, at: Date.now() });
+            AudioEngine.chime("ok");
+            if (q >= 3) CatStickers.pop(true);
+            if (cursor < queue.length - 1) cursor++;
+          }
+          ProgressStore.set("cue_cursor", `idx_u${unitNo}_${activeType}`, cursor);
+          flipped = false; pickedOpt = null; hintShown = false;
+          render();
+        });
+      });
+      document.getElementById("btn-cue-cb")?.addEventListener("click", () => {
+        if (card && card.hanzi) this.openCharBreakdownModal(card.hanzi, { pinyin: card.pinyin || "", meaning_vi: card.meaning_vi || "" });
+      });
+      document.getElementById("btn-cue-stroke")?.addEventListener("click", async () => {
+        const mount = document.getElementById("cue-inline-stroke");
+        if (!mount || !card || !card.hanzi) return;
+        const open = mount.style.display === "none";
+        mount.style.display = open ? "block" : "none";
+        if (open && !mount.dataset.mounted) {
+          mount.dataset.mounted = "1";
+          await this.mountInlineStrokePad(mount, card.hanzi, {});
+        }
+      });
+      document.getElementById("btn-cue-save-srs")?.addEventListener("click", async (e) => {
+        if (!card || !card.hanzi) return;
+        const btn = e.currentTarget;
+        btn.disabled = true;
+        const out = await API.createNote({
+          hanzi: card.hanzi, pinyin: card.pinyin || "", han_viet: card.han_viet || "",
+          meaning_vi: card.meaning_vi || "", tag: `Bài ${unitNo}`, unit_no: unitNo, add_to_srs: true,
+        });
+        btn.textContent = out.already_in_srs ? (isZh ? "✓ 已在卡包" : "✓ Đã có Card") : (isZh ? "✓ 已存入" : "✓ Đã lưu Card");
+        toast(isZh ? `✓ 已存入 “${card.hanzi}”` : `✓ Đã lưu “${card.hanzi}” vào Thẻ cá nhân!`);
+      });
+    };
+
+    buildQueue(false);
+    render();
+  },
+
   _expCache: null,
   async loadExplanations() {
     if (this._expCache) return this._expCache;
     try {
-      const res = await fetch("/static/data/explanations.json?v=40");
+      const res = await fetch("/static/data/explanations.json?v=41");
       if (!res.ok) return null;
       this._expCache = await res.json();
       return this._expCache;
@@ -4623,7 +5065,7 @@ const HSK4Views = {
   async loadCharBreakdowns() {
     if (this._cbCache) return this._cbCache;
     try {
-      const res = await fetch("/static/data/char_breakdowns.json?v=40");
+      const res = await fetch("/static/data/char_breakdowns.json?v=41");
       if (!res.ok) return null;
       this._cbCache = await res.json();
       return this._cbCache;

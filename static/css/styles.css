@@ -3187,3 +3187,173 @@ details.clean-details summary::-webkit-details-marker { display: none; }
   font-size: 12.8px;
 }
 
+/* Per-Lesson Multi-Format Cue Card Studio */
+.cue-unit-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.cue-unit-pill {
+  border: 1.5px solid #E3C9CE;
+  background: var(--bg-surface);
+  color: var(--text-main);
+  border-radius: 12px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.14s ease;
+}
+.cue-unit-pill small {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.cue-unit-pill.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+.cue-unit-pill.active small {
+  color: rgba(255, 255, 255, 0.88);
+}
+.cue-deck-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.cue-type-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cue-type-pill {
+  border: 1px solid #E2CDD1;
+  background: #FBF4F6;
+  color: #6B3C46;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.cue-type-pill span {
+  font-weight: 500;
+  opacity: 0.78;
+}
+.cue-type-pill.active {
+  background: #8A4554;
+  border-color: #8A4554;
+  color: #fff;
+}
+.cue-card-box {
+  padding: 24px 26px;
+  border-radius: 20px;
+  border: 1.5px solid #E5CFD4;
+}
+.cue-prog-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: #F1E3E6;
+  overflow: hidden;
+}
+.cue-prog-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #B56576, #8A4554);
+  transition: width 0.25s ease;
+}
+.cue-front-stage {
+  padding: 18px 12px;
+  min-height: 150px;
+}
+.cue-prompt-zh {
+  font-family: var(--font-zh);
+  font-size: 22px;
+  line-height: 1.65;
+  font-weight: 600;
+  color: var(--text-main);
+  text-align: center;
+  max-width: 720px;
+}
+.cue-meaning-hero {
+  font-size: 23px;
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1.35;
+}
+.cue-audio-stage {
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: #FBF4F6;
+  border: 1px dashed #D9B7BE;
+  width: 100%;
+  max-width: 460px;
+}
+.cue-hint-line {
+  font-size: 13px;
+  color: #6B3C46;
+  background: #F8ECEF;
+  padding: 6px 12px;
+  border-radius: 9px;
+}
+.cue-opts-grid {
+  width: 100%;
+  max-width: 640px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+}
+.cue-opt-btn {
+  border: 1.5px solid #E3CFD3;
+  background: #fff;
+  color: var(--text-main);
+  font-family: var(--font-zh);
+  font-size: 18px;
+  font-weight: 700;
+  padding: 12px 14px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.cue-opt-btn:hover {
+  border-color: var(--primary);
+  background: #FCF4F6;
+}
+.cue-opt-btn.is-right {
+  background: #E8F5EE;
+  border-color: #2D7A52;
+  color: #1A5C39;
+}
+.cue-opt-btn.is-wrong {
+  background: #FBEBEF;
+  border-color: #A63B50;
+  color: #7E2636;
+}
+.cue-back-panel {
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: var(--bg-canvas);
+  border: 1px solid #EAE0E2;
+  width: 100%;
+}
+.cue-example-box {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid #EDE2E5;
+}
+.cue-rate-row {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
