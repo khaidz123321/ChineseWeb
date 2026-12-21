@@ -3357,3 +3357,249 @@ details.clean-details summary::-webkit-details-marker { display: none; }
   border-top: 1px solid var(--border);
 }
 
+/* ============================================================
+   Secret Hidden Achievements & Surprise Hint Reveal Modal (v43)
+   Vintage Dusty Rose sparkle celebration (60fps transform/opacity)
+   ============================================================ */
+.secret-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(43, 35, 38, 0.42);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.24s ease;
+  z-index: 1200;
+}
+.secret-overlay.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.secret-card {
+  position: relative;
+  overflow: hidden;
+  width: min(400px, 100%);
+  background: linear-gradient(180deg, #FFFDFD 0%, #FDF2F4 100%);
+  border: 1.5px solid #E3C2C9;
+  border-radius: 24px;
+  padding: 28px 24px 24px;
+  text-align: center;
+  box-shadow: 0 22px 50px rgba(72, 34, 43, 0.22), 0 0 0 4px rgba(246, 228, 231, 0.65);
+  transform: scale(0.86) translateY(18px);
+  transition: transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.secret-overlay.is-open .secret-card {
+  transform: scale(1) translateY(0);
+}
+.secret-banner {
+  position: relative;
+  z-index: 2;
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  color: var(--primary);
+  background: #F9E5E9;
+  border: 1px solid #EBCFD5;
+  padding: 5px 12px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+}
+.secret-stage {
+  position: relative;
+  z-index: 2;
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.secret-glow {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(212, 132, 148, 0.48) 0%, rgba(244, 198, 138, 0.12) 55%, transparent 72%);
+  animation: secretGlowPulse 2s ease-in-out infinite alternate;
+}
+.secret-sticker {
+  position: relative;
+  z-index: 2;
+  width: 82px;
+  height: 82px;
+  object-fit: contain;
+  animation: secretPopIn 0.52s cubic-bezier(0.22, 1.4, 0.36, 1) both;
+}
+.secret-icon-badge {
+  position: absolute;
+  right: 0;
+  bottom: 2px;
+  z-index: 3;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #fff;
+  border: 1.5px solid #E8CBD1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  box-shadow: 0 4px 10px rgba(43, 35, 38, 0.12);
+}
+.secret-title {
+  position: relative;
+  z-index: 2;
+  margin: 4px 0 6px;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text-main);
+}
+.secret-msg {
+  position: relative;
+  z-index: 2;
+  margin: 0 0 14px;
+  font-size: 13.5px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+.secret-hint-box {
+  position: relative;
+  z-index: 2;
+  text-align: left;
+  background: #fff;
+  border: 1px solid #EEDCE0;
+  border-left: 4px solid var(--primary);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 18px;
+}
+.secret-hint-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--primary);
+  margin-bottom: 4px;
+}
+.secret-hint-text {
+  font-size: 13.5px;
+  color: var(--text-main);
+  line-height: 1.55;
+}
+.secret-actions {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+}
+.secret-sparkles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.secret-spark {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  opacity: 0;
+  background: #D98FA0;
+  animation: secretSparkBurst 0.9s ease-out forwards;
+}
+.secret-spark.s-1  { --dx: -120px; --dy: -75px; background: #D98FA0; animation-delay: 0.04s; }
+.secret-spark.s-2  { --dx: 118px;  --dy: -82px; background: #E4B876; animation-delay: 0.06s; }
+.secret-spark.s-3  { --dx: -92px;  --dy: -115px; background: #89BCA9; animation-delay: 0.09s; }
+.secret-spark.s-4  { --dx: 86px;   --dy: -110px; background: #D98FA0; animation-delay: 0.11s; }
+.secret-spark.s-5  { --dx: -135px; --dy: 10px;  background: #E4B876; animation-delay: 0.07s; }
+.secret-spark.s-6  { --dx: 138px;  --dy: 14px;  background: #89BCA9; animation-delay: 0.08s; }
+.secret-spark.s-7  { --dx: -62px;  --dy: -128px; background: #E79DB0; animation-delay: 0.13s; width: 5px; height: 5px; }
+.secret-spark.s-8  { --dx: 55px;   --dy: -130px; background: #F0CA86; animation-delay: 0.15s; width: 5px; height: 5px; }
+.secret-spark.s-9  { --dx: -108px; --dy: 58px;  background: #A35262; animation-delay: 0.12s; width: 5px; height: 5px; }
+.secret-spark.s-10 { --dx: 105px;  --dy: 62px;  background: #A35262; animation-delay: 0.1s;  width: 5px; height: 5px; }
+.secret-spark.s-11 { --dx: -18px;  --dy: -120px; background: #89BCA9; animation-delay: 0.16s; width: 6px; height: 6px; }
+.secret-spark.s-12 { --dx: 24px;   --dy: -118px; background: #D98FA0; animation-delay: 0.05s; width: 6px; height: 6px; }
+
+@keyframes secretSparkBurst {
+  0%   { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
+  25%  { opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.1); opacity: 0; }
+}
+@keyframes secretPopIn {
+  0%   { transform: scale(0.2) rotate(-12deg); opacity: 0; }
+  70%  { transform: scale(1.12) rotate(4deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+@keyframes secretGlowPulse {
+  0%   { transform: scale(0.92); opacity: 0.55; }
+  100% { transform: scale(1.08); opacity: 0.95; }
+}
+
+/* Zero-spoiler Vault in Progress Page */
+.secret-vault-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 10px;
+}
+.secret-vault-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  border: 1px solid #EBD7DC;
+  background: linear-gradient(135deg, #FFFFFF 0%, #FCF4F6 100%);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.secret-vault-item:hover {
+  transform: translateY(-2px);
+  border-color: var(--primary);
+  box-shadow: var(--shadow-card);
+}
+.secret-vault-icon {
+  font-size: 22px;
+  flex-shrink: 0;
+}
+.secret-vault-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.secret-vault-body strong {
+  font-size: 13.5px;
+  color: var(--text-main);
+}
+.secret-vault-body small {
+  font-size: 11.5px;
+  color: var(--text-soft);
+}
+.secret-mystery-note {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  font-style: italic;
+  margin-top: 4px;
+}
+.secret-empty-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--bg-canvas);
+  border: 1px dashed var(--border-strong);
+  color: var(--text-muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.secret-empty-icon {
+  font-size: 26px;
+  flex-shrink: 0;
+}
+

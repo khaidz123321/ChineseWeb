@@ -299,6 +299,9 @@ const I18N = {
     document.documentElement.lang = this.lang;
     document.body.classList.toggle("mode-zh", this.lang === "zh");
     this.applyStaticShell();
+    if (typeof SecretHints !== "undefined" && SecretHints.trackLang) {
+      SecretHints.trackLang(this.lang);
+    }
   },
 
   applyStaticShell() {

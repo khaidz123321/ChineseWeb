@@ -1442,6 +1442,8 @@ async function renderProgressPage() {
           ${series.length >= 2 ? chartHtml : `<p style="color:var(--text-muted); font-size:14px; margin:0">${isZh ? "完成听力练习后即可查看反应速度曲线。" : "Hoàn thành bài Phản xạ để xem biểu đồ."}</p>`}
         </section>
 
+        ${typeof SecretHints !== "undefined" ? SecretHints.renderVaultSection() : ""}
+
         ${
           data.recent_lessons.length
             ? `<section class="card stack-sm">
@@ -1456,6 +1458,7 @@ async function renderProgressPage() {
         }
       </div>
     `;
+    if (typeof SecretHints !== "undefined") SecretHints.bindVaultEvents(main);
   } catch (e) {
     main.innerHTML = `<div class="card"><p style="color:var(--danger)">${Components.esc(e.message)}</p></div>`;
   }

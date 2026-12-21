@@ -538,6 +538,9 @@ const CatStickers = {
   },
 
   pop(scoreOrOk, customMsg = "") {
+    if (typeof SecretHints !== "undefined" && SecretHints.trackAnswer) {
+      SecretHints.trackAnswer(scoreOrOk);
+    }
     const isZh = typeof I18N !== "undefined" && I18N.isZh();
     const esc = typeof Components !== "undefined" ? Components.esc : (s) => String(s || "");
     let info;
