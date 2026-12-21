@@ -23,7 +23,34 @@ const SKILL_META = {
 const ProgressStore = {
   KEY: "hanxuoi_item_progress_v1",
   _cache: null,
+  _listening: false,
+  _bind() {
+    if (this._listening || typeof window === "undefined") return;
+    this._listening = true;
+    window.addEventListener("storage", (e) => {
+      if (e.key === this.KEY) this._cache = null;
+    });
+    const flushActive = () => {
+      const el = document.activeElement;
+      if (!el) return;
+      if (el.dataset && el.dataset.gpKey) {
+        if (el.value) this.set("grammar_pr", el.dataset.gpKey, el.value);
+        else this.del("grammar_pr", el.dataset.gpKey);
+      } else if (el.matches && el.matches("[data-pic-input]")) {
+        const card = el.closest("[data-wbw-pic]");
+        if (card && card.dataset.wbwPic) {
+          const prev = this.get("wbw_pic", card.dataset.wbwPic, null);
+          const obj = prev && typeof prev === "object" ? { ...prev, text: el.value } : { text: el.value, checked: false, ok: false };
+          if (obj.text || obj.checked) this.set("wbw_pic", card.dataset.wbwPic, obj);
+          else this.del("wbw_pic", card.dataset.wbwPic);
+        }
+      }
+    };
+    window.addEventListener("pagehide", flushActive);
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushActive(); });
+  },
   _load() {
+    this._bind();
     if (this._cache) return this._cache;
     try {
       const raw = localStorage.getItem(this.KEY);
@@ -34,7 +61,10 @@ const ProgressStore = {
     return this._cache;
   },
   _save() {
-    try { localStorage.setItem(this.KEY, JSON.stringify(this._cache || {})); } catch (_) {}
+    try {
+      localStorage.setItem(this.KEY, JSON.stringify(this._cache || {}));
+      if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("hanxuoi:saved"));
+    } catch (_) {}
   },
   get(ns, key, fallback = null) {
     const db = this._load();
@@ -63,6 +93,17 @@ const ProgressStore = {
     const db = this._load();
     if (!db[ns]) return 0;
     return Object.keys(db[ns]).filter((k) => k.startsWith(prefix)).length;
+  },
+  // One-time safe lookup helper for legacy trKey (`wbq-u-p-idx`) -> unified (`wbq-u-p`)
+  getLegacyWbl(uPartKey, idx, qi) {
+    const v = this.get("wbl", `${uPartKey}-${qi}`, null);
+    if (v !== null && v !== undefined) return v;
+    const old = this.get("wbl", `${uPartKey}-${idx}-${qi}`, null);
+    if (old !== null && old !== undefined) {
+      this.set("wbl", `${uPartKey}-${qi}`, old);
+      return old;
+    }
+    return null;
   },
 };
 
@@ -795,22 +836,34 @@ const HSK4Views = {
       const paintKqa = (picked, silent = false) => {
         box.querySelectorAll("[data-kqa-opt]").forEach((b) => {
           b.classList.remove("is-right", "is-wrong");
-          if (Number(b.dataset.kqaOpt) === picked) b.classList.add(picked === ansIdx ? "is-right" : "is-wrong");
+          const bi = Number(b.dataset.kqaOpt);
+          if (bi === ansIdx) b.classList.add("is-right");
+          else if (bi === picked && picked !== ansIdx) b.classList.add("is-wrong");
         });
         const ok = picked === ansIdx;
         if (!silent) AudioEngine.chime(ok ? "ok" : "retry");
         if (msg) {
           msg.style.display = "block";
-          msg.style.color = ok ? "var(--sage)" : "#8A2C3C";
+          msg.className = `kqa-msg exp-detail-box ${ok ? "is-ok" : "is-bad"}`;
           const ansZh = (qObj.options_zh || [])[ansIdx] || "";
-          const ansVi = !isZh && (qObj.options_vi || [])[ansIdx] ? ` — Nghĩa: ${qObj.options_vi[ansIdx]}` : "";
-          const expExtra = isZh
-            ? (qObj.explain_zh ? ` · 解析：${qObj.explain_zh}` : "")
-            : (qObj.explain_vi ? ` · Giải thích: ${qObj.explain_vi}` : "");
+          const pickedZh = (qObj.options_zh || [])[picked] || "";
+          const ansVi = !isZh && (qObj.options_vi || [])[ansIdx] ? ` — ${qObj.options_vi[ansIdx]}` : "";
+          const pickedVi = !isZh && (qObj.options_vi || [])[picked] ? ` (${qObj.options_vi[picked]})` : "";
           const letter = String.fromCharCode(65 + ansIdx);
-          msg.textContent = ok
-            ? (isZh ? `✓ 回答正确！${letter}. ${ansZh}${expExtra}` : `✓ Chính xác! ${letter}. ${ansZh}${ansVi}${expExtra}`)
-            : (isZh ? `✕ 正确答案：${letter}. ${ansZh}${expExtra}` : `✕ Chưa đúng — Đáp án đúng: ${letter}. ${ansZh}${ansVi}${expExtra}`);
+          const pLetter = String.fromCharCode(65 + picked);
+          const renderBox = (expData) => {
+            const info = (expData && expData.kewen_qa && expData.kewen_qa[kqaKey]) || null;
+            const clueZh = info && info.clue_zh ? info.clue_zh : "";
+            const clueVi = !isZh && info && info.clue_vi ? info.clue_vi : "";
+            msg.innerHTML = ok
+              ? `<div><strong>${isZh ? `✓ 回答正确：${letter}. ${Components.esc(ansZh)}` : `✓ Chính xác: ${letter}. ${Components.esc(ansZh)}${Components.esc(ansVi)}`}</strong></div>
+                 ${clueZh ? `<div class="exp-sub">${isZh ? `原文依据：“${Components.esc(clueZh)}”` : `<strong>Dẫn chứng bài khóa:</strong> “${Components.esc(clueZh)}”${clueVi ? ` <em>(${Components.esc(clueVi)})</em>` : ""}`}</div>` : ""}`
+              : `<div><strong>${isZh ? `✕ 你选了 ${pLetter}. ${Components.esc(pickedZh)} — 与课文内容不符。` : `✕ Bạn chọn ${pLetter}. ${Components.esc(pickedZh)}${Components.esc(pickedVi)} — không khớp với nội dung bài khóa.`}</strong></div>
+                 <div class="exp-sub">${isZh ? `<strong>✓ 正确答案：</strong>${letter}. ${Components.esc(ansZh)}` : `<strong>✓ Đáp án đúng:</strong> ${letter}. ${Components.esc(ansZh)}${Components.esc(ansVi)}`}</div>
+                 ${clueZh ? `<div class="exp-sub">${isZh ? `原文依据：“${Components.esc(clueZh)}”` : `<strong>Dẫn chứng gốc:</strong> “${Components.esc(clueZh)}”${clueVi ? ` <em>(${Components.esc(clueVi)})</em>` : ""}`}</div>` : ""}`;
+          };
+          renderBox(this._expCache);
+          if (!this._expCache) this.loadExplanations().then((ex) => { if (ex && msg.isConnected) renderBox(ex); });
         }
       };
 
@@ -1190,13 +1243,13 @@ const HSK4Views = {
         ${tracks
           .map((tr, idx) => {
             const qs = tr.questions || [];
-            const trKey = `wbq-${tr.unit_no || unitNo}-${tr.part}-${idx}`;
+            const trKey = `wbq-${tr.unit_no || unitNo}-${tr.part}`;
             const countBadge = qs.length
               ? `<span class="wb-acc-badge is-ready">${isZh ? `${qs.length}道原题` : `${qs.length} câu gốc`}</span>`
               : `<span class="wb-acc-badge">${isZh ? "仅原声MP3" : "MP3 gốc"}</span>`;
             const quizHtml = qs.length
               ? `
-                <div class="wb-quiz" data-wb-quiz="${trKey}">
+                <div class="wb-quiz" data-wb-quiz="${trKey}" data-wb-legacy-idx="${idx}">
                   <div class="wb-quiz-head">
                     <span class="wb-quiz-title">${isZh ? `练习册原题（${qs.length}题）` : `Câu hỏi gốc Sách bài tập (${qs.length} câu)`}</span>
                     <div class="row-gap" style="gap:8px; flex-wrap:wrap">
@@ -1340,12 +1393,20 @@ const HSK4Views = {
         if (meta) meta.hidden = false;
       };
 
+      const legacyIdx = quizEl.dataset.wbLegacyIdx ?? "0";
       items.forEach((it) => {
         if (it.dataset.type === "qa") {
-          it.querySelector(".wb-qa-toggle")?.addEventListener("click", (e) => {
-            const meta = it.querySelector(".wb-q-meta");
+          const qaKey = `${trKey}-qa-${it.dataset.qi}`;
+          const meta = it.querySelector(".wb-q-meta");
+          const togBtn = it.querySelector(".wb-qa-toggle");
+          if (ProgressStore.get("wbl_qa", qaKey, false) && meta) {
+            meta.hidden = false;
+            if (togBtn) togBtn.textContent = isZh ? "收起" : "Ẩn đáp án";
+          }
+          togBtn?.addEventListener("click", (e) => {
             if (!meta) return;
             meta.hidden = !meta.hidden;
+            ProgressStore.set("wbl_qa", qaKey, !meta.hidden);
             e.currentTarget.textContent = meta.hidden
               ? isZh ? "看答案与原文" : "Xem đáp án"
               : isZh ? "收起" : "Ẩn đáp án";
@@ -1353,7 +1414,7 @@ const HSK4Views = {
           return;
         }
         const qKey = `${trKey}-${it.dataset.qi}`;
-        const saved = ProgressStore.get("wbl", qKey, null);
+        const saved = ProgressStore.getLegacyWbl(trKey, legacyIdx, it.dataset.qi);
         if (saved !== null && saved !== undefined) paintItem(it, saved);
         it.querySelectorAll(".wb-opt-btn").forEach((btn) => {
           btn.addEventListener("click", () => {
@@ -1362,7 +1423,7 @@ const HSK4Views = {
             paintItem(it, val);
             updateScore();
             const ok = val === it.dataset.ans;
-            API.logSkillAttempt({ skill: "listening", score: ok ? 100 : 40, is_correct: ok }).catch(() => {});
+            API.logSkillAttempt({ skill: "listening", item_id: qKey, score: ok ? 100 : 40, is_correct: ok }).catch(() => {});
           });
         });
       });
@@ -1380,6 +1441,7 @@ const HSK4Views = {
 
       quizEl.querySelector(`[data-wb-reset="${trKey}"]`)?.addEventListener("click", () => {
         ProgressStore.clearPrefix("wbl", `${trKey}-`);
+        ProgressStore.clearPrefix("wbl_qa", `${trKey}-`);
         items.forEach((it) => {
           delete it.dataset.picked;
           it.querySelectorAll(".wb-opt-btn").forEach((b) => b.classList.remove("is-correct", "is-wrong"));
@@ -1600,11 +1662,19 @@ const HSK4Views = {
       });
     });
     container.querySelectorAll("[data-gp-toggle]").forEach((btn) => {
+      const k = btn.dataset.gpToggle;
+      const inp = btn.closest(".gp-practise-item")?.querySelector("[data-gp-key]");
+      const revKey = inp ? inp.dataset.gpKey : k;
+      const panel = document.getElementById(`gp-sample-${k}`);
+      if (ProgressStore.get("grammar_pr_rev", revKey, false) && panel) {
+        panel.style.display = "block";
+        btn.textContent = isZh ? "收起" : "Ẩn gợi ý";
+      }
       btn.addEventListener("click", () => {
-        const panel = document.getElementById(`gp-sample-${btn.dataset.gpToggle}`);
         if (!panel) return;
         const show = panel.style.display === "none";
         panel.style.display = show ? "block" : "none";
+        ProgressStore.set("grammar_pr_rev", revKey, show);
         btn.textContent = show ? (isZh ? "收起" : "Ẩn gợi ý") : (isZh ? "参考答案" : "Gợi ý");
       });
     });
@@ -1612,10 +1682,11 @@ const HSK4Views = {
       const k = inp.dataset.gpKey;
       const saved = ProgressStore.get("grammar_pr", k, "");
       if (saved) inp.value = saved;
-      inp.addEventListener("input", () => {
+      const saveVal = () => {
         if (inp.value) ProgressStore.set("grammar_pr", k, inp.value);
         else ProgressStore.del("grammar_pr", k);
-      });
+      };
+      ["input", "compositionend", "change", "blur"].forEach((ev) => inp.addEventListener(ev, saveVal));
     });
     container.querySelectorAll("[data-gquiz-idx]").forEach((box) => {
       const g = grammarList[Number(box.dataset.gquizIdx)];
@@ -1624,17 +1695,25 @@ const HSK4Views = {
       const fb = box.querySelector(".gq-feedback");
       const qKey = `${g.unit_no || 0}-${g.pattern}`;
       const paintGq = (picked, silent = false) => {
+        const ansIdx = Number(qz.answer_idx);
+        const ok = picked === ansIdx;
         box.querySelectorAll("[data-gq-opt]").forEach((b) => {
           b.classList.remove("is-right", "is-wrong");
-          if (Number(b.dataset.gqOpt) === picked) b.classList.add(picked === Number(qz.answer_idx) ? "is-right" : "is-wrong");
+          const bi = Number(b.dataset.gqOpt);
+          if (bi === ansIdx) b.classList.add("is-right");
+          else if (bi === picked && !ok) b.classList.add("is-wrong");
         });
-        const ok = picked === Number(qz.answer_idx);
         if (!silent) AudioEngine.chime(ok ? "ok" : "retry");
         if (fb) {
           fb.style.display = "block";
-          fb.style.color = ok ? "var(--sage)" : "var(--primary)";
+          fb.className = `gq-feedback exp-detail-box ${ok ? "is-ok" : "is-bad"}`;
           const exp = isZh ? (qz.explain_zh || "") : (qz.explain_vi || "");
-          fb.textContent = (ok ? "✓ " : "✕ ") + exp;
+          const pOpt = (qz.options || [])[picked] || "";
+          const aOpt = (qz.options || [])[ansIdx] || "";
+          fb.innerHTML = ok
+            ? `<div><strong>✓ ${isZh ? `回答正确：${Components.esc(aOpt)}` : `Chính xác: ${Components.esc(aOpt)}`}</strong></div>${exp ? `<div class="exp-sub">${Components.esc(exp)}</div>` : ""}`
+            : `<div><strong>✕ ${isZh ? `你选了“${Components.esc(pOpt)}”，不符合本语法结构。` : `Bạn chọn “${Components.esc(pOpt)}” — chưa đúng với cấu trúc ${Components.esc(g.pattern)}.`}</strong></div>
+               <div class="exp-sub">${isZh ? `<strong>✓ 正确答案：</strong>${Components.esc(aOpt)}。${Components.esc(exp)}` : `<strong>✓ Đáp án đúng:</strong> ${Components.esc(aOpt)}. ${Components.esc(exp)}`}</div>`;
         }
       };
       const savedGq = ProgressStore.get("grammar_qz", qKey, null);
@@ -3658,6 +3737,7 @@ const HSK4Views = {
 
     if (cmp && cmp.items && cmp.items.length) {
       const [w1, w2] = cmp.pair || [];
+      const doneCmp = ProgressStore.countPrefix("cmp", `${unitNo}-`);
       html += `
         <details class="wb-acc" ${!lx2 ? "open" : ""}>
           <summary class="wb-acc-sum">
@@ -3665,10 +3745,16 @@ const HSK4Views = {
               <span class="pill pill-primary">${isZh ? `第${unitNo}课` : `Bài ${unitNo}`}</span>
               <strong>${isZh ? `比一比 · 做一做：${w1} vs ${w2} (${cmp.items.length}题)` : `Bài tập SGK · 比一比 (${w1} vs ${w2}) — ${cmp.items.length} câu`}</strong>
             </div>
-            <span class="wb-acc-chev">▾</span>
+            <div class="row" style="gap:8px; flex-shrink:0">
+              <span class="wb-acc-badge ${doneCmp >= cmp.items.length ? "is-ready" : ""}" id="cmp-prog-${unitNo}">${doneCmp}/${cmp.items.length}</span>
+              <span class="wb-acc-chev">▾</span>
+            </div>
           </summary>
           <div class="wb-acc-body stack-sm">
-            <div style="font-size:13px; color:var(--text-muted)">${isZh ? "课本原题选词填空（有两项皆可的情况会一并判对）：" : "Nguyên văn bài tập Làm thử (做一做) trong Giáo trình — câu nào dùng được cả 2 từ đều tính đúng:"}</div>
+            <div class="row-between" style="gap:8px; flex-wrap:wrap">
+              <div style="font-size:13px; color:var(--text-muted)">${isZh ? "作答自动保存，点击后显示具体正误解析：" : "Tự lưu từng câu — nhấn chọn để xem giải thích chi tiết tại sao đúng / sai:"}</div>
+              <button type="button" class="btn-ghost-sm" data-reset-drill="cmp">${isZh ? "重置本项" : "Làm lại"}</button>
+            </div>
             ${cmp.items
               .map(
                 (it, idx) => `
@@ -3688,6 +3774,7 @@ const HSK4Views = {
     }
 
     if (ext && ext.items && ext.items.length) {
+      const doneExt = ProgressStore.countPrefix("ext", `${unitNo}-`);
       html += `
         <details class="wb-acc">
           <summary class="wb-acc-sum">
@@ -3695,11 +3782,17 @@ const HSK4Views = {
               <span class="pill">${isZh ? `同字词“${ext.char}”` : `Mở rộng chữ “${ext.char}”`}</span>
               <strong>${isZh ? `扩展 · 做一做：选词填空 (${ext.items.length}题)` : `Bài tập SGK · 扩展 · 做一做 (${ext.items.length} câu)`}</strong>
             </div>
-            <span class="wb-acc-chev">▾</span>
+            <div class="row" style="gap:8px; flex-shrink:0">
+              <span class="wb-acc-badge ${doneExt >= ext.items.length ? "is-ready" : ""}" id="ext-prog-${unitNo}">${doneExt}/${ext.items.length}</span>
+              <span class="wb-acc-chev">▾</span>
+            </div>
           </summary>
           <div class="wb-acc-body stack-sm">
-            <div class="wb-wordbank">
-              ${(ext.words || []).map((w) => `<span class="wb-bank-pill">${Components.esc(w)}</span>`).join("")}
+            <div class="row-between" style="gap:8px; flex-wrap:wrap">
+              <div class="wb-wordbank">
+                ${(ext.words || []).map((w) => `<span class="wb-bank-pill">${Components.esc(w)}</span>`).join("")}
+              </div>
+              <button type="button" class="btn-ghost-sm" data-reset-drill="ext">${isZh ? "重置本项" : "Làm lại"}</button>
             </div>
             ${ext.items
               .map(
@@ -3735,21 +3828,24 @@ const HSK4Views = {
         const ok = val === ans;
         row.querySelectorAll("[data-lx2-pick]").forEach((b) => {
           b.classList.remove("is-right", "is-wrong");
-          if (b.dataset.lx2Pick === val) b.classList.add(ok ? "is-right" : "is-wrong");
+          if (b.dataset.lx2Pick === ans) b.classList.add("is-right");
+          else if (b.dataset.lx2Pick === val && !ok) b.classList.add("is-wrong");
         });
         if (!silent) AudioEngine.chime(ok ? "ok" : "retry");
         if (fb) {
-          fb.style.color = ok ? "var(--sage)" : "#8A2C3C";
-          fb.textContent = ok ? `✓ ${ans}` : `✕ ${isZh ? `正确答案：${ans}` : `Đáp án đúng: ${ans}`}`;
-          const cleanAns = ans.replace(/\s*\(.*?\)/g, "").trim();
-          API.translate(cleanAns).then((tr) => {
-            const info = tr && (tr.exact || (tr.segments || [])[0]);
-            if (!info || !fb.isConnected) return;
-            const gloss = info.vi && info.vi !== "—" ? info.vi.split(/[;；]/)[0].trim() : "";
-            const py = info.pinyin ? ` (${info.pinyin})` : "";
-            const extra = isZh ? `${py}` : `${py}${gloss ? ` — ${gloss}` : ""}`;
-            fb.textContent = (ok ? `✓ ${ans}${extra}` : `✕ ${isZh ? `正确答案：${ans}${extra}` : `Đáp án đúng: ${ans}${extra}`}`);
-          }).catch(() => {});
+          fb.className = `wb-lx2-fb exp-detail-box ${ok ? "is-ok" : "is-bad"}`;
+          const renderLx = (ex) => {
+            const gMap = (ex && ex.lx2_gloss) || {};
+            const aI = gMap[ans] || {};
+            const pI = gMap[val] || {};
+            const fmt = (w, info) => `“${Components.esc(w)}”${info.py ? ` (${Components.esc(info.py)})` : ""}${!isZh && info.vi ? ` — ${Components.esc(info.vi)}` : ""}`;
+            fb.innerHTML = ok
+              ? `<div><strong>✓ ${isZh ? `正确：${fmt(ans, aI)}` : `Chính xác: ${fmt(ans, aI)}`}</strong></div>`
+              : `<div><strong>✕ ${isZh ? `你选了 ${fmt(val, pI)}，不符合本句语境。` : `Bạn chọn ${fmt(val, pI)} — chưa hợp ngữ nghĩa / ngữ pháp của câu này.`}</strong></div>
+                 <div class="exp-sub"><strong>✓ ${isZh ? "应填：" : "Đáp án đúng: "}</strong>${fmt(ans, aI)}</div>`;
+          };
+          renderLx(this._expCache);
+          if (!this._expCache) this.loadExplanations().then((ex) => { if (ex && fb.isConnected) renderLx(ex); });
         }
       };
       const savedLx = ProgressStore.get("lx2", rKey, null);
@@ -3817,20 +3913,34 @@ const HSK4Views = {
     container.querySelectorAll("[data-cmp-row]").forEach((row) => {
       const valid = (row.dataset.valid || "").split("|").filter(Boolean);
       const fb = row.querySelector(".wb-cmp-fb");
-      const rKey = `${unitNo}-${row.dataset.cmpRow}`;
+      const rIdx = row.dataset.cmpRow;
+      const rKey = `${unitNo}-${rIdx}`;
+      const updateCmpBadge = () => {
+        const total = container.querySelectorAll("[data-cmp-row]").length;
+        const done = ProgressStore.countPrefix("cmp", `${unitNo}-`);
+        const b = document.getElementById(`cmp-prog-${unitNo}`);
+        if (b) { b.textContent = `${done}/${total}`; b.classList.toggle("is-ready", done >= total && total > 0); }
+      };
       const paintCmp = (val, silent = false) => {
         const ok = valid.includes(val);
         row.querySelectorAll("[data-cmp-pick]").forEach((b) => {
           b.classList.remove("is-right", "is-wrong");
-          if (b.dataset.cmpPick === val) b.classList.add(ok ? "is-right" : "is-wrong");
+          if (valid.includes(b.dataset.cmpPick)) b.classList.add("is-right");
+          else if (b.dataset.cmpPick === val && !ok) b.classList.add("is-wrong");
         });
         if (!silent) AudioEngine.chime(ok ? "ok" : "retry");
         if (fb) {
-          fb.style.color = ok ? "var(--sage)" : "#8A2C3C";
-          const head = ok
-            ? `✓ ${isZh ? `正确（可填：${valid.join(" / ")}）` : `Đúng! (Đáp án SGK: ${valid.join(" / ")})`}`
-            : `✕ ${isZh ? `请填：${valid.join(" / ")}` : `Chưa đúng — đáp án SGK: ${valid.join(" / ")}`}`;
-          fb.textContent = cmpTip ? `${head} — ${cmpTip}` : head;
+          fb.className = `wb-cmp-fb exp-detail-box ${ok ? "is-ok" : "is-bad"}`;
+          const renderCmp = (ex) => {
+            const specific = ex && ex.cmp && ex.cmp[rKey] ? (isZh ? ex.cmp[rKey].zh : ex.cmp[rKey].vi) : cmpTip;
+            fb.innerHTML = ok
+              ? `<div><strong>✓ ${isZh ? `正确（可填：${valid.join(" / ")}）` : `Chính xác! (Đáp án SGK: ${valid.join(" / ")})`}</strong></div>
+                 ${specific ? `<div class="exp-sub">${Components.esc(specific)}</div>` : ""}`
+              : `<div><strong>✕ ${isZh ? `你选了“${Components.esc(val)}” — 此处应填“${valid.join(" / ")}”。` : `Bạn chọn “${Components.esc(val)}” — chưa phù hợp ở câu này! Đáp án đúng: “${valid.join(" / ")}”.`}</strong></div>
+                 ${specific ? `<div class="exp-sub"><strong>${isZh ? "具体原因：" : "Giải thích cụ thể: "}</strong>${Components.esc(specific)}</div>` : ""}`;
+          };
+          renderCmp(this._expCache);
+          if (!this._expCache) this.loadExplanations().then((ex) => { if (ex && fb.isConnected) renderCmp(ex); });
         }
       };
       const savedCmp = ProgressStore.get("cmp", rKey, null);
@@ -3840,32 +3950,48 @@ const HSK4Views = {
           const val = btn.dataset.cmpPick;
           ProgressStore.set("cmp", rKey, val);
           paintCmp(val, false);
+          updateCmpBadge();
         });
       });
+    });
+
+    container.querySelector('[data-reset-drill="cmp"]')?.addEventListener("click", () => {
+      ProgressStore.clearPrefix("cmp", `${unitNo}-`);
+      this.renderOfficialTextbookDrills(container, txObj, unitNo);
     });
 
     container.querySelectorAll("[data-ext-row]").forEach((row) => {
       const ans = row.dataset.ans;
       const fb = row.querySelector(".wb-ext-fb");
       const rKey = `${unitNo}-${row.dataset.extRow}`;
+      const updateExtBadge = () => {
+        const total = container.querySelectorAll("[data-ext-row]").length;
+        const done = ProgressStore.countPrefix("ext", `${unitNo}-`);
+        const b = document.getElementById(`ext-prog-${unitNo}`);
+        if (b) { b.textContent = `${done}/${total}`; b.classList.toggle("is-ready", done >= total && total > 0); }
+      };
       const paintExt = (val, silent = false) => {
         const ok = val === ans;
         row.querySelectorAll("[data-ext-pick]").forEach((b) => {
           b.classList.remove("is-right", "is-wrong");
-          if (b.dataset.extPick === val) b.classList.add(ok ? "is-right" : "is-wrong");
+          if (b.dataset.extPick === ans) b.classList.add("is-right");
+          else if (b.dataset.extPick === val && !ok) b.classList.add("is-wrong");
         });
         if (!silent) AudioEngine.chime(ok ? "ok" : "retry");
         if (fb) {
-          fb.style.color = ok ? "var(--sage)" : "#8A2C3C";
-          fb.textContent = ok ? `✓ ${ans}` : `✕ ${isZh ? `正确答案：${ans}` : `Đáp án đúng: ${ans}`}`;
-          API.translate(ans).then((tr) => {
-            const info = tr && (tr.exact || (tr.segments || [])[0]);
-            if (!info || !fb.isConnected) return;
-            const gloss = info.vi && info.vi !== "—" ? info.vi.split(/[;；]/)[0].trim() : "";
-            const py = info.pinyin ? ` (${info.pinyin})` : "";
-            const extra = isZh ? `${py}` : `${py}${gloss ? ` — ${gloss}` : ""}`;
-            fb.textContent = ok ? `✓ ${ans}${extra}` : `✕ ${isZh ? `正确答案：${ans}${extra}` : `Đáp án đúng: ${ans}${extra}`}`;
-          }).catch(() => {});
+          fb.className = `wb-ext-fb exp-detail-box ${ok ? "is-ok" : "is-bad"}`;
+          const renderExt = (ex) => {
+            const gMap = (ex && ex.ext_gloss) || {};
+            const aI = gMap[ans] || {};
+            const pI = gMap[val] || {};
+            const fmt = (w, info) => `“${Components.esc(w)}”${info.py ? ` (${Components.esc(info.py)})` : ""}${!isZh && info.vi ? ` — ${Components.esc(info.vi)}` : ""}`;
+            fb.innerHTML = ok
+              ? `<div><strong>✓ ${isZh ? `正确：${fmt(ans, aI)}` : `Chính xác: ${fmt(ans, aI)}`}</strong></div>`
+              : `<div><strong>✕ ${isZh ? `你选了 ${fmt(val, pI)}，词义与空缺处不符。` : `Bạn chọn ${fmt(val, pI)} — khác nghĩa với chỗ trống cần điền.`}</strong></div>
+                 <div class="exp-sub"><strong>✓ ${isZh ? "应填：" : "Đáp án đúng: "}</strong>${fmt(ans, aI)}</div>`;
+          };
+          renderExt(this._expCache);
+          if (!this._expCache) this.loadExplanations().then((ex) => { if (ex && fb.isConnected) renderExt(ex); });
         }
       };
       const savedExt = ProgressStore.get("ext", rKey, null);
@@ -3875,8 +4001,14 @@ const HSK4Views = {
           const val = btn.dataset.extPick;
           ProgressStore.set("ext", rKey, val);
           paintExt(val, false);
+          updateExtBadge();
         });
       });
+    });
+
+    container.querySelector('[data-reset-drill="ext"]')?.addEventListener("click", () => {
+      ProgressStore.clearPrefix("ext", `${unitNo}-`);
+      this.renderOfficialTextbookDrills(container, txObj, unitNo);
     });
   },
 
@@ -4025,9 +4157,13 @@ const HSK4Views = {
       const paintR = (val, silent = false) => {
         const ok = val === ans;
         let ansLabel = "";
+        let pickedLabel = "";
         block.querySelectorAll("[data-wbr-pick]").forEach((b) => {
           b.classList.remove("is-right", "is-wrong", "picked");
-          if (b.dataset.wbrPick === val) b.classList.add(ok ? "is-right" : "is-wrong");
+          if (b.dataset.wbrPick === val) {
+            b.classList.add(ok ? "is-right" : "is-wrong");
+            pickedLabel = b.textContent.trim();
+          }
           if (b.dataset.wbrPick === ans) {
             b.classList.add("is-right");
             ansLabel = b.textContent.trim();
@@ -4035,22 +4171,40 @@ const HSK4Views = {
         });
         if (!silent) { AudioEngine.chime(ok ? "ok" : "retry"); CatStickers.pop(ok); }
         if (fb) {
-          fb.style.color = ok ? "var(--sage)" : "#8A2C3C";
-          fb.textContent = ok
-            ? `✓ ${isZh ? `回答正确（${ansLabel || ans}）` : `Chính xác! Đáp án: ${ansLabel || ans}`}`
-            : `✕ ${isZh ? `正确答案：${ansLabel || ans}` : `Chưa đúng — đáp án sách BT: ${ansLabel || ans}`}`;
-          // Enrich explanation with pinyin + Vietnamese meaning for word-choice questions
-          const zhAns = (ansLabel || "").replace(/^[A-F]\s*/, "").trim();
-          if (zhAns && /[\u4e00-\u9fff]/.test(zhAns) && zhAns.length <= 14) {
-            API.translate(zhAns).then((tr) => {
-              const py = tr && tr.phrase_pinyin ? ` (${tr.phrase_pinyin})` : "";
-              const vi = !isZh && tr && tr.phrase_vi ? ` — ${tr.phrase_vi}` : "";
-              if (!fb.isConnected || (!py && !vi)) return;
-              fb.textContent = ok
-                ? `✓ ${isZh ? `回答正确：${ansLabel}${py}` : `Chính xác! ${ansLabel}${py}${vi}`}`
-                : `✕ ${isZh ? `正确答案：${ansLabel}${py}` : `Chưa đúng — Đáp án đúng: ${ansLabel}${py}${vi}`}`;
-            }).catch(() => {});
-          }
+          fb.className = `wb-r-fb exp-detail-box ${ok ? "is-ok" : "is-bad"}`;
+          const renderR = (ex) => {
+            const info = (ex && ex.wbr && ex.wbr[qKey]) || null;
+            const gMap = (ex && ex.wbr_gloss) || {};
+            if (info && info.type === "fill") {
+              const pWord = (pickedLabel || "").replace(/^[A-F]\s*/, "").trim();
+              const aWord = info.ans_word || (ansLabel || "").replace(/^[A-F]\s*/, "").trim();
+              const pInfo = gMap[pWord] || {};
+              const aInfo = gMap[aWord] || info;
+              const fmt = (lbl, w, inf) => `${Components.esc(lbl || w)}${inf.py ? ` (${Components.esc(inf.py)})` : ""}${!isZh && inf.vi ? ` — ${Components.esc(inf.vi)}` : ""}`;
+              fb.innerHTML = ok
+                ? `<div><strong>✓ ${isZh ? `回答正确：${fmt(ansLabel, aWord, aInfo)}` : `Chính xác: ${fmt(ansLabel, aWord, aInfo)}`}</strong></div>`
+                : `<div><strong>✕ ${isZh ? `你选了 ${fmt(pickedLabel, pWord, pInfo)}，词义或搭配不符合本题。` : `Bạn chọn ${fmt(pickedLabel, pWord, pInfo)} — chưa phù hợp ngữ cảnh / từ loại ở chỗ trống này.`}</strong></div>
+                   <div class="exp-sub"><strong>✓ ${isZh ? "正确答案：" : "Đáp án đúng: "}</strong>${fmt(ansLabel, aWord, aInfo)}</div>`;
+            } else if (info && info.type === "order") {
+              fb.innerHTML = ok
+                ? `<div><strong>✓ ${isZh ? `顺序正确：${Components.esc(info.order)}` : `Đúng thứ tự: ${Components.esc(info.order)}`}</strong></div>`
+                : `<div><strong>✕ ${isZh ? `你选了 ${Components.esc(val)} — 正确顺序为 ${Components.esc(info.order)}。` : `Bạn chọn ${Components.esc(val)} — chưa logic. Thứ tự đúng: ${Components.esc(info.order)}.`}</strong></div>
+                   ${info.first_zh ? `<div class="exp-sub">${isZh ? `首句引出：“${Components.esc(info.first_zh)}”` : `Câu mở đầu: “${Components.esc(info.first_zh)}”`}</div>` : ""}`;
+            } else if (info && info.type === "mcq") {
+              fb.innerHTML = ok
+                ? `<div><strong>✓ ${isZh ? `回答正确：${Components.esc(ansLabel || ans)}` : `Chính xác: ${Components.esc(ansLabel || ans)}`}</strong></div>
+                   ${info.clue_zh ? `<div class="exp-sub">${isZh ? `原文依据：“${Components.esc(info.clue_zh)}”` : `<strong>Dẫn chứng đoạn văn:</strong> “${Components.esc(info.clue_zh)}”`}</div>` : ""}`
+                : `<div><strong>✕ ${isZh ? `你选了“${Components.esc(pickedLabel)}” — 与短文信息不符。` : `Bạn chọn “${Components.esc(pickedLabel)}” — chưa khớp ý trong đoạn văn.`}</strong></div>
+                   <div class="exp-sub"><strong>✓ ${isZh ? "正确答案：" : "Đáp án đúng: "}</strong>${Components.esc(ansLabel || ans)}</div>
+                   ${info.clue_zh ? `<div class="exp-sub">${isZh ? `原文依据：“${Components.esc(info.clue_zh)}”` : `<strong>Dẫn chứng gốc:</strong> “${Components.esc(info.clue_zh)}”`}</div>` : ""}`;
+            } else {
+              fb.innerHTML = ok
+                ? `<div><strong>✓ ${Components.esc(ansLabel || ans)}</strong></div>`
+                : `<div><strong>✕ ${isZh ? `你选了 ${Components.esc(val)}，正确答案：${Components.esc(ansLabel || ans)}` : `Bạn chọn ${Components.esc(val)} — Đáp án đúng: ${Components.esc(ansLabel || ans)}`}</strong></div>`;
+            }
+          };
+          renderR(this._expCache);
+          if (!this._expCache) this.loadExplanations().then((ex) => { if (ex && fb.isConnected) renderR(ex); });
         }
       };
       const savedR = ProgressStore.get("wbr", qKey, null);
@@ -4061,7 +4215,7 @@ const HSK4Views = {
           ProgressStore.set("wbr", qKey, val);
           paintR(val, false);
           const ok = val === ans;
-          API.logSkillAttempt({ skill: "reading", score: ok ? 100 : 40, is_correct: ok }).catch(() => {});
+          API.logSkillAttempt({ skill: "reading", item_id: `wbr-${qKey}`, score: ok ? 100 : 40, is_correct: ok }).catch(() => {});
         });
       });
     });
@@ -4155,13 +4309,15 @@ const HSK4Views = {
       </div>
     `;
 
-    // Wire Q44–48 word ordering (auto-saved per item)
+    // Wire Q44–48 word ordering (auto-saved tokens + checked result per item)
     stage.querySelectorAll("[data-wbw-order]").forEach((block) => {
       const qKey = block.dataset.wbwOrder;
       const targetClean = (block.dataset.ans || "").replace(/[。？！，、,.?!\s]/g, "");
       const box = block.querySelector("[data-ans-box]");
       const fb = block.querySelector(".wb-w-fb");
-      let picked = ProgressStore.get("wbw_order", qKey, []) || [];
+      const rawSaved = ProgressStore.get("wbw_order", qKey, null);
+      let picked = Array.isArray(rawSaved) ? rawSaved : ((rawSaved && rawSaved.picked) || []);
+      let wasChecked = !Array.isArray(rawSaved) && !!(rawSaved && rawSaved.checked);
 
       const renderPicked = () => {
         if (!picked.length) {
@@ -4172,39 +4328,48 @@ const HSK4Views = {
         const usedIdx = new Set(picked.map((p) => String(p.idx)));
         block.querySelectorAll("[data-tok-idx]").forEach((b) => { b.disabled = usedIdx.has(String(b.dataset.tokIdx)); });
       };
+      const showCheck = (silent = false) => {
+        const userStr = picked.map((p) => p.tok).join("").replace(/[。？！，、,.?!\s]/g, "");
+        const ok = userStr === targetClean;
+        if (!silent) { AudioEngine.chime(ok ? "ok" : "retry"); CatStickers.pop(ok); }
+        if (fb) {
+          fb.className = `wb-w-fb exp-detail-box ${ok ? "is-ok" : "is-bad"}`;
+          fb.innerHTML = ok
+            ? `<div><strong>✓ ${isZh ? "语序完全正确：" : "Chính xác! Câu chuẩn: "}${Components.esc(block.dataset.ans)}</strong></div>`
+            : `<div><strong>✕ ${isZh ? `你排的是：“${Components.esc(picked.map((p) => p.tok).join(""))}” — 语序有误。` : `Bạn xếp: “${Components.esc(picked.map((p) => p.tok).join(""))}” — chưa đúng trật tự tiếng Trung.`}</strong></div>
+               <div class="exp-sub"><strong>✓ ${isZh ? "正确语序：" : "Câu chuẩn: "}</strong>${Components.esc(block.dataset.ans)}</div>`;
+        }
+        return ok;
+      };
       renderPicked();
+      if (wasChecked && picked.length) showCheck(true);
 
       block.querySelectorAll("[data-tok-idx]").forEach((btn) => {
         btn.addEventListener("click", () => {
           picked.push({ idx: btn.dataset.tokIdx, tok: btn.dataset.tok });
-          ProgressStore.set("wbw_order", qKey, picked);
+          wasChecked = false;
+          ProgressStore.set("wbw_order", qKey, { picked, checked: false, ok: false });
           renderPicked();
         });
       });
 
       block.querySelector("[data-wbw-reset]")?.addEventListener("click", () => {
         picked = [];
+        wasChecked = false;
         ProgressStore.del("wbw_order", qKey);
-        if (fb) fb.textContent = "";
+        if (fb) { fb.innerHTML = ""; fb.className = "wb-w-fb"; }
         renderPicked();
       });
 
       block.querySelector("[data-wbw-check]")?.addEventListener("click", () => {
-        const userStr = picked.map((p) => p.tok).join("").replace(/[。？！，、,.?!\s]/g, "");
-        const ok = userStr === targetClean;
-        AudioEngine.chime(ok ? "ok" : "retry");
-        CatStickers.pop(ok);
-        if (fb) {
-          fb.style.color = ok ? "var(--sage)" : "#8A2C3C";
-          fb.textContent = ok
-            ? `✓ ${block.dataset.ans}`
-            : `✕ ${isZh ? `正确语序：${block.dataset.ans}` : `Chưa đúng — câu chuẩn: ${block.dataset.ans}`}`;
-        }
-        API.logSkillAttempt({ skill: "writing", score: ok ? 100 : 40, is_correct: ok }).catch(() => {});
+        wasChecked = true;
+        const ok = showCheck(false);
+        ProgressStore.set("wbw_order", qKey, { picked, checked: true, ok });
+        API.logSkillAttempt({ skill: "writing", item_id: `wbw-${qKey}`, score: ok ? 100 : 40, is_correct: ok }).catch(() => {});
       });
     });
 
-    // Wire Q49–50 picture sentence builder (auto-saved draft per item)
+    // Wire Q49–50 picture sentence builder (auto-saved draft + checked state + IME flush)
     stage.querySelectorAll("[data-wbw-pic]").forEach((card) => {
       const qKey = card.dataset.wbwPic;
       const kw = card.dataset.kw || "";
@@ -4212,26 +4377,41 @@ const HSK4Views = {
       const fb = card.querySelector(".wb-p-fb");
       const sampleEl = card.querySelector(".wb-pic-sample");
 
-      const savedPic = ProgressStore.get("wbw_pic", qKey, "");
-      if (savedPic && input) input.value = savedPic;
-      input?.addEventListener("input", () => {
-        if (input.value) ProgressStore.set("wbw_pic", qKey, input.value);
+      const rawPic = ProgressStore.get("wbw_pic", qKey, null);
+      const picState = typeof rawPic === "string" ? { text: rawPic, checked: false, ok: false } : (rawPic || { text: "", checked: false, ok: false });
+      if (picState.text && input) input.value = picState.text;
+
+      const renderPicCheck = (val, silent = false) => {
+        const hasKw = val.includes(kw);
+        const longEnough = val.replace(/[^\u4e00-\u9fff]/g, "").length >= 4;
+        const ok = hasKw && longEnough;
+        if (sampleEl) sampleEl.style.display = "block";
+        if (!silent) { AudioEngine.chime(ok ? "ok" : "retry"); if (ok) CatStickers.pop(true); }
+        if (fb) {
+          fb.className = `wb-p-fb exp-detail-box ${ok ? "is-ok" : "is-bad"}`;
+          fb.innerHTML = ok
+            ? `<div><strong>✓ ${isZh ? "包含关键词，句子完整！" : `Đạt yêu cầu (đã dùng từ “${Components.esc(kw)}” và đủ ≥4 chữ Hán)!`}</strong></div>`
+            : `<div><strong>✕ ${!hasKw ? (isZh ? `缺少关键词“${Components.esc(kw)}”。` : `Thiếu từ khóa bắt buộc “${Components.esc(kw)}”.`) : (isZh ? "句子太短（至少 4 个汉字）。" : "Câu còn quá ngắn (cần ≥4 chữ Hán hoàn chỉnh).")}</strong></div>`;
+        }
+        return ok;
+      };
+      if (picState.checked && picState.text) renderPicCheck(picState.text.trim(), true);
+
+      const savePicDraft = () => {
+        const txt = input ? input.value : "";
+        picState.text = txt;
+        if (txt || picState.checked) ProgressStore.set("wbw_pic", qKey, { ...picState });
         else ProgressStore.del("wbw_pic", qKey);
-      });
+      };
+      ["input", "compositionend", "change", "blur"].forEach((ev) => input?.addEventListener(ev, savePicDraft));
 
       card.querySelector("[data-pic-check]")?.addEventListener("click", () => {
         const val = (input.value || "").trim();
-        const hasKw = val.includes(kw);
-        const longEnough = val.replace(/[^\u4e00-\u9fff]/g, "").length >= 4;
-        if (sampleEl) sampleEl.style.display = "block";
-        if (hasKw && longEnough) {
-          AudioEngine.chime("ok");
-          CatStickers.pop(true);
-          if (fb) { fb.style.color = "var(--sage)"; fb.textContent = isZh ? "✓ 包含关键词，句子完整！" : `✓ Đạt yêu cầu (có chứa “${kw}”)!`; }
-        } else {
-          AudioEngine.chime("retry");
-          if (fb) { fb.style.color = "#8A2C3C"; fb.textContent = isZh ? `请确保句子完整并包含“${kw}”` : `Hãy nhập câu hoàn chỉnh (≥4 chữ Hán) có từ “${kw}”`; }
-        }
+        picState.text = input.value || "";
+        picState.checked = true;
+        picState.ok = renderPicCheck(val, false);
+        ProgressStore.set("wbw_pic", qKey, { ...picState });
+        API.logSkillAttempt({ skill: "writing", item_id: `wbwp-${qKey}`, score: picState.ok ? 100 : 40, is_correct: picState.ok }).catch(() => {});
       });
     });
   },
@@ -4426,11 +4606,24 @@ const HSK4Views = {
     renderCharPad();
   },
 
+  _expCache: null,
+  async loadExplanations() {
+    if (this._expCache) return this._expCache;
+    try {
+      const res = await fetch("/static/data/explanations.json?v=40");
+      if (!res.ok) return null;
+      this._expCache = await res.json();
+      return this._expCache;
+    } catch (_) {
+      return null;
+    }
+  },
+
   _cbCache: null,
   async loadCharBreakdowns() {
     if (this._cbCache) return this._cbCache;
     try {
-      const res = await fetch("/static/data/char_breakdowns.json?v=39");
+      const res = await fetch("/static/data/char_breakdowns.json?v=40");
       if (!res.ok) return null;
       this._cbCache = await res.json();
       return this._cbCache;

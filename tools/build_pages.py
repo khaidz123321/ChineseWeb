@@ -52,7 +52,7 @@ def build_pages():
     )
     html = html.replace(
         '<script src="./static/js/api.js',
-        '<script src="./static/js/static_adapter.js?v=39"></script>\n  <script src="./static/js/api.js',
+        '<script src="./static/js/static_adapter.js?v=40"></script>\n  <script src="./static/js/api.js',
     )
     with open(os.path.join(DIST_DIR, "index.html"), "w", encoding="utf-8") as f:
         f.write(html)
@@ -175,6 +175,7 @@ def build_pages():
     assert len(hsk4_vocab) >= 3300
     assert os.path.exists(os.path.join(DIST_DIR, "static", "data", "strokes.json"))
     assert os.path.exists(os.path.join(DIST_DIR, "static", "data", "char_breakdowns.json"))
+    assert os.path.exists(os.path.join(DIST_DIR, "static", "data", "explanations.json"))
     assert os.path.exists(os.path.join(DIST_DIR, "static", "img", "units", "u1_love.jpg"))
     assert os.path.exists(os.path.join(DIST_DIR, "static", "img", "memes", "meme_victory.jpg"))
     assert os.path.exists(os.path.join(DIST_DIR, "static", "img", "stickers", "cat_high.png"))
