@@ -764,7 +764,7 @@ def build():
         if vi_re.search(d.get("combine_zh", "")):
             bad_zh.append((w, "combine_zh", d["combine_zh"]))
     assert not bad_zh, f"Vietnamese leaked into ZH fields: {bad_zh[:5]}"
-    assert len(words_out) == 315 and len(chars_out) == 436
+    assert len(words_out) == 313 and len(chars_out) == 428
     ex_cov = sum(1 for d in words_out.values() if d.get("examples"))
     print(f"Pure-ZH: 0 leaks. Example sentences coverage: {ex_cov}/315.")
     print("Sample 法律:", json.dumps(words_out["法律"], ensure_ascii=False, indent=2))

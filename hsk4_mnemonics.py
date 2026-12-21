@@ -1602,6 +1602,46 @@ CORE_MNEMONICS = {
         "vi": "Lời giải khớp khít (答) ghi rõ trên bàn làm việc (案) → đáp án (标准答案 = đáp án chuẩn).",
         "zh": "答：解答；案：定案，问题的标准解答。",
     },
+    "约会": {
+        "radicals": "约 = 纟(sợi dây buộc hẹn) + 勺(môi múc) · 会 = 人 + 云(gặp gỡ)",
+        "vi": "Buộc sợi chỉ đỏ hẹn ước (约) rồi cùng tụ họp gặp mặt (会) → hẹn hò, cuộc hẹn.",
+        "zh": "约：约定时间；会：相聚见面，指按约定见面或恋爱约会。",
+    },
+    "百分之": {
+        "radicals": "百(một trăm) · 分(chia phần) · 之(của)",
+        "vi": "Một trăm (百) chia đều thành từng phần (分) của nó (之) → phần trăm (%).",
+        "zh": "以一百为分母表示比例，后接具体数字（如：百分之五十 = 50%）。",
+    },
+    "篇": {
+        "radicals": "篇 = 竹(thẻ tre xưa) + 扁(bản phẳng)",
+        "vi": "Các thẻ tre (竹) xếp gọn thành từng trang phẳng (扁) → bài văn, thiên (lượng từ cho bài viết).",
+        "zh": "竹：古人刻字竹简；扁：册页，量词，用于文章、报道等。",
+    },
+    "当时": {
+        "radicals": "当(đúng lúc) · 时 = 日 + 寸(thời khắc)",
+        "vi": "Đúng ngay khoảnh khắc mặt trời (日) điểm đúng tấc thời gian (寸) đó → lúc ấy, khi đó.",
+        "zh": "当：恰逢；时：时候，指过去某件事情发生的那一刻。",
+    },
+    "可是": {
+        "radicals": "可(có thể/chuyển ý) · 是(vậy mà là)",
+        "vi": "Tưởng thế nhưng mà (可) thực tế lại là (是) chiều ngược lại → nhưng, tuy nhiên.",
+        "zh": "转折连词，用于口语和书面语，表示前后意思相反或相对。",
+    },
+    "正确": {
+        "radicals": "正(ngay thẳng) · 确 = 石(vững như đá) + 角",
+        "vi": "Vừa ngay thẳng không lệch (正) lại chắc chắn vững như đá (确) → chính xác, đúng đắn.",
+        "zh": "正：不偏不斜；确：确凿稳固，符合事实或标准。",
+    },
+    "理想": {
+        "radicals": "理 = 王 + 里(đạo lý mạch lạc) · 想 = 相 + 心(suy nghĩ)",
+        "vi": "Viên ngọc (王) soi rõ quy luật từng dặm đường (里) cùng trái tim hướng tới (想) → lý tưởng, ước mơ.",
+        "zh": "理：道理规律；想：心之所向，对未来美好事物的想象与追求。",
+    },
+    "等": {
+        "radicals": "等 = 竹(thẻ tre) + 寺(nơi giữ phép tắc)",
+        "vi": "Cầm thẻ tre (竹) ngay ngắn đứng trước cổng chùa/công đường (寺) → đợi chờ; liệt kê: vân vân.",
+        "zh": "本指整齐竹简，引申为等待、等同或列举未尽（例：水果、零食等）。",
+    },
 }
 
 

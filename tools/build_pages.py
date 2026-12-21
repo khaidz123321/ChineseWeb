@@ -52,7 +52,7 @@ def build_pages():
     )
     html = html.replace(
         '<script src="./static/js/api.js',
-        '<script src="./static/js/static_adapter.js?v=41"></script>\n  <script src="./static/js/api.js',
+        '<script src="./static/js/static_adapter.js?v=42"></script>\n  <script src="./static/js/api.js',
     )
     with open(os.path.join(DIST_DIR, "index.html"), "w", encoding="utf-8") as f:
         f.write(html)
@@ -163,8 +163,8 @@ def build_pages():
         assert u_detail["texts"].get("tb_compare"), f"Unit {uno_str} missing tb_compare"
         assert u_detail["texts"].get("tb_extension"), f"Unit {uno_str} missing tb_extension"
         assert len(u_detail["grammar"]) == 5, f"Unit {uno_str} expected 5 grammar points"
-    assert sum(1 for v in hsk4_vocab if v["is_core"] == 1) == 315, "Expected EXACTLY 315 core vocab rows"
-    assert sum(1 for v in hsk4_vocab if v["is_core"] == 1 and v["mnemonic_vi"]) == 315, "Expected 315/315 core mnemonics"
+    assert sum(1 for v in hsk4_vocab if v["is_core"] == 1) == 313, "Expected EXACTLY 313 core vocab rows"
+    assert sum(1 for v in hsk4_vocab if v["is_core"] == 1 and v["mnemonic_vi"]) == 313, "Expected 313/313 core mnemonics"
     from hsk4_grammar_full import TEXTBOOK_CORE_VOCAB
     for uno_str, u_detail in units.items():
         uno_i = int(uno_str)

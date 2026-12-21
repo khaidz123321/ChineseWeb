@@ -449,4 +449,8 @@ CHAR_STORIES = {
     "麻": ("Hai cây gai (林) phơi dưới mái hiên rộng (广) rối sợi → cây gai; tê, phiền phức.", "乱麻难理让人费心 → 麻烦。"),
     "默": ("Con chó (犬) nằm lặng yên trong bóng tối đen (黑) không sủa → yên lặng, hài hước.", "静伏暗处悄无声息 → 幽默、沉默。"),
     "龄": ("Số lượng hàm răng (齿) tăng dần theo mệnh lệnh thời gian (令) → tuổi tác.", "看牙齿生长测算岁数 → 年龄。"),
+    "约": ("Sợi dây tơ mềm (纟) buộc gọn quanh chiếc muỗng nhỏ (勺) giữ chặt giao ước → hẹn ước, khoảng chừng.", "以丝绳（纟）系物定约 → 约会、大约。"),
+    "篇": ("Những mảnh thẻ tre (竹) xâu lại ngay ngắn thành bản phẳng (扁) → bài viết, chương sách.", "竹简编排成册（扁）→ 一篇文章。"),
+    "想": ("Đôi mắt nhìn kỹ cái cây (相 = 木 + 目) rồi ghi khắc vào trong trái tim (心) → suy nghĩ, nhớ, ước mơ.", "心中浮现眼前景象（相）→ 理想、想念。"),
+    "上": ("Một nét ngắn trỏ thẳng lên phía trên vạch ngang làm mốc → ở trên, đi lên.", "横线之上立短画指示方位 → 上班、上面。"),
 }

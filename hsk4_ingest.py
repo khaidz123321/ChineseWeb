@@ -524,7 +524,7 @@ EXTRA_SOURCES = [
         "Giáo trình chuẩn HSK 4 – Tập 1 (《HSK标准教程 4上》 · Đầy đủ 10 bài)",
         "Bám sát 100% cấu trúc & mạch kiến thức giáo trình chuẩn HSK 4 Tập 1",
         TEXTBOOK_URL,
-        "Trọn bộ 10 bài (Bài 1–10): Khởi động (热身), đủ 50 Bài khóa (课文一~五) kèm câu hỏi đọc hiểu, ~330 Từ mới bài học (生词), 50 Chú thích ngữ pháp & Phân biệt từ cận nghĩa (注释 & 比一比 + 练一练), 40 nhóm Từ ghép cố định (词语搭配) và 10 bài Văn hóa (文化).",
+        "Trọn bộ 10 bài (Bài 1–10): Khởi động (热身), đủ 50 Bài khóa (课文一~五) kèm câu hỏi đọc hiểu, 313 Từ mới chuẩn sách giáo khoa (生词), 50 Chú thích ngữ pháp & Phân biệt từ cận nghĩa (注释 & 比一比 + 练一练), 40 nhóm Từ ghép cố định (词语搭配) và 10 bài Văn hóa (文化).",
     ),
     (
         "Complete HSK Vocabulary (drkameleon — HSK 2.0 & HSK 3.0 GF0025-2021)",
@@ -1323,7 +1323,8 @@ def ingest_hsk4_curriculum(db_path: str | None = None, force: bool = False) -> d
         if (1 <= h2 <= 4) or (1 <= h3 <= 4):
             filtered.append((item, h2, h3))
 
-    # Map official textbook lesson 生词 (TEXTBOOK_CORE_VOCAB) directly to their exact HSK 4A chapter (1..10) with is_core = 1
+    # Map ONLY official textbook lesson 生词 (TEXTBOOK_CORE_VOCAB) directly to their exact HSK 4A chapter (1..10) with is_core = 1.
+    # All other HSK 1–4 words stay unit_no = 0 (global vocab library) so lessons NEVER show off-book filler words!
     hsk4_unit_map = {}
     core_vocab_set = set()
     unit_title_by_no = {u["unit_no"]: u["title_vi"] for u in BOOK_UNITS_DATA}
@@ -1331,26 +1332,12 @@ def ingest_hsk4_curriculum(db_path: str | None = None, force: bool = False) -> d
         for w_hz in w_list:
             core_vocab_set.add(w_hz)
             hsk4_unit_map.setdefault(w_hz, (u_no, unit_title_by_no[u_no]))
-    for u in BOOK_UNITS_DATA:
-        for w_hz in u.get("seed_words", []):
-            hsk4_unit_map.setdefault(w_hz, (u["unit_no"], u["title_vi"]))
-
-    hsk4_items = sorted(
-        [(it, h2, h3) for (it, h2, h3) in filtered if h2 == 4 or (h2 == 0 and h3 == 4)],
-        key=lambda t: t[0].get("q") or 99999,
-    )
-    unassigned = [it["s"] for (it, _, _) in hsk4_items if it["s"] not in hsk4_unit_map]
-    chunk_size = max(1, (len(unassigned) + len(HSK4_UNITS) - 1) // len(HSK4_UNITS))
-    for idx, hz in enumerate(unassigned):
-        u_idx = min(len(HSK4_UNITS) - 1, idx // chunk_size)
-        u_no = HSK4_UNITS[u_idx][0]
-        hsk4_unit_map[hz] = (u_no, unit_title_by_no[u_no])
 
     inserted_vocab = 0
     seen_hanzi = set()
     cur = conn.cursor()
-    # Reset stale is_core flags from any prior ingestion so ONLY official TEXTBOOK_CORE_VOCAB (315 words) stays is_core = 1
-    cur.execute("UPDATE hsk_vocab SET is_core = 0")
+    # Reset stale is_core & unit_no flags from any prior ingestion so ONLY official TEXTBOOK_CORE_VOCAB stays attached to lessons 1..10
+    cur.execute("UPDATE hsk_vocab SET is_core = 0, unit_no = 0")
     for item, h2, h3 in filtered:
         hanzi = item["s"]
         seen_hanzi.add(hanzi)
@@ -1411,7 +1398,7 @@ def ingest_hsk4_curriculum(db_path: str | None = None, force: bool = False) -> d
     for hanzi, (e_py, e_tones, e_hv, e_vi, e_pos, e_rad) in EXTRA_TEXTBOOK_WORDS.items():
         if hanzi in seen_hanzi:
             continue
-        u_no, u_title = hsk4_unit_map.get(hanzi, (1, unit_title_by_no[1]))
+        u_no, u_title = hsk4_unit_map.get(hanzi, (0, "Nền tảng HSK 4"))
         hv_val = compose_han_viet(hanzi, xue_by_word.get(hanzi) or {}) or e_hv.upper()
         mn = CORE_MNEMONICS.get(hanzi) or {}
         cur.execute(

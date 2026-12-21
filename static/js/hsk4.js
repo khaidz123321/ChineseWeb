@@ -1733,9 +1733,8 @@ const HSK4Views = {
   renderUnitVocabTab(body, data) {
     const isZh = I18N.isZh();
     const coreWords = (data.vocab || []).filter((w) => w.is_core);
-    const extWords = (data.vocab || []).filter((w) => !w.is_core);
-    const sub = HSK4State.unitVocabSub || "core";
-    const shownWords = sub === "ext" ? extWords : coreWords.length ? coreWords : data.vocab;
+    const sub = HSK4State.unitVocabSub === "grammar" ? "grammar" : "core";
+    const shownWords = coreWords;
 
     const renderWordCards = (words) => `
       <div class="vocab-grid">
@@ -1782,13 +1781,6 @@ const HSK4Views = {
             <button type="button" class="reader-seg-btn ${sub === "grammar" ? "active" : ""}" data-uv-sub="grammar">
               ${isZh ? `注释与比一比 (${data.grammar.length})` : `Ngữ pháp & Phân biệt từ (${data.grammar.length})`}
             </button>
-            ${
-              extWords.length
-                ? `<button type="button" class="reader-seg-btn ${sub === "ext" ? "active" : ""}" data-uv-sub="ext">
-                     ${isZh ? `扩展词汇 (${extWords.length})` : `Từ mở rộng HSK 4 (${extWords.length})`}
-                   </button>`
-                : ""
-            }
           </div>
         </div>
 
@@ -4612,7 +4604,7 @@ const HSK4Views = {
   async loadCueCards() {
     if (this._cueCache) return this._cueCache;
     try {
-      const res = await fetch("/static/data/cue_cards.json?v=41");
+      const res = await fetch("/static/data/cue_cards.json?v=42");
       if (!res.ok) return null;
       this._cueCache = await res.json();
       return this._cueCache;
@@ -5052,7 +5044,7 @@ const HSK4Views = {
   async loadExplanations() {
     if (this._expCache) return this._expCache;
     try {
-      const res = await fetch("/static/data/explanations.json?v=41");
+      const res = await fetch("/static/data/explanations.json?v=42");
       if (!res.ok) return null;
       this._expCache = await res.json();
       return this._expCache;
@@ -5065,7 +5057,7 @@ const HSK4Views = {
   async loadCharBreakdowns() {
     if (this._cbCache) return this._cbCache;
     try {
-      const res = await fetch("/static/data/char_breakdowns.json?v=41");
+      const res = await fetch("/static/data/char_breakdowns.json?v=42");
       if (!res.ok) return null;
       this._cbCache = await res.json();
       return this._cbCache;

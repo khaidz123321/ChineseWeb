@@ -1694,10 +1694,13 @@ def api_book_unit_detail(unit_no: int):
         unit["practice"] = json.loads(unit.pop("practice_json") or "{}")
         unit["texts"] = json.loads(unit.pop("texts_json", None) or "{}")
 
+        from hsk4_grammar_full import TEXTBOOK_CORE_VOCAB
+        order_map = {hz: idx for idx, hz in enumerate(TEXTBOOK_CORE_VOCAB.get(unit_no, []))}
         vocab_rows = conn.execute(
-            "SELECT * FROM hsk_vocab WHERE unit_no = ? ORDER BY is_core DESC, CASE WHEN hsk2_level = 4 THEN 0 ELSE 1 END, frequency ASC LIMIT 75",
+            "SELECT * FROM hsk_vocab WHERE unit_no = ? AND is_core = 1",
             (unit_no,),
         ).fetchall()
+        vocab_rows = sorted(vocab_rows, key=lambda r: order_map.get(r["hanzi"], 999))
         srs_ids = {
             r["item_id"]
             for r in conn.execute(
