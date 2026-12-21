@@ -42,6 +42,13 @@ def build_pages():
     with open(hsk4_js_path, "w", encoding="utf-8") as f:
         f.write(hsk4_js.replace('"/static/data/', '"./static/data/').replace('"/static/img/', '"./static/img/'))
 
+    cat_js_path = os.path.join(DIST_DIR, "static", "js", "cat_pet.js")
+    if os.path.exists(cat_js_path):
+        with open(cat_js_path, encoding="utf-8") as f:
+            cat_js = f.read()
+        with open(cat_js_path, "w", encoding="utf-8") as f:
+            f.write(cat_js.replace('"/static/img/', '"./static/img/'))
+
     # 3. Create dist/index.html with static meta flag + relative ./static/ paths + static_adapter.js
     with open(os.path.join(BASE_DIR, "static", "index.html"), encoding="utf-8") as f:
         html = f.read()
@@ -52,7 +59,7 @@ def build_pages():
     )
     html = html.replace(
         '<script src="./static/js/api.js',
-        '<script src="./static/js/static_adapter.js?v=44"></script>\n  <script src="./static/js/api.js',
+        '<script src="./static/js/static_adapter.js?v=45"></script>\n  <script src="./static/js/api.js',
     )
     with open(os.path.join(DIST_DIR, "index.html"), "w", encoding="utf-8") as f:
         f.write(html)
@@ -178,6 +185,9 @@ def build_pages():
     assert os.path.exists(os.path.join(DIST_DIR, "static", "data", "explanations.json"))
     assert os.path.exists(os.path.join(DIST_DIR, "static", "data", "cue_cards.json"))
     assert os.path.exists(os.path.join(DIST_DIR, "static", "img", "units", "u1_love.jpg"))
+    assert os.path.exists(os.path.join(DIST_DIR, "static", "img", "cat", "white_cat_sheet.png"))
+    assert os.path.exists(os.path.join(DIST_DIR, "static", "img", "cat", "cat_house_open.png"))
+    assert os.path.exists(os.path.join(DIST_DIR, "static", "img", "cat", "cat_house_closed.png"))
     assert os.path.exists(os.path.join(DIST_DIR, "static", "img", "memes", "meme_victory.jpg"))
     assert os.path.exists(os.path.join(DIST_DIR, "static", "img", "stickers", "cat_high.png"))
 

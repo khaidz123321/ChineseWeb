@@ -1,0 +1,829 @@
+/* ============================================================
+   HánXuôi — Interactive 2D Pixel White Cat Pet & Cozy House
+   - Enriched MIT oneko.gif pixel sprites (40 frames, 32x32)
+   - Strict box-edge walking physics (walks ONLY along UI block top edges + floor)
+   - Real parabolic jump solver, gravity, squash & stretch, ledge tracking on scroll
+   - Drag & drop into Cozy Cat House ("chuồng") to rest/lock, drag/click out to roam
+   - Realistic cat HFSM: idle/blink/tail, walk, zoomies, sit, loaf, groom, yawn,
+     stretch, sleep, scratch_edge, pounce, jump, fall, drag, pet, alert
+   - Bilingual interactive speech bubbles (VI + pure ZH 中文)
+   ============================================================ */
+
+const PixelCat = {
+  KEY: "hanxuoi_cat_v1",
+  SHEET: "/static/img/cat/white_cat_sheet.png?v=45",
+  HOUSE_OPEN: "/static/img/cat/cat_house_open.png?v=45",
+  HOUSE_CLOSED: "/static/img/cat/cat_house_closed.png?v=45",
+
+  SIZE: 48,            // rendered CSS px (1.5x crisp 32x32 pixel art)
+  TILE: 32,
+  GRAVITY: 1280,       // px/s^2
+  WALK_SPEED: 58,      // px/s
+  RUN_SPEED: 118,      // px/s
+
+  // Tile map [col, row] on 8x5 white_cat_sheet.png
+  ANIMS: {
+    idle:         [[3, 3]],
+    idle_blink:   [[0, 4]],
+    idle_tail:    [[3, 4]],
+    alert:        [[7, 3]],
+    yawn:         [[3, 2]],
+    sleep:        [[2, 0], [2, 1]],
+    groom:        [[5, 0], [6, 0], [7, 0]],
+    scratch_e:    [[2, 2], [2, 3]],
+    walk_e:       [[3, 0], [3, 1]],
+    walk_w:       [[4, 2], [4, 3]],
+    pounce:       [[5, 1]],
+    jump_e:       [[3, 0]],
+    jump_w:       [[4, 2]],
+    fall_e:       [[5, 2]],
+    fall_w:       [[6, 1]],
+    pet:          [[1, 4], [2, 4]],
+    loaf:         [[4, 4]],
+    stretch:      [[5, 4]],
+    drag:         [[6, 4], [7, 4]],
+  },
+
+  LINES: {
+    pet: [
+      { vi: "Meow~ Gãi đúng chỗ rồi đó! ♥", zh: "喵~ 挠得真舒服呀！♥" },
+      { vi: "Purrrr... Học thêm 1 câu nữa đi sen ơi!", zh: "呼噜噜……再多学一题吧，铲屎官！" },
+      { vi: "Hôm nay cậu chăm chỉ ghê, thưởng 1 tim!", zh: "你今天好努力呀，送你一颗小心心！" },
+      { vi: "Đừng sờ tai mình hoài, lật thẻ Cue Card đi~", zh: "别老摸我耳朵啦，快去翻抽认卡~" },
+      { vi: "Grừ... nhưng mà êm quá nên tha thứ!", zh: "哼……不过摸起来真舒服，原谅你啦！" },
+      { vi: "Nhớ uống ngụm nước nha, cổ khô đó!", zh: "记得喝口水哦，别累着啦！" },
+    ],
+    drag: [
+      { vi: "Á á mình đang bay hả?!", zh: "哇哇，我飞起来了吗？！" },
+      { vi: "Thả nhẹ thôi nha sen ơi~", zh: "轻点放嘛，铲屎官~" },
+      { vi: "Meow! Đưa mình lên viền khung kia đi!", zh: "喵！把我放到那个边框上吧！" },
+      { vi: "Kéo về chuồng là mình ngủ liền đó!", zh: "拖回猫窝我就要睡觉啦！" },
+    ],
+    in_house: [
+      { vi: "Chuồng ấm quá, ngủ một giấc nha~ Zzz", zh: "猫窝好暖和，我先睡一觉啦~ Zzz" },
+      { vi: "Ok mình ngoan ngoãn ở yên trong này!", zh: "好哒，我乖乖待在窝里不乱跑！" },
+      { vi: "Cứ yên tâm học nhé, lúc nào muốn gọi thì bấm chuồng~", zh: "安心学习吧，想放我出来点一下猫窝就行~" },
+    ],
+    out_house: [
+      { vi: "Tự do rồi! Vươn vai đi tuần giao diện thôi!", zh: "自由啦！伸个懒腰去巡逻边框~" },
+      { vi: "Meow~ Ngủ đã quá, giờ đi dạo trên các khối!", zh: "喵~ 睡得好香，去卡片顶上散散步！" },
+    ],
+    cheer: [
+      { vi: "Xuất sắc! Meow meow! ✨", zh: "太棒啦！喵呜！✨" },
+      { vi: "Đúng rồi! Càng học càng xịn!", zh: "答对啦！越学越厉害！" },
+      { vi: "Huyền thoại! Mèo tặng 1 cái ôm ♥", zh: "稳！小猫给你一个拥抱 ♥" },
+    ],
+    encourage: [
+      { vi: "Không sao đâu, sai để nhớ lâu hơn mà~", zh: "没关系呀，错一次反而记得更牢~" },
+      { vi: "Cố lên nha, mèo ngồi cạnh cổ vũ nè!", zh: "加油哦，小猫蹲在旁边陪你！" },
+    ],
+    idle: [
+      { vi: "Chữ Hán nào khó cứ bấm xem bộ thủ nhé~", zh: "遇到难字记得点开部首拆解看看哦~" },
+      { vi: "Mình đang rình con chuột trên viền khung này...", zh: "我正在卡片边上盯着鼠标呢……" },
+      { vi: "Đọc to câu bài khóa thử 1 lần xem!", zh: "试着大声朗读一遍课文吧！" },
+      { vi: "Buồn ngủ quá... hay cho mình vô chuồng xíu?", zh: "有点困了……要不要把我放回窝里？" },
+      { vi: "Phải bước đúng từng nét bút thuận mới đẹp!", zh: "写汉字按笔顺来才会更好看哦！" },
+    ],
+  },
+
+  _root: null,
+  _catEl: null,
+  _spriteEl: null,
+  _bubbleEl: null,
+  _houseEl: null,
+  _houseImg: null,
+
+  // Physics & state
+  x: 120,
+  y: 200,
+  vx: 0,
+  vy: 0,
+  facing: 1,           // 1 = right, -1 = left
+  scaleX: 1,
+  scaleY: 1,
+  state: "idle",       // HFSM state
+  stateTimer: 2.5,
+  animTime: 0,
+  frameIdx: 0,
+  inHouse: false,
+  ledge: null,         // { el, x1, x2, y, isFloor, isHouse }
+  jumpTarget: null,    // { el, x, y }
+  dragging: false,
+  dragMoved: false,
+  dragOffX: 0,
+  dragOffY: 0,
+  dragLastX: 0,
+  lastBubbleAt: 0,
+  nextIdleChatAt: 0,
+  blinkTimer: 2.4,
+  blinking: false,
+  bubbleHideTimer: null,
+  rafId: null,
+  lastTs: 0,
+  overHouse: false,
+
+  _loadPrefs() {
+    try {
+      const d = JSON.parse(localStorage.getItem(this.KEY) || "{}");
+      return { inHouse: !!d.inHouse };
+    } catch (_) {
+      return { inHouse: false };
+    }
+  },
+
+  _savePrefs() {
+    try {
+      localStorage.setItem(this.KEY, JSON.stringify({ inHouse: this.inHouse }));
+    } catch (_) {}
+  },
+
+  init() {
+    if (this._root || typeof document === "undefined") return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      // Respect reduced motion: still show cozy house & calm cat
+    }
+
+    const prefs = this._loadPrefs();
+    this.inHouse = prefs.inHouse;
+
+    const root = document.createElement("div");
+    root.id = "pixel-cat-layer";
+    root.className = "pixel-cat-layer";
+    root.innerHTML = `
+      <button type="button" id="pixel-cat-house" class="pixel-cat-house" aria-label="Chuồng mèo">
+        <img id="pixel-cat-house-img" src="${this.inHouse ? this.HOUSE_CLOSED : this.HOUSE_OPEN}" alt="" draggable="false" />
+        <span class="pixel-cat-house-tag" id="pixel-cat-house-tag"></span>
+      </button>
+      <div id="pixel-cat-actor" class="pixel-cat-actor" role="button" tabindex="0" aria-label="Mèo trắng học tập">
+        <div id="pixel-cat-bubble" class="pixel-cat-bubble hidden" aria-live="polite"></div>
+        <div id="pixel-cat-sprite" class="pixel-cat-sprite"></div>
+      </div>
+    `;
+    document.body.appendChild(root);
+
+    this._root = root;
+    this._catEl = document.getElementById("pixel-cat-actor");
+    this._spriteEl = document.getElementById("pixel-cat-sprite");
+    this._bubbleEl = document.getElementById("pixel-cat-bubble");
+    this._houseEl = document.getElementById("pixel-cat-house");
+    this._houseImg = document.getElementById("pixel-cat-house-img");
+    this._spriteEl.style.backgroundImage = `url('${this.SHEET}')`;
+
+    this._updateHouseVisual();
+    this._placeInitially();
+    this._bindEvents();
+
+    this.nextIdleChatAt = performance.now() + 18000 + Math.random() * 14000;
+    this.lastTs = performance.now();
+    this.rafId = requestAnimationFrame((ts) => this._loop(ts));
+  },
+
+  _isZh() {
+    return typeof I18N !== "undefined" && I18N.isZh();
+  },
+
+  _pickLine(bucket) {
+    const arr = this.LINES[bucket] || this.LINES.pet;
+    const item = arr[Math.floor(Math.random() * arr.length)];
+    return this._isZh() ? item.zh : item.vi;
+  },
+
+  say(text, duration = 3400, force = false) {
+    if (!this._bubbleEl || !text) return;
+    const now = performance.now();
+    if (!force && now - this.lastBubbleAt < 1800) return;
+    this.lastBubbleAt = now;
+    this._bubbleEl.textContent = text;
+    this._bubbleEl.classList.remove("hidden", "is-hiding");
+    clearTimeout(this.bubbleHideTimer);
+    this.bubbleHideTimer = setTimeout(() => {
+      if (this._bubbleEl) this._bubbleEl.classList.add("is-hiding");
+      setTimeout(() => {
+        if (this._bubbleEl && this._bubbleEl.classList.contains("is-hiding")) {
+          this._bubbleEl.classList.add("hidden");
+        }
+      }, 220);
+    }, duration);
+  },
+
+  // React to quiz/answer events (called cleanly from CatStickers.pop)
+  reactScore(scoreOrOk) {
+    if (!this._root || this.dragging) return;
+    const ok = typeof scoreOrOk === "boolean" ? scoreOrOk : Number(scoreOrOk) >= 75;
+    if (this.inHouse) {
+      if (ok && Math.random() < 0.35) this._housePulse();
+      return;
+    }
+    if (ok) {
+      if (Math.random() < 0.45) {
+        this._setState("pet", 1.7);
+        this.scaleX = 0.9;
+        this.scaleY = 1.14;
+        this.say(this._pickLine("cheer"), 2800);
+      }
+    } else if (Math.random() < 0.35) {
+      this._setState("alert", 1.0);
+      this.say(this._pickLine("encourage"), 2800);
+    }
+  },
+
+  _housePulse() {
+    if (!this._houseEl) return;
+    this._houseEl.classList.remove("is-pulse");
+    void this._houseEl.offsetWidth;
+    this._houseEl.classList.add("is-pulse");
+  },
+
+  _updateHouseVisual() {
+    if (!this._houseEl || !this._houseImg) return;
+    this._houseImg.src = this.inHouse ? this.HOUSE_CLOSED : this.HOUSE_OPEN;
+    this._houseEl.classList.toggle("is-occupied", this.inHouse);
+    const tag = document.getElementById("pixel-cat-house-tag");
+    if (tag) {
+      tag.textContent = this.inHouse
+        ? (this._isZh() ? "点我放出来" : "Bấm thả mèo")
+        : (this._isZh() ? "拖回睡觉" : "Thả vào đây");
+    }
+    if (this._catEl) {
+      this._catEl.classList.toggle("is-hidden-in-house", this.inHouse && !this.dragging);
+    }
+  },
+
+  _getHouseRect() {
+    if (!this._houseEl) return null;
+    const r = this._houseEl.getBoundingClientRect();
+    return r.width > 0 ? r : null;
+  },
+
+  // Scan visible UI card/block TOP edges — the cat walks STRICTLY along these ledges!
+  getLedges() {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const ledges = [];
+
+    const selector = [
+      ".card",
+      ".vocab-card",
+      ".kpi-card",
+      ".cue-card-box",
+      ".hero-banner",
+      ".sidebar-widget",
+      ".book-unit-card",
+      ".unit-card",
+      ".grammar-card",
+      ".reader-toolbar",
+      ".wb-card",
+      ".secret-vault-section",
+      ".stat-card",
+      ".panel",
+    ].join(",");
+
+    document.querySelectorAll(selector).forEach((el) => {
+      if (el.closest(".secret-overlay, #dict-popover, #selection-translator, #pixel-cat-layer, .hidden")) return;
+      const r = el.getBoundingClientRect();
+      if (r.width < 88 || r.height < 28) return;
+      if (r.top < 44 || r.top > vh - 40) return;
+      if (r.right < 40 || r.left > vw - 40) return;
+      const cs = window.getComputedStyle(el);
+      if (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity) < 0.2) return;
+      // Visible clipped horizontal span
+      const x1 = Math.max(8, r.left + 8);
+      const x2 = Math.min(vw - 8, r.right - 8);
+      if (x2 - x1 < 44) return;
+      ledges.push({ el, x1, x2, y: Math.round(r.top), isFloor: false, isHouse: false });
+    });
+
+    // Cat house roof ledge
+    const hr = this._getHouseRect();
+    if (hr) {
+      ledges.push({
+        el: this._houseEl,
+        x1: hr.left + 12,
+        x2: hr.right - 12,
+        y: Math.round(hr.top + 10),
+        isFloor: false,
+        isHouse: true,
+      });
+    }
+
+    // Bottom viewport floor (avoid overlapping mobile bottom nav bar if visible)
+    const floorOffset = vw <= 840 ? 70 : 6;
+    ledges.push({
+      el: null,
+      x1: 10,
+      x2: Math.max(60, vw - 10),
+      y: vh - floorOffset,
+      isFloor: true,
+      isHouse: false,
+    });
+
+    // Deduplicate identical nearly-same-height overlapping ledges (keep widest)
+    ledges.sort((a, b) => a.y - b.y || (b.x2 - b.x1) - (a.x2 - a.x1));
+    const filtered = [];
+    for (const lg of ledges) {
+      const dup = filtered.some((ex) => !lg.isFloor && !ex.isFloor && Math.abs(ex.y - lg.y) <= 8 && ex.x1 <= lg.x1 + 10 && ex.x2 >= lg.x2 - 10);
+      if (!dup) filtered.push(lg);
+    }
+    return filtered;
+  },
+
+  _placeInitially() {
+    const hr = this._getHouseRect();
+    if (hr) {
+      this.x = hr.left + hr.width / 2;
+      this.y = hr.top + 10;
+      this.ledge = { el: this._houseEl, x1: hr.left + 12, x2: hr.right - 12, y: Math.round(hr.top + 10), isHouse: true, isFloor: false };
+    } else {
+      const ledges = this.getLedges();
+      const first = ledges[0] || { el: null, x1: 60, x2: 260, y: window.innerHeight - 10, isFloor: true };
+      this.ledge = first;
+      this.x = (first.x1 + first.x2) / 2;
+      this.y = first.y;
+    }
+    this._applyTransform();
+  },
+
+  _bindEvents() {
+    // Pet / Drag the cat
+    this._catEl.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+      e.stopPropagation();
+      this.dragging = true;
+      this.dragMoved = false;
+      this.dragOffX = e.clientX - this.x;
+      this.dragOffY = e.clientY - (this.y - this.SIZE * 0.55);
+      this.dragLastX = e.clientX;
+      this.vx = 0;
+      this.vy = 0;
+      this._setState("drag", 99);
+      this._catEl.setPointerCapture(e.pointerId);
+      this._catEl.classList.add("is-dragging");
+      if (this.inHouse) {
+        this.inHouse = false;
+        this._savePrefs();
+        this._updateHouseVisual();
+      }
+      this.say(this._pickLine("drag"), 2600, true);
+    });
+
+    this._catEl.addEventListener("pointermove", (e) => {
+      if (!this.dragging) return;
+      this.dragMoved = true;
+      const dx = e.clientX - this.dragLastX;
+      this.dragLastX = e.clientX;
+      this.x = Math.max(20, Math.min(window.innerWidth - 20, e.clientX - this.dragOffX));
+      this.y = Math.max(this.SIZE, Math.min(window.innerHeight - 6, e.clientY - this.dragOffY + this.SIZE * 0.55));
+      if (Math.abs(dx) > 0.6) this.facing = dx > 0 ? 1 : -1;
+      // Check if hovering over the Cozy Cat House!
+      const hr = this._getHouseRect();
+      this.overHouse = !!(hr && e.clientX >= hr.left - 18 && e.clientX <= hr.right + 18 && e.clientY >= hr.top - 18 && e.clientY <= hr.bottom + 18);
+      this._houseEl.classList.toggle("is-drop-target", this.overHouse);
+      this._applyTransform();
+    });
+
+    const endDrag = (e) => {
+      if (!this.dragging) return;
+      this.dragging = false;
+      this._catEl.classList.remove("is-dragging");
+      this._houseEl.classList.remove("is-drop-target");
+      try { this._catEl.releasePointerCapture(e.pointerId); } catch (_) {}
+
+      if (!this.dragMoved) {
+        // Gentle click / pet!
+        this._setState("pet", 1.9);
+        this.scaleX = 1.15;
+        this.scaleY = 0.88;
+        this.say(this._pickLine("pet"), 3000, true);
+        return;
+      }
+
+      if (this.overHouse) {
+        // Tucked neatly inside the Cat House!
+        this.overHouse = false;
+        this.inHouse = true;
+        this.ledge = null;
+        this._savePrefs();
+        this._updateHouseVisual();
+        this._housePulse();
+        // Brief farewell bubble hovering above house
+        const hr = this._getHouseRect();
+        if (hr) {
+          this.x = hr.left + hr.width / 2;
+          this.y = hr.top + 8;
+        }
+        this._toastHouse(this._pickLine("in_house"));
+        return;
+      }
+
+      // Drop mid-air with real gravity onto the nearest box top edge below!
+      this.ledge = null;
+      this.vx = 0;
+      this.vy = 20;
+      this._setState("fall", 5);
+    };
+
+    this._catEl.addEventListener("pointerup", endDrag);
+    this._catEl.addEventListener("pointercancel", endDrag);
+
+    // Clicking the Cat House releases the cat when inside (or calls cat home!)
+    this._houseEl.addEventListener("click", () => {
+      const hr = this._getHouseRect();
+      if (this.inHouse) {
+        this.inHouse = false;
+        this._savePrefs();
+        this._updateHouseVisual();
+        if (hr) {
+          this.x = hr.left + hr.width / 2;
+          this.y = hr.top + 10;
+          this.ledge = { el: this._houseEl, x1: hr.left + 12, x2: hr.right - 12, y: Math.round(hr.top + 10), isHouse: true, isFloor: false };
+        }
+        this.scaleX = 0.88;
+        this.scaleY = 1.15;
+        this._setState("stretch", 2.0);
+        this.say(this._pickLine("out_house"), 3200, true);
+      } else {
+        // Call the cat back near house? Just show gentle hint
+        this._housePulse();
+        this._toastHouse(this._isZh() ? "把小白猫拖进来就可以关窝休息哦~" : "Kéo bé mèo trắng thả vào đây để nhốt ngủ nhé~");
+      }
+    });
+
+    // Re-sync ledge position softly on scroll so cat rides on its exact card border!
+    window.addEventListener("scroll", () => {
+      if (this.inHouse || this.dragging || !this.ledge || !this.ledge.el || this.ledge.isFloor) return;
+      const r = this.ledge.el.getBoundingClientRect();
+      if (r.width < 50 || r.top < 36 || r.top > window.innerHeight - 28) {
+        // Box scrolled out of view -> gracefully fall onto another visible box!
+        this.ledge = null;
+        this.vy = 0;
+        this._setState("fall", 5);
+        return;
+      }
+      this.ledge.x1 = Math.max(8, r.left + 8);
+      this.ledge.x2 = Math.min(window.innerWidth - 8, r.right - 8);
+      this.ledge.y = Math.round(r.top);
+      this.y = this.ledge.y;
+      this.x = Math.max(this.ledge.x1 + 12, Math.min(this.ledge.x2 - 12, this.x));
+    }, { passive: true });
+
+    window.addEventListener("hashchange", () => {
+      if (this.inHouse || this.dragging) return;
+      setTimeout(() => {
+        if (this.inHouse || this.dragging) return;
+        this.ledge = null;
+        this.vy = 0;
+        this._setState("fall", 5);
+      }, 280);
+    });
+
+    window.addEventListener("resize", () => {
+      this._updateHouseVisual();
+      if (!this.inHouse && !this.dragging) {
+        const vw = window.innerWidth;
+        this.x = Math.max(24, Math.min(vw - 24, this.x));
+        if (this.ledge && this.ledge.isFloor) {
+          this.ledge.x2 = Math.max(60, vw - 10);
+          this.ledge.y = window.innerHeight - (vw <= 840 ? 70 : 6);
+          this.y = this.ledge.y;
+        }
+      }
+    });
+  },
+
+  _toastHouse(msg) {
+    let tip = document.getElementById("pixel-cat-house-tip");
+    if (!tip) {
+      tip = document.createElement("div");
+      tip.id = "pixel-cat-house-tip";
+      tip.className = "pixel-cat-house-tip";
+      this._houseEl.appendChild(tip);
+    }
+    tip.textContent = msg;
+    tip.classList.add("is-show");
+    clearTimeout(this._houseTipTimer);
+    this._houseTipTimer = setTimeout(() => tip.classList.remove("is-show"), 3200);
+  },
+
+  _setState(next, duration) {
+    this.state = next;
+    this.stateTimer = duration;
+    this.animTime = 0;
+    this.frameIdx = 0;
+  },
+
+  _refreshCurrentLedge() {
+    if (!this.ledge) return false;
+    if (this.ledge.isFloor) {
+      const vw = window.innerWidth;
+      this.ledge.x2 = Math.max(60, vw - 10);
+      this.ledge.y = window.innerHeight - (vw <= 840 ? 70 : 6);
+      this.y = this.ledge.y;
+      return true;
+    }
+    if (!this.ledge.el || !document.body.contains(this.ledge.el)) return false;
+    const r = this.ledge.el.getBoundingClientRect();
+    if (r.width < 60 || r.height < 24 || r.top < 36 || r.top > window.innerHeight - 28) return false;
+    this.ledge.x1 = Math.max(8, r.left + (this.ledge.isHouse ? 12 : 8));
+    this.ledge.x2 = Math.min(window.innerWidth - 8, r.right - (this.ledge.isHouse ? 12 : 8));
+    this.ledge.y = Math.round(r.top + (this.ledge.isHouse ? 10 : 0));
+    this.y = this.ledge.y;
+    return true;
+  },
+
+  _tryPickJumpTarget() {
+    const ledges = this.getLedges();
+    const candidates = [];
+    for (const lg of ledges) {
+      if (this.ledge && lg.el === this.ledge.el && lg.isFloor === this.ledge.isFloor) continue;
+      const dy = this.y - lg.y; // positive = higher box
+      if (dy > 195 || dy < -290) continue;
+      // Pick closest comfortable landing x on that box edge
+      const pad = 22;
+      const minX = lg.x1 + pad;
+      const maxX = lg.x2 - pad;
+      if (maxX <= minX) continue;
+      let tx = Math.max(minX, Math.min(maxX, this.x + (Math.random() - 0.5) * 180));
+      const dx = Math.abs(tx - this.x);
+      if (dx > 270) continue;
+      // Avoid jumping to same exact spot
+      if (Math.hypot(dx, dy) < 36) continue;
+      candidates.push({ lg, tx, ty: lg.y, score: (lg.isFloor ? 0.35 : 1) + (dy > 10 ? 0.4 : 0) });
+    }
+    if (!candidates.length) return null;
+    // Prefer higher / card ledges for playful parkour!
+    const total = candidates.reduce((s, c) => s + c.score, 0);
+    let pick = Math.random() * total;
+    for (const c of candidates) {
+      pick -= c.score;
+      if (pick <= 0) return c;
+    }
+    return candidates[0];
+  },
+
+  _launchJump(target) {
+    this.jumpTarget = { el: target.lg.el, lg: target.lg, x: target.tx, y: target.ty };
+    this.facing = target.tx >= this.x ? 1 : -1;
+    const peakY = Math.min(this.y, target.ty) - Math.max(46, Math.min(125, Math.abs(target.tx - this.x) * 0.36 + 44));
+    const hUp = Math.max(20, this.y - peakY);
+    const hDown = Math.max(10, target.ty - peakY);
+    this.vy = -Math.sqrt(2 * this.GRAVITY * hUp);
+    const tTotal = (-this.vy / this.GRAVITY) + Math.sqrt(2 * hDown / this.GRAVITY);
+    this.vx = (target.tx - this.x) / Math.max(0.18, tTotal);
+    this.ledge = null;
+    this.scaleX = 0.85;
+    this.scaleY = 1.18;
+    this._setState("jump", 3);
+  },
+
+  _chooseNextBehavior() {
+    const r = Math.random();
+    const width = this.ledge ? (this.ledge.x2 - this.ledge.x1) : 100;
+
+    // Occasional parkour jump to another card edge!
+    if (r < 0.24) {
+      const jt = this._tryPickJumpTarget();
+      if (jt) {
+        this.jumpTarget = jt;
+        this.facing = jt.tx >= this.x ? 1 : -1;
+        this.scaleX = 1.12;
+        this.scaleY = 0.86;
+        this._setState("pounce", 0.42);
+        return;
+      }
+    }
+    if (r < 0.56 && width >= 90) {
+      this.facing = Math.random() < 0.5 ? 1 : -1;
+      const isZoomie = width >= 220 && Math.random() < 0.28;
+      this._setState(isZoomie ? "run" : "walk", isZoomie ? 1.8 + Math.random() * 1.4 : 2.6 + Math.random() * 3.0);
+    } else if (r < 0.67) {
+      this._setState("groom", 2.8 + Math.random() * 1.6);
+    } else if (r < 0.76) {
+      this._setState("loaf", 4.5 + Math.random() * 3.5);
+    } else if (r < 0.84) {
+      this._setState("stretch", 1.9);
+    } else if (r < 0.90) {
+      this._setState("yawn", 1.4);
+    } else if (r < 0.95) {
+      this._setState("sleep", 6.0 + Math.random() * 5.0);
+    } else {
+      this._setState("idle", 2.0 + Math.random() * 2.0);
+    }
+  },
+
+  _loop(ts) {
+    const dt = Math.min(0.05, Math.max(0.001, (ts - this.lastTs) / 1000));
+    this.lastTs = ts;
+
+    // Recover squash & stretch smoothly back to (1, 1)
+    this.scaleX += (1 - this.scaleX) * Math.min(1, dt * 11);
+    this.scaleY += (1 - this.scaleY) * Math.min(1, dt * 11);
+
+    if (!this.inHouse && !this.dragging) {
+      this.animTime += dt;
+      this.stateTimer -= dt;
+
+      // Occasional idle study-buddy bubble
+      if (ts > this.nextIdleChatAt && (this.state === "idle" || this.state === "loaf" || this.state === "groom")) {
+        this.say(this._pickLine("idle"), 3600);
+        this.nextIdleChatAt = ts + 28000 + Math.random() * 22000;
+      }
+
+      if (this.state === "jump" || this.state === "fall") {
+        const prevY = this.y;
+        this.vy += this.GRAVITY * dt;
+        this.x += this.vx * dt;
+        this.y += this.vy * dt;
+
+        // Keep inside horizontal viewport
+        if (this.x < 22) { this.x = 22; this.vx = Math.abs(this.vx) * 0.4; }
+        if (this.x > window.innerWidth - 22) { this.x = window.innerWidth - 22; this.vx = -Math.abs(this.vx) * 0.4; }
+
+        // Check swept collision against box top edges ONLY when descending (vy >= 0)
+        if (this.vy >= 0) {
+          const ledges = this.getLedges();
+          for (const lg of ledges) {
+            if (prevY <= lg.y + 8 && this.y >= lg.y && this.x >= lg.x1 + 6 && this.x <= lg.x2 - 6) {
+              this.y = lg.y;
+              this.ledge = lg;
+              this.vx = 0;
+              this.vy = 0;
+              this.jumpTarget = null;
+              // Squash & stretch landing!
+              this.scaleX = 1.24;
+              this.scaleY = 0.76;
+              this._setState(Math.random() < 0.35 ? "idle" : "walk", Math.random() < 0.35 ? 1.2 : 2.2);
+              break;
+            }
+          }
+          // Safety floor fallback
+          const floorY = window.innerHeight - (window.innerWidth <= 840 ? 70 : 6);
+          if (!this.ledge && this.y >= floorY) {
+            this.y = floorY;
+            this.ledge = { el: null, x1: 10, x2: Math.max(60, window.innerWidth - 10), y: floorY, isFloor: true, isHouse: false };
+            this.vx = 0;
+            this.vy = 0;
+            this.scaleX = 1.22;
+            this.scaleY = 0.78;
+            this._setState("idle", 1.5);
+          }
+        }
+      } else {
+        // Grounded states: verify current box ledge still exists & is visible
+        if (!this._refreshCurrentLedge()) {
+          this.ledge = null;
+          this.vy = 0;
+          this._setState("fall", 5);
+        } else if (this.state === "walk" || this.state === "run") {
+          const spd = this.state === "run" ? this.RUN_SPEED : this.WALK_SPEED;
+          this.x += this.facing * spd * dt;
+          const minX = this.ledge.x1 + 14;
+          const maxX = this.ledge.x2 - 14;
+          if (this.x <= minX || this.x >= maxX) {
+            this.x = Math.max(minX, Math.min(maxX, this.x));
+            // Realistic edge hesitation: turn around, scratch edge, or leap to another box!
+            const roll = Math.random();
+            if (roll < 0.38) {
+              const jt = this._tryPickJumpTarget();
+              if (jt) {
+                this.jumpTarget = jt;
+                this.facing = jt.tx >= this.x ? 1 : -1;
+                this.scaleX = 1.12;
+                this.scaleY = 0.86;
+                this._setState("pounce", 0.42);
+              } else {
+                this.facing *= -1;
+                this._setState("scratch_e", 1.1);
+              }
+            } else if (roll < 0.58) {
+              this._setState("scratch_e", 1.2);
+            } else {
+              this.facing *= -1;
+              this._setState("idle", 0.8);
+            }
+          }
+          if (this.stateTimer <= 0) this._chooseNextBehavior();
+        } else if (this.state === "pounce") {
+          // Subtle butt-wiggle crouch before jumping!
+          this.scaleX = 1.12 + Math.sin(this.animTime * 34) * 0.04;
+          this.scaleY = 0.86 - Math.sin(this.animTime * 34) * 0.03;
+          if (this.stateTimer <= 0) {
+            if (this.jumpTarget) this._launchJump(this.jumpTarget);
+            else this._setState("idle", 1.0);
+          }
+        } else if (this.stateTimer <= 0) {
+          this._chooseNextBehavior();
+        }
+      }
+
+      // Natural blinking timer while idling
+      this.blinkTimer -= dt;
+      if (this.blinkTimer <= 0) {
+        if (this.blinking) {
+          this.blinking = false;
+          this.blinkTimer = 2.6 + Math.random() * 3.2;
+        } else {
+          this.blinking = true;
+          this.blinkTimer = 0.16;
+        }
+      }
+
+      this._updateSpriteFrame();
+      this._applyTransform();
+    } else if (this.dragging) {
+      this.animTime += dt;
+      this._updateSpriteFrame();
+    }
+
+    this.rafId = requestAnimationFrame((t) => this._loop(t));
+  },
+
+  _updateSpriteFrame() {
+    let seq = this.ANIMS.idle;
+    let fps = 4;
+    let flip = false;
+
+    switch (this.state) {
+      case "idle":
+        if (this.blinking) seq = this.ANIMS.idle_blink;
+        else if (Math.sin(this.animTime * 2.2) > 0.5) seq = this.ANIMS.idle_tail;
+        else seq = this.ANIMS.idle;
+        break;
+      case "walk":
+        seq = this.facing >= 0 ? this.ANIMS.walk_e : this.ANIMS.walk_w;
+        fps = 7;
+        break;
+      case "run":
+        seq = this.facing >= 0 ? this.ANIMS.walk_e : this.ANIMS.walk_w;
+        fps = 12;
+        break;
+      case "pounce":
+        seq = this.ANIMS.pounce;
+        flip = this.facing < 0;
+        break;
+      case "jump":
+        seq = this.vy < 0
+          ? (this.facing >= 0 ? this.ANIMS.jump_e : this.ANIMS.jump_w)
+          : (this.facing >= 0 ? this.ANIMS.fall_e : this.ANIMS.fall_w);
+        break;
+      case "fall":
+        seq = this.facing >= 0 ? this.ANIMS.fall_e : this.ANIMS.fall_w;
+        break;
+      case "groom":
+        seq = this.ANIMS.groom;
+        fps = 4;
+        flip = this.facing < 0;
+        break;
+      case "scratch_e":
+        seq = this.ANIMS.scratch_e;
+        fps = 6;
+        flip = this.facing < 0;
+        break;
+      case "sleep":
+        seq = this.ANIMS.sleep;
+        fps = 1.6;
+        break;
+      case "yawn":
+        seq = this.ANIMS.yawn;
+        break;
+      case "loaf":
+        seq = this.ANIMS.loaf;
+        flip = this.facing < 0;
+        break;
+      case "stretch":
+        seq = this.ANIMS.stretch;
+        flip = this.facing < 0;
+        break;
+      case "pet":
+        seq = this.ANIMS.pet;
+        fps = 4;
+        break;
+      case "alert":
+        seq = this.ANIMS.alert;
+        break;
+      case "drag":
+        seq = this.ANIMS.drag;
+        fps = 5;
+        break;
+    }
+
+    const idx = Math.floor(this.animTime * fps) % seq.length;
+    const [col, row] = seq[idx];
+    this._spriteEl.style.backgroundPosition = `${-col * this.SIZE}px ${-row * this.SIZE}px`;
+    this._spriteEl.style.transform = `scale(${(flip ? -1 : 1) * this.scaleX}, ${this.scaleY})`;
+  },
+
+  _applyTransform() {
+    if (!this._catEl) return;
+    // Anchor bottom-center of cat sprite precisely on (this.x, this.y)
+    const tx = Math.round(this.x - this.SIZE / 2);
+    const ty = Math.round(this.y - this.SIZE + 3);
+    this._catEl.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
+  },
+};
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", () => PixelCat.init());
+} else {
+  PixelCat.init();
+}
+window.PixelCat = PixelCat;

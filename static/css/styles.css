@@ -3647,3 +3647,191 @@ details.clean-details summary::-webkit-details-marker { display: none; }
 .secret-vault-item.r-epic { border-color: #D2BAE6; background: linear-gradient(135deg, #FFFFFF 0%, #F4ECF9 100%); }
 .secret-vault-item.r-legend { border-color: #E2BE73; background: linear-gradient(135deg, #FFFDF5 0%, #FCF0E1 100%); }
 
+/* ============================================================
+   Interactive 2D Pixel White Cat & Cozy House ("chuồng mèo") v45
+   Layer is pointer-events: none so it NEVER blocks studying!
+   ============================================================ */
+.pixel-cat-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 950;
+  overflow: hidden;
+}
+
+.pixel-cat-actor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 48px;
+  height: 48px;
+  pointer-events: auto;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  will-change: transform;
+  z-index: 955;
+  transition: opacity 0.2s ease;
+}
+.pixel-cat-actor:active,
+.pixel-cat-actor.is-dragging {
+  cursor: grabbing;
+  z-index: 990;
+}
+.pixel-cat-actor.is-hidden-in-house {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pixel-cat-sprite {
+  width: 48px;
+  height: 48px;
+  background-repeat: no-repeat;
+  background-size: 384px 240px; /* 8x5 grid of 48x48 (1.5x crisp 32x32) */
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  transform-origin: center bottom;
+  filter: drop-shadow(0 2px 3px rgba(54, 40, 46, 0.16));
+}
+.pixel-cat-actor.is-dragging .pixel-cat-sprite {
+  filter: drop-shadow(0 10px 10px rgba(54, 40, 46, 0.22));
+}
+
+.pixel-cat-bubble {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%) scale(1);
+  min-width: 120px;
+  max-width: 210px;
+  width: max-content;
+  padding: 7px 11px;
+  border-radius: 13px;
+  background: #FFFCFC;
+  border: 1.5px solid #E2C3CA;
+  color: var(--text-main);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.38;
+  text-align: center;
+  box-shadow: 0 8px 20px rgba(54, 40, 46, 0.12);
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+.pixel-cat-bubble::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-left: -5px;
+  border-width: 5px;
+  border-style: solid;
+  border-color: #E2C3CA transparent transparent transparent;
+}
+.pixel-cat-bubble.hidden { display: none; }
+.pixel-cat-bubble.is-hiding {
+  opacity: 0;
+  transform: translateX(-50%) translateY(4px) scale(0.95);
+}
+
+/* Cozy Pixel Cat House ("chuồng mèo") */
+.pixel-cat-house {
+  position: fixed;
+  right: 16px;
+  bottom: 14px;
+  width: 96px;
+  height: 84px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  pointer-events: auto;
+  cursor: pointer;
+  z-index: 948;
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+.pixel-cat-house img {
+  width: 96px;
+  height: 84px;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  display: block;
+  filter: drop-shadow(0 5px 10px rgba(54, 40, 46, 0.16));
+  pointer-events: none;
+}
+.pixel-cat-house:hover {
+  transform: translateY(-2px);
+}
+.pixel-cat-house.is-drop-target {
+  transform: scale(1.1);
+  filter: drop-shadow(0 0 14px rgba(163, 82, 98, 0.65));
+}
+.pixel-cat-house.is-pulse {
+  animation: catHousePulse 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes catHousePulse {
+  0%   { transform: scale(1); }
+  45%  { transform: scale(1.12, 0.9); }
+  100% { transform: scale(1); }
+}
+
+.pixel-cat-house-tag {
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--primary);
+  background: rgba(255, 252, 252, 0.94);
+  border: 1px solid #E5C8CE;
+  border-radius: 999px;
+  padding: 1px 8px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease;
+}
+.pixel-cat-house:hover .pixel-cat-house-tag,
+.pixel-cat-house.is-drop-target .pixel-cat-house-tag {
+  opacity: 1;
+}
+
+.pixel-cat-house-tip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  right: 0;
+  max-width: 210px;
+  width: max-content;
+  padding: 7px 11px;
+  border-radius: 12px;
+  background: #FFFCFC;
+  border: 1.5px solid #E2C3CA;
+  color: var(--text-main);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  box-shadow: 0 8px 20px rgba(54, 40, 46, 0.12);
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.pixel-cat-house-tip.is-show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (max-width: 840px) {
+  .pixel-cat-house {
+    right: 10px;
+    bottom: 74px;
+    width: 78px;
+    height: 68px;
+  }
+  .pixel-cat-house img {
+    width: 78px;
+    height: 68px;
+  }
+}
+
