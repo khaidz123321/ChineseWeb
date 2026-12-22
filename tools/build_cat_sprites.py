@@ -2,7 +2,7 @@
 Build enriched 2D pixel-art White Cat sprite sheet (from MIT oneko.gif base)
 plus matching 2D pixel Cat House sprites in Vintage Dusty Rose palette.
 Outputs:
-  - static/img/cat/white_cat_sheet.png (256x160, 8x5 grid of 32x32 tiles)
+  - static/img/cat/white_cat_sheet.png (256x256, 8x8 grid of 32x32 tiles)
   - static/img/cat/cat_house_open.png  (64x56 cozy open pixel cat house)
   - static/img/cat/cat_house_closed.png (64x56 cozy tucked-in pixel cat house w/ warm window glow)
 """
@@ -33,6 +33,8 @@ KIBBLE_HI = (228, 172, 108, 255)  # kibble highlight
 KIBBLE_DK = (142, 88, 46, 255)    # kibble shadow
 FISH = (240, 126, 126, 255)       # cute coral-pink fish biscuit
 FISH_HI = (252, 182, 182, 255)
+SWEAT = (132, 198, 232, 255)      # crisp pastel sweat drop (fat panting)
+GLOOM = (138, 158, 192, 255)      # muted blue gloom lines (thin/tired)
 CLEAR = (0, 0, 0, 0)
 
 
@@ -649,9 +651,231 @@ def build_food_bowl(level: int = 2) -> Image.Image:
     return im
 
 
+def build_fat_idle_tile(pant: bool = False) -> Image.Image:
+    """Super plump, round chubby sitting white cat (double chin + wide belly!)."""
+    im = Image.new("RGBA", (32, 32), CLEAR)
+    d = ImageDraw.Draw(im)
+    # Curled tail tucked tight against chubby right side (connected!)
+    d.line([(24, 25), (29, 24)], fill=OUTLINE, width=3)
+    d.line([(23, 25), (28, 24)], fill=WHITE, width=1)
+    d.point((29, 24), fill=OUTLINE)
+    # Huge round chonk body (x=4..27, y=13..29)
+    d.ellipse([4, 13, 27, 29], fill=WHITE, outline=OUTLINE)
+    # Soft bottom belly shade
+    d.arc([6, 16, 25, 28], start=15, end=165, fill=SHADE, width=2)
+    # Tiny tucked front paws squished under big tummy
+    d.rounded_rectangle([9, 26, 13, 29], radius=1, fill=WHITE, outline=OUTLINE)
+    d.rounded_rectangle([18, 26, 22, 29], radius=1, fill=WHITE, outline=OUTLINE)
+    # Wide squishy round head merged softly into chubby shoulders
+    d.rounded_rectangle([6, 6, 25, 19], radius=6, fill=WHITE, outline=OUTLINE)
+    # Small pointy ears perched on wide head
+    d.polygon([(7, 9), (8, 3), (12, 7)], fill=WHITE, outline=OUTLINE)
+    d.polygon([(19, 7), (23, 3), (24, 9)], fill=WHITE, outline=OUTLINE)
+    # Erase interior seam between head/ears/body for plush seamless fur
+    d.line([(8, 8), (23, 8)], fill=WHITE)
+    d.line([(9, 18), (22, 18)], fill=WHITE)
+    d.line([(10, 19), (21, 19)], fill=WHITE)
+    # Inner pink ears
+    d.point((9, 6), fill=PINK)
+    d.point((22, 6), fill=PINK)
+    # Double-chin soft blush crease!
+    d.line([(13, 19), (18, 19)], fill=SHADE)
+    # Plump rosy cheeks
+    for (x, y) in [(8, 14), (9, 14), (9, 15), (22, 14), (23, 14), (22, 15)]:
+        d.point((x, y), fill=PINK)
+    px = im.load()
+    if pant:
+        # Tired > < eyes + open panting mouth w/ tiny tongue + sweat drop!
+        px[11, 11] = OUTLINE; px[12, 12] = OUTLINE; px[11, 13] = OUTLINE
+        px[20, 11] = OUTLINE; px[19, 12] = OUTLINE; px[20, 13] = OUTLINE
+        px[15, 14] = PINK; px[16, 14] = PINK
+        px[15, 15] = OUTLINE; px[16, 15] = OUTLINE
+        px[15, 16] = FISH; px[16, 16] = FISH
+        # Cute pastel sweat drop flying right side of head!
+        for (sx, sy) in [(26, 6), (26, 7), (27, 7), (26, 8), (27, 8)]:
+            px[sx, sy] = SWEAT
+        px[26, 7] = WHITE
+        # Slightly flushed puffed belly line
+        d.arc([10, 21, 21, 26], start=10, end=170, fill=SHADE)
+    else:
+        # Sleepy satisfied heavy-lidded eyes + cute nose
+        d.line([(11, 12), (13, 12)], fill=OUTLINE)
+        d.line([(18, 12), (20, 12)], fill=OUTLINE)
+        px[15, 14] = PINK; px[16, 14] = PINK
+        px[14, 15] = OUTLINE; px[15, 16] = OUTLINE; px[16, 16] = OUTLINE; px[17, 15] = OUTLINE
+    return im
+
+
+def build_fat_roll_tile() -> Image.Image:
+    """Hilarious lazy fat snowball flopped sideways on its plush belly!"""
+    im = Image.new("RGBA", (32, 32), CLEAR)
+    d = ImageDraw.Draw(im)
+    # Huge marshmallow belly flopped across x=3..28, y=15..29
+    d.ellipse([3, 15, 28, 29], fill=WHITE, outline=OUTLINE)
+    d.arc([6, 19, 25, 28], start=15, end=165, fill=SHADE, width=2)
+    # Lazy tiny paws poking out top-right and front-left
+    d.rounded_rectangle([19, 24, 24, 29], radius=1, fill=WHITE, outline=OUTLINE)
+    d.rounded_rectangle([25, 21, 30, 25], radius=1, fill=WHITE, outline=OUTLINE)
+    # Chubby head pillowed low on left side
+    d.ellipse([2, 13, 15, 25], fill=WHITE, outline=OUTLINE)
+    d.polygon([(3, 15), (4, 9), (8, 13)], fill=WHITE, outline=OUTLINE)
+    d.polygon([(9, 13), (12, 9), (14, 15)], fill=WHITE, outline=OUTLINE)
+    d.line([(4, 14), (12, 14)], fill=WHITE)
+    d.line([(13, 17), (13, 23)], fill=WHITE)
+    d.line([(14, 18), (14, 22)], fill=WHITE)
+    d.point((5, 12), fill=PINK)
+    d.point((11, 12), fill=PINK)
+    # Too-lazy-to-care squinted eyes + rosy blush
+    d.line([(5, 18), (7, 18)], fill=OUTLINE)
+    d.line([(9, 18), (11, 18)], fill=OUTLINE)
+    d.point((8, 20), fill=PINK)
+    d.point((5, 20), fill=PINK)
+    d.point((11, 20), fill=PINK)
+    # Little lazy curled tail on right
+    d.arc([24, 15, 30, 22], start=250, end=80, fill=OUTLINE)
+    # Tiny sweat/sigh dot
+    d.point((19, 12), fill=SHADE)
+    d.point((21, 11), fill=SHADE)
+    return im
+
+
+def build_fat_walk_tile(step: int = 0) -> Image.Image:
+    """Side-view waddling chubby white cat facing right (low round tummy!)."""
+    im = Image.new("RGBA", (32, 32), CLEAR)
+    d = ImageDraw.Draw(im)
+    dy = 1 if step == 1 else 0
+    # Short bobbing tail on back-left
+    d.line([(5, 18 + dy), (2, 13 + dy)], fill=OUTLINE, width=3)
+    d.line([(5, 18 + dy), (2, 13 + dy)], fill=WHITE, width=1)
+    # Stubby legs stepping slightly
+    lx1 = 8 if step == 0 else 10
+    lx2 = 18 if step == 0 else 16
+    d.rounded_rectangle([lx1, 24, lx1 + 4, 29], radius=1, fill=WHITE, outline=OUTLINE)
+    d.rounded_rectangle([lx2, 24, lx2 + 4, 29], radius=1, fill=WHITE, outline=OUTLINE)
+    # Heavy round barrel belly hanging low!
+    d.ellipse([4, 13 + dy, 24, 27 + dy], fill=WHITE, outline=OUTLINE)
+    d.arc([6, 18 + dy, 22, 26 + dy], start=15, end=165, fill=SHADE, width=1)
+    # Cute chubby head tucked forward right
+    d.rounded_rectangle([17, 12 + dy, 28, 22 + dy], radius=4, fill=WHITE, outline=OUTLINE)
+    d.polygon([(18, 13 + dy), (19, 8 + dy), (22, 12 + dy)], fill=WHITE, outline=OUTLINE)
+    d.polygon([(23, 12 + dy), (26, 8 + dy), (27, 13 + dy)], fill=WHITE, outline=OUTLINE)
+    d.line([(17, 15 + dy), (19, 20 + dy)], fill=WHITE)
+    d.line([(20, 13 + dy), (26, 13 + dy)], fill=WHITE)
+    d.point((20, 11 + dy), fill=PINK)
+    d.point((25, 11 + dy), fill=PINK)
+    px = im.load()
+    px[23, 16 + dy] = OUTLINE; px[24, 16 + dy] = OUTLINE
+    px[27, 18 + dy] = PINK
+    px[25, 18 + dy] = PINK
+    if step == 1:
+        # Little sweat drop from waddling so hard!
+        px[28, 8] = SWEAT; px[28, 9] = SWEAT; px[29, 9] = SWEAT
+    return im
+
+
+def build_thin_idle_tile() -> Image.Image:
+    """Slimmer, tired, droopy-eared skinny white cat with subtle blue gloom lines."""
+    im = Image.new("RGBA", (32, 32), CLEAR)
+    d = ImageDraw.Draw(im)
+    # Connected thin low drooping tail
+    d.line([(19, 26), (26, 28)], fill=OUTLINE, width=3)
+    d.line([(19, 26), (25, 28)], fill=WHITE, width=1)
+    d.point((26, 28), fill=OUTLINE)
+    # Narrow slender body (x=11..20 vs fat x=4..27!)
+    d.rounded_rectangle([11, 16, 20, 29], radius=4, fill=WHITE, outline=OUTLINE)
+    # Skinny front paws & faint inner rib-tuck lines
+    d.line([(14, 23), (14, 28)], fill=SHADE)
+    d.line([(17, 23), (17, 28)], fill=SHADE)
+    d.point((15, 28), fill=OUTLINE)
+    d.point((16, 28), fill=OUTLINE)
+    # Small slim head
+    d.rounded_rectangle([10, 8, 21, 18], radius=4, fill=WHITE, outline=OUTLINE)
+    d.line([(12, 17), (19, 17)], fill=WHITE)
+    # Droopy sad ears angled outward/downward (connected cleanly!)
+    d.polygon([(11, 10), (6, 9), (11, 14)], fill=WHITE, outline=OUTLINE)
+    d.polygon([(20, 10), (25, 9), (20, 14)], fill=WHITE, outline=OUTLINE)
+    d.line([(11, 11), (11, 13)], fill=WHITE)
+    d.line([(20, 11), (20, 13)], fill=WHITE)
+    d.point((9, 11), fill=PINK)
+    d.point((22, 11), fill=PINK)
+    # Tired half-closed downcast eyes + faint frown
+    px = im.load()
+    for cx in (13, 18):
+        px[cx - 1, 12] = SHADE
+        px[cx, 12] = SHADE
+        px[cx - 1, 13] = OUTLINE
+        px[cx, 13] = OUTLINE
+    px[15, 14] = PINK; px[16, 14] = PINK
+    px[14, 16] = OUTLINE; px[15, 15] = OUTLINE; px[16, 15] = OUTLINE; px[17, 16] = OUTLINE
+    # Soft vertical gloom lines on top-left
+    for gx, gy1, gy2 in [(5, 3, 7), (7, 2, 8), (9, 4, 7)]:
+        d.line([(gx, gy1), (gx, gy2)], fill=GLOOM)
+    return im
+
+
+def build_thin_slump_tile() -> Image.Image:
+    """Exhausted, lethargic skinny cat slumped flat on the ledge (ủ rũ, mệt mỏi)."""
+    im = Image.new("RGBA", (32, 32), CLEAR)
+    d = ImageDraw.Draw(im)
+    # Connected limp thin tail lying flat on floor
+    d.line([(22, 26), (29, 27)], fill=OUTLINE, width=3)
+    d.line([(22, 26), (28, 27)], fill=WHITE, width=1)
+    d.point((29, 27), fill=OUTLINE)
+    # Thin slumped body flat on edge (y=21..28)
+    d.rounded_rectangle([6, 21, 24, 28], radius=3, fill=WHITE, outline=OUTLINE)
+    d.line([(8, 27), (22, 27)], fill=SHADE)
+    # Low heavy head resting on front paws
+    d.rounded_rectangle([3, 19, 14, 28], radius=3, fill=WHITE, outline=OUTLINE)
+    # Droopy ears sagging flat
+    d.polygon([(4, 21), (1, 19), (7, 21)], fill=WHITE, outline=OUTLINE)
+    d.polygon([(11, 21), (15, 19), (13, 22)], fill=WHITE, outline=OUTLINE)
+    d.line([(12, 22), (12, 26)], fill=WHITE)
+    d.line([(5, 21), (10, 21)], fill=WHITE)
+    # Tired closed eyes + tiny sigh puff
+    d.line([(5, 24), (7, 24)], fill=OUTLINE)
+    d.line([(9, 24), (11, 24)], fill=OUTLINE)
+    d.point((8, 25), fill=PINK)
+    # Subtle blue gloom lines above slumped back
+    for gx, gy1, gy2 in [(16, 13, 18), (18, 12, 19), (20, 14, 18)]:
+        d.line([(gx, gy1), (gx, gy2)], fill=GLOOM)
+    # Tiny exhale sigh dots near nose
+    d.point((1, 25), fill=GLOOM)
+    d.point((2, 24), fill=SHADE)
+    return im
+
+
+def build_thin_walk_tile() -> Image.Image:
+    """Slender tired cat trudging slowly right with lowered head & droopy tail."""
+    im = Image.new("RGBA", (32, 32), CLEAR)
+    d = ImageDraw.Draw(im)
+    # Connected low dragging tail
+    d.line([(7, 20), (2, 25)], fill=OUTLINE, width=3)
+    d.line([(7, 20), (3, 24)], fill=WHITE, width=1)
+    # Narrow thin body slightly hunched
+    d.rounded_rectangle([6, 17, 21, 23], radius=3, fill=WHITE, outline=OUTLINE)
+    # Crisp slender white legs with plum outline
+    for lx in (8, 17):
+        d.rectangle([lx, 22, lx + 2, 29], fill=WHITE, outline=OUTLINE)
+    d.line([(9, 22), (9, 23)], fill=WHITE)
+    d.line([(18, 22), (18, 23)], fill=WHITE)
+    # Lowered tired head
+    d.rounded_rectangle([18, 16, 28, 25], radius=4, fill=WHITE, outline=OUTLINE)
+    d.polygon([(19, 17), (17, 13), (22, 16)], fill=WHITE, outline=OUTLINE)
+    d.polygon([(24, 16), (27, 13), (27, 18)], fill=WHITE, outline=OUTLINE)
+    d.line([(18, 18), (20, 22)], fill=WHITE)
+    d.line([(20, 17), (26, 17)], fill=WHITE)
+    px = im.load()
+    px[23, 20] = OUTLINE; px[24, 21] = OUTLINE; px[25, 21] = OUTLINE
+    px[27, 22] = PINK
+    # Faint gloom lines above head
+    d.line([(21, 9), (21, 12)], fill=GLOOM)
+    d.line([(23, 8), (23, 12)], fill=GLOOM)
+    return im
+
+
 def main():
     raw = Image.open(RAW_GIF).convert("RGBA")
-    sheet = Image.new("RGBA", (256, 224), CLEAR)  # 8x7 tiles of 32x32
+    sheet = Image.new("RGBA", (256, 256), CLEAR)  # 8x8 tiles of 32x32
 
     # Recolor all 32 base MIT oneko tiles
     for row in range(4):
@@ -699,6 +923,16 @@ def main():
     paste_tile(sheet, build_full_happy_tile(front), 5, 6)
     paste_tile(sheet, build_hungry_beg_tile(front, phase=0), 6, 6)
     paste_tile(sheet, build_hungry_beg_tile(front, phase=1), 7, 6)
+
+    # Row 7: Body condition states — chubby/fat (lazy, panting, rolling, waddling) & thin (slumped, droopy, trudging) (v50)!
+    paste_tile(sheet, build_fat_idle_tile(pant=False), 0, 7)
+    paste_tile(sheet, build_fat_idle_tile(pant=True), 1, 7)
+    paste_tile(sheet, build_fat_roll_tile(), 2, 7)
+    paste_tile(sheet, build_fat_walk_tile(step=0), 3, 7)
+    paste_tile(sheet, build_fat_walk_tile(step=1), 4, 7)
+    paste_tile(sheet, build_thin_idle_tile(), 5, 7)
+    paste_tile(sheet, build_thin_slump_tile(), 6, 7)
+    paste_tile(sheet, build_thin_walk_tile(), 7, 7)
 
     sheet_path = os.path.join(OUT_DIR, "white_cat_sheet.png")
     sheet.save(sheet_path)

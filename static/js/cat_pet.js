@@ -11,12 +11,12 @@
 
 const PixelCat = {
   KEY: "hanxuoi_cat_v1",
-  SHEET: "/static/img/cat/white_cat_sheet.png?v=49",
-  HOUSE_OPEN: "/static/img/cat/cat_house_open.png?v=49",
-  HOUSE_CLOSED: "/static/img/cat/cat_house_closed.png?v=49",
-  BOWL_FULL: "/static/img/cat/food_bowl_full.png?v=49",
-  BOWL_HALF: "/static/img/cat/food_bowl_half.png?v=49",
-  BOWL_EMPTY: "/static/img/cat/food_bowl_empty.png?v=49",
+  SHEET: "/static/img/cat/white_cat_sheet.png?v=50",
+  HOUSE_OPEN: "/static/img/cat/cat_house_open.png?v=50",
+  HOUSE_CLOSED: "/static/img/cat/cat_house_closed.png?v=50",
+  BOWL_FULL: "/static/img/cat/food_bowl_full.png?v=50",
+  BOWL_HALF: "/static/img/cat/food_bowl_half.png?v=50",
+  BOWL_EMPTY: "/static/img/cat/food_bowl_empty.png?v=50",
 
   SIZE: 48,            // rendered CSS px (1.5x crisp 32x32 pixel art)
   TILE: 32,
@@ -24,7 +24,18 @@ const PixelCat = {
   WALK_SPEED: 58,      // px/s
   RUN_SPEED: 118,      // px/s
 
-  // Tile map [col, row] on 8x5 white_cat_sheet.png
+  // Real-time hunger & body condition constants (Date.now() clock, persists across sessions!)
+  HUNGER_DECAY_AWAKE_PER_HR: 10.0,  // ~10%/hr awake -> ~4.5h full->hungry
+  HUNGER_DECAY_REST_PER_HR: 4.5,    // ~4.5%/hr sleeping or tucked in house
+  WEIGHT_LOSE_RATE_PER_HR: 0.75,    // gentle slimming when chubby/fat & not overfed
+  WEIGHT_STARVE_RATE_PER_HR: 1.2,   // gradual weight loss when starving (hunger <= 20)
+  WEIGHT_RECOVER_RATE_PER_HR: 0.65, // gentle recovery when well-fed (hunger > 65)
+  OFFLINE_CAP_SEC: 48 * 3600,       // cap single offline catch-up at 48h
+  BEG_COOLDOWN_MS: 10 * 60 * 1000,  // max 1 hungry beg every 10 real minutes
+  AUTO_EAT_THRESHOLD: 55,           // only walks to food on its own when actually hungry
+  OVERFEED_THRESHOLD: 58,           // forced meals while >= 58% full add weight!
+
+  // Tile map [col, row] on 8x8 white_cat_sheet.png
   ANIMS: {
     idle:         [[3, 3]],
     idle_blink:   [[0, 4]],
@@ -55,6 +66,13 @@ const PixelCat = {
     lick_lips:    [[4, 6]],
     full_happy:   [[5, 6]],
     hungry_beg:   [[6, 6], [7, 6]],
+    fat_idle:     [[0, 7]],
+    fat_pant:     [[1, 7]],
+    fat_roll:     [[2, 7]],
+    fat_walk:     [[3, 7], [4, 7]],
+    thin_idle:    [[5, 7]],
+    thin_slump:   [[6, 7]],
+    thin_walk:    [[7, 7]],
   },
 
   LINES: {
@@ -157,6 +175,42 @@ const PixelCat = {
     sulk_bribe: [
       { vi: "Hừ... cá thơm quá... tha thứ chút xíu đó!", zh: "哼……看在鱼粮香香的份上，原谅你一点点！" },
     ],
+    overeat: [
+      { vi: "Ưm... hơi no mà vẫn ham ăn quá, sợ béo lên mất~", zh: "唔……其实还挺饱的，再吃要变胖啦~" },
+      { vi: "Bụng tròn vo rồi nè sen ơi, đừng cho ăn vặt hoài nha!", zh: "肚子鼓鼓的啦，别老喂我加餐呀！" },
+    ],
+    chubby_warn: [
+      { vi: "Ối... mèo bắt đầu mũm mĩm rồi đó! Đi bộ chút thôi~", zh: "哎呀……本喵好像开始微胖啦！得走两步~" },
+      { vi: "Hì hì hơi tròn rồi nè, chờ đói hẳn hẵng cho ăn nhé!", zh: "嘿嘿有点圆润啦，等我真饿了再喂吧！" },
+    ],
+    fat_gain: [
+      { vi: "Á... thành mèo béo ú luôn rồi! Nặng quá lười nhúc nhích~", zh: "啊……变成小胖球啦！好沉不想动弹~" },
+      { vi: "Bụng phệ mất rồi sen ơi... giờ chỉ muốn nằm lăn thôi!", zh: "肚子圆成球啦……我现在只想躺平打滚！" },
+    ],
+    fat_lazy: [
+      { vi: "Nặng quá lười đi lắm... cậu học đi, mình nằm phơi bụng đây~", zh: "太胖懒得动啦……你好好学，我躺着晒肚皮~" },
+      { vi: "Chạy không nổi nữa đâu, để mình làm cục bông tròn trên khung nhé!", zh: "跑不动啦，让我当一团圆滚滚的毛球吧！" },
+    ],
+    fat_pant: [
+      { vi: "Hộc hộc... bước có mấy bước đã mệt bở hơi tai rồi!", zh: "呼呼……才走两步就累得气喘吁吁啦！" },
+      { vi: "Nhảy nặng quá đi... chắc phải giảm cân thiệt rồi~", zh: "跳一下好累呀……真的得减肥啦~" },
+    ],
+    thin_warn: [
+      { vi: "Ủa... sao người nhẹ tênh vậy? Hơi gầy mất rồi nè...", zh: "咦……身体怎么轻飘飘的？好像瘦了一圈……" },
+    ],
+    thin_tired: [
+      { vi: "Mệt mỏi ủ rũ quá... cho mình ăn hạt cá lấy sức nha sen...", zh: "没精神好累呀……喂我点鱼粮恢复体力吧……" },
+      { vi: "Đói lâu quá hết cả sức đi tuần rồi... *thở dài*", zh: "饿太久连巡逻的力气都没啦……叹气……" },
+    ],
+    recover_fit: [
+      { vi: "Meow! Vóc dáng cân đối khỏe khoắn lại rồi! ✨", zh: "喵！重新恢复匀称又精神啦！✨" },
+    ],
+    return_hungry: [
+      { vi: "Cậu quay lại rồi hả! Bụng mình hơi đói rồi nè~", zh: "你回来啦！我肚子刚好有点饿了~" },
+    ],
+    return_thin: [
+      { vi: "Cậu đi lâu quá... mình đói đến gầy rộc mệt mỏi luôn nè...", zh: "你好久没来啦……我都饿瘦没力气了……" },
+    ],
   },
 
   _root: null,
@@ -189,12 +243,18 @@ const PixelCat = {
   sulkLockUntil: 0,    // temporary no-drag cooldown timestamp
   headpatCount: 0,     // click-to-headpat soothing progress (3 pats to forgive!)
   sulkMarchTarget: null,
-  // Hunger & draggable ceramic food bowl state
-  hunger: 58,          // 0 (starving) .. 100 (completely full)
+  // Real-time hunger, body condition (weight) & draggable ceramic food bowl state
+  hunger: 72,          // 0 (starving) .. 100 (completely full)
+  weight: 50,          // 0 (emaciated) .. 50 (ideal fit) .. 100 (chonk fat!)
   foodLevel: 2,        // 2 = full, 1 = half, 0 = empty
-  lastBegAt: 0,
+  lastTickAt: 0,       // real wall-clock Date.now() timestamp
+  lastBegAt: 0,        // real wall-clock Date.now() timestamp of last hungry beg
+  lastSaveAt: 0,
+  mealStartHunger: 72,
   eatTimer: 0,
   foodBitesTaken: 0,
+  statusFlashTimer: null,
+  _statusEl: null,
   bowlEl: null,
   bowlImg: null,
   bowlX: 0,
@@ -226,24 +286,125 @@ const PixelCat = {
   _loadPrefs() {
     try {
       const d = JSON.parse(localStorage.getItem(this.KEY) || "{}");
+      const hasRealTime = typeof d.lastTickAt === "number" && d.lastTickAt > 0;
       return {
         inHouse: !!d.inHouse,
-        hunger: typeof d.hunger === "number" ? Math.max(0, Math.min(100, d.hunger)) : 58,
+        // One-time gentle migration from v49 fast-drain hunger -> calmer real-time default
+        hunger: typeof d.hunger === "number"
+          ? Math.max(0, Math.min(100, hasRealTime ? d.hunger : Math.max(d.hunger, 72)))
+          : 72,
+        weight: typeof d.weight === "number" ? Math.max(0, Math.min(100, d.weight)) : 50,
         foodLevel: typeof d.foodLevel === "number" ? Math.max(0, Math.min(2, d.foodLevel)) : 2,
+        lastTickAt: hasRealTime ? d.lastTickAt : Date.now(),
+        lastBegAt: typeof d.lastBegAt === "number" ? d.lastBegAt : 0,
+        migrated: !hasRealTime,
       };
     } catch (_) {
-      return { inHouse: false, hunger: 58, foodLevel: 2 };
+      return { inHouse: false, hunger: 72, weight: 50, foodLevel: 2, lastTickAt: Date.now(), lastBegAt: 0, migrated: true };
     }
   },
 
   _savePrefs() {
     try {
+      const now = Date.now();
+      this.lastTickAt = now;
+      this.lastSaveAt = now;
       localStorage.setItem(this.KEY, JSON.stringify({
         inHouse: this.inHouse,
-        hunger: Math.round(this.hunger),
+        hunger: Math.round(this.hunger * 10) / 10,
+        weight: Math.round(this.weight * 10) / 10,
         foodLevel: this.foodLevel,
+        lastTickAt: now,
+        lastBegAt: this.lastBegAt || 0,
       }));
     } catch (_) {}
+  },
+
+  _bodyCond(w = this.weight) {
+    if (w < 22) return "underweight";
+    if (w < 38) return "thin";
+    if (w <= 62) return "fit";
+    if (w <= 78) return "chubby";
+    return "fat";
+  },
+
+  _weightKg(w = this.weight) {
+    return (2.4 + (Math.max(0, Math.min(100, w)) / 100) * 5.0).toFixed(1);
+  },
+
+  _condLabel(cond = this._bodyCond()) {
+    const zh = this._isZh();
+    switch (cond) {
+      case "underweight": return zh ? "瘦弱" : "Gầy yếu";
+      case "thin":        return zh ? "偏瘦" : "Hơi gầy";
+      case "chubby":      return zh ? "微胖" : "Mũm mĩm";
+      case "fat":         return zh ? "胖嘟嘟" : "Béo ú";
+      default:            return zh ? "匀称" : "Cân đối";
+    }
+  },
+
+  _formatEtaHungry() {
+    const zh = this._isZh();
+    if (this.hunger <= 25) return zh ? "很饿啦" : "Rất đói";
+    if (this.hunger <= this.AUTO_EAT_THRESHOLD) return zh ? "有点饿了" : "Đang đói";
+    const rate = (this.inHouse || this.state === "sleep")
+      ? this.HUNGER_DECAY_REST_PER_HR
+      : this.HUNGER_DECAY_AWAKE_PER_HR;
+    const hrs = (this.hunger - this.AUTO_EAT_THRESHOLD) / rate;
+    const totalMin = Math.max(1, Math.round(hrs * 60));
+    const h = Math.floor(totalMin / 60);
+    const m = totalMin % 60;
+    if (zh) {
+      return h > 0 ? (m > 0 ? `约${h}小时${m}分后饿` : `约${h}小时后饿`) : `约${m}分钟后饿`;
+    }
+    return h > 0 ? (m > 0 ? `Đói sau ~${h}g${m}p` : `Đói sau ~${h}g`) : `Đói sau ~${m}p`;
+  },
+
+  _applyElapsedRealTime(elapsedSec, isResting) {
+    const capped = Math.min(this.OFFLINE_CAP_SEC, Math.max(0, elapsedSec));
+    if (capped <= 0) return { hungerDrop: 0, weightDelta: 0 };
+    const startH = this.hunger;
+    const startW = this.weight;
+    const decayPerHr = isResting ? this.HUNGER_DECAY_REST_PER_HR : this.HUNGER_DECAY_AWAKE_PER_HR;
+
+    // Step in <= 10-minute chunks so offline hunger & starvation weight drift stay realistic!
+    let rem = capped;
+    while (rem > 0) {
+      const stepSec = Math.min(600, rem);
+      const stepHr = stepSec / 3600;
+      rem -= stepSec;
+      this.hunger = Math.max(0, this.hunger - decayPerHr * stepHr);
+      if (this.hunger <= 5) {
+        this.weight = Math.max(0, this.weight - this.WEIGHT_STARVE_RATE_PER_HR * 1.25 * stepHr);
+      } else if (this.hunger <= 20) {
+        this.weight = Math.max(0, this.weight - this.WEIGHT_STARVE_RATE_PER_HR * stepHr);
+      } else if (this.hunger < 70 && this.weight > 54) {
+        this.weight = Math.max(50, this.weight - this.WEIGHT_LOSE_RATE_PER_HR * stepHr);
+      } else if (this.hunger > 65 && this.weight < 46) {
+        this.weight = Math.min(50, this.weight + this.WEIGHT_RECOVER_RATE_PER_HR * stepHr);
+      }
+    }
+    return { hungerDrop: startH - this.hunger, weightDelta: this.weight - startW };
+  },
+
+  _flashStatus(ms = 3800) {
+    this._updateCatStatusTag();
+    if (!this._catEl) return;
+    this._catEl.classList.add("is-status-flash");
+    clearTimeout(this.statusFlashTimer);
+    this.statusFlashTimer = setTimeout(() => {
+      if (this._catEl) this._catEl.classList.remove("is-status-flash");
+    }, ms);
+  },
+
+  _updateCatStatusTag() {
+    if (!this._statusEl) return;
+    const cond = this._bodyCond();
+    const kg = this._weightKg();
+    const label = this._condLabel(cond);
+    const pct = Math.round(this.hunger);
+    this._statusEl.className = `pixel-cat-status cond-${cond}`;
+    this._statusEl.textContent = `${kg} kg · ${label} · ${this._isZh() ? "饱" : "No"} ${pct}%`;
   },
 
   init() {
@@ -255,7 +416,19 @@ const PixelCat = {
     const prefs = this._loadPrefs();
     this.inHouse = prefs.inHouse;
     this.hunger = prefs.hunger;
+    this.weight = prefs.weight;
     this.foodLevel = prefs.foodLevel;
+    this.lastBegAt = prefs.lastBegAt;
+    this.lastTickAt = prefs.lastTickAt;
+
+    // Catch up elapsed real wall-clock time since last visit!
+    const now = Date.now();
+    const offlineSec = (!prefs.migrated && prefs.lastTickAt) ? Math.max(0, (now - prefs.lastTickAt) / 1000) : 0;
+    const prevCond = this._bodyCond();
+    if (offlineSec >= 60) {
+      this._applyElapsedRealTime(offlineSec, this.inHouse);
+    }
+    this._savePrefs();
 
     const root = document.createElement("div");
     root.id = "pixel-cat-layer";
@@ -272,6 +445,7 @@ const PixelCat = {
       <div id="pixel-cat-actor" class="pixel-cat-actor" role="button" tabindex="0" aria-label="Mèo trắng học tập">
         <div id="pixel-cat-bubble" class="pixel-cat-bubble hidden" aria-live="polite"></div>
         <div id="pixel-cat-sprite" class="pixel-cat-sprite"></div>
+        <span id="pixel-cat-status" class="pixel-cat-status"></span>
       </div>
     `;
     document.body.appendChild(root);
@@ -280,6 +454,7 @@ const PixelCat = {
     this._catEl = document.getElementById("pixel-cat-actor");
     this._spriteEl = document.getElementById("pixel-cat-sprite");
     this._bubbleEl = document.getElementById("pixel-cat-bubble");
+    this._statusEl = document.getElementById("pixel-cat-status");
     this._houseEl = document.getElementById("pixel-cat-house");
     this._houseImg = document.getElementById("pixel-cat-house-img");
     this.bowlEl = document.getElementById("pixel-cat-bowl");
@@ -288,12 +463,41 @@ const PixelCat = {
 
     this._updateHouseVisual();
     this._updateBowlVisual();
+    this._updateCatStatusTag();
     this._placeInitially();
     this._placeBowlInitially();
     this._bindEvents();
     this._bindBowlEvents();
 
-    this.nextIdleChatAt = performance.now() + 18000 + Math.random() * 14000;
+    // Gentle real-time welcome-back greeting if user returned after a while!
+    if (offlineSec >= 3600 && !this.inHouse) {
+      const condNow = this._bodyCond();
+      if ((condNow === "thin" || condNow === "underweight") && prevCond !== condNow) {
+        setTimeout(() => { this.say(this._pickLine("return_thin"), 4200, true); this._flashStatus(4500); }, 1400);
+      } else if (this.hunger <= 45) {
+        setTimeout(() => { this.say(this._pickLine("return_hungry"), 3800, true); this._flashStatus(4000); }, 1400);
+      }
+    }
+
+    // Flush real-time clock on tab hide/show & unload
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        this._savePrefs();
+      } else {
+        const dtSec = Math.max(0, (Date.now() - this.lastTickAt) / 1000);
+        if (dtSec >= 30) {
+          this._applyElapsedRealTime(dtSec, this.inHouse || this.state === "sleep");
+          this._updateBowlVisual();
+          this._updateCatStatusTag();
+        }
+        this.lastTickAt = Date.now();
+        this.lastTs = performance.now();
+        this._savePrefs();
+      }
+    });
+    window.addEventListener("beforeunload", () => this._savePrefs());
+
+    this.nextIdleChatAt = performance.now() + 24000 + Math.random() * 18000;
     this.lastTs = performance.now();
     this.rafId = requestAnimationFrame((ts) => this._loop(ts));
   },
@@ -311,12 +515,20 @@ const PixelCat = {
     const tag = document.getElementById("pixel-cat-bowl-tag");
     if (tag) {
       const pct = Math.round(this.hunger);
+      const kg = this._weightKg();
+      const condLabel = this._condLabel();
+      const eta = this._formatEtaHungry();
       if (this._isZh()) {
-        tag.textContent = this.foodLevel === 0 ? `饿度 ${pct}% · 点我加粮` : `饱腹 ${pct}% · 可拖动`;
+        tag.textContent = this.foodLevel === 0
+          ? `饱腹 ${pct}% · ${kg}kg(${condLabel}) · 点我加粮`
+          : `饱腹 ${pct}% · ${kg}kg(${condLabel}) · ${eta}`;
       } else {
-        tag.textContent = this.foodLevel === 0 ? `No ${pct}% · Bấm đổ hạt` : `No ${pct}% · Kéo di chuyển`;
+        tag.textContent = this.foodLevel === 0
+          ? `No ${pct}% · ${kg}kg (${condLabel}) · Bấm đổ hạt`
+          : `No ${pct}% · ${kg}kg (${condLabel}) · ${eta}`;
       }
     }
+    this._updateCatStatusTag();
   },
 
   _placeBowlInitially() {
@@ -367,19 +579,28 @@ const PixelCat = {
       try { this.bowlEl.releasePointerCapture(e.pointerId); } catch (_) {}
 
       if (!this.bowlDragMoved) {
-        // Click bowl -> Refill golden fish kibble!
+        // Click bowl -> Refill golden fish kibble (or lure cat to snack if already full!)
         this.foodLevel = 2;
         this._savePrefs();
         this._updateBowlVisual();
         this.bowlEl.classList.remove("is-refill-pop");
         void this.bowlEl.offsetWidth;
         this.bowlEl.classList.add("is-refill-pop");
+        const cond = this._bodyCond();
         if (!this.inHouse) {
-          this.say(this._pickLine("bowl_refilled"), 2500, true);
+          if (this.hunger >= this.OVERFEED_THRESHOLD) {
+            this.say(this._pickLine("overeat"), 2800, true);
+            this._flashStatus(3600);
+          } else {
+            this.say(this._pickLine("bowl_refilled"), 2400, true);
+          }
         } else {
           this._toastHouse(this._pickLine("bowl_refilled"));
         }
-        this._tryLureCatToFood(true);
+        // Only lure if not completely bloated (or still allow force-feed snacking if < 99% or underweight)
+        if (this.hunger < 99 || cond !== "fat") {
+          this._tryLureCatToFood(true);
+        }
         return;
       }
 
@@ -396,8 +617,10 @@ const PixelCat = {
   _tryLureCatToFood(force = false) {
     if (this.foodLevel <= 0 || this.dragging || this.bowlDragging || this.bowlFalling) return;
     if (this.state === "sniff" || this.state === "eat" || this.state === "to_food" || this.state === "lick_lips" || this.state === "sulk_march") return;
-    const dist = Math.hypot(this.bowlX - this.x, this.bowlY - this.y);
-    const hungryEnough = this.hunger <= 62 || (force && this.hunger < 92) || (dist <= 260 && this.hunger < 88);
+    // Realistic hunger gating: only auto-eat when truly hungry (<= 55%)!
+    // Forced clicks by the user lure the cat even when barely hungry -> triggers overfeeding / weight gain!
+    const cond = this._bodyCond();
+    const hungryEnough = this.hunger <= this.AUTO_EAT_THRESHOLD || force;
     if (!hungryEnough) return;
 
     // Fresh food melts sulking faster!
@@ -429,21 +652,63 @@ const PixelCat = {
     // Same ledge -> walk briskly to bowl; different ledge -> leap right beside it!
     const sameLedge = this.ledge && Math.abs(this.ledge.y - targetY) <= 10;
     if (sameLedge) {
-      this._setState("to_food", 6);
+      this._setState("to_food", 8);
     } else {
-      const peakY = Math.min(this.y, targetY) - Math.max(46, Math.min(125, Math.abs(targetX - this.x) * 0.32 + 42));
-      const hUp = Math.max(20, this.y - peakY);
+      const grav = this._getGravity();
+      const arcBoost = cond === "fat" ? 30 : (cond === "thin" || cond === "underweight" ? 32 : 42);
+      const peakY = Math.min(this.y, targetY) - Math.max(36, Math.min(118, Math.abs(targetX - this.x) * 0.30 + arcBoost));
+      const hUp = Math.max(18, this.y - peakY);
       const hDown = Math.max(10, targetY - peakY);
-      this.vy = -Math.sqrt(2 * this.GRAVITY * hUp);
-      const tTotal = (-this.vy / this.GRAVITY) + Math.sqrt(2 * hDown / this.GRAVITY);
-      this.vx = (targetX - this.x) / Math.max(0.22, tTotal);
+      this.vy = -Math.sqrt(2 * grav * hUp);
+      const tTotal = (-this.vy / grav) + Math.sqrt(2 * hDown / grav);
+      this.vx = (targetX - this.x) / Math.max(0.24, tTotal);
       this.ledge = null;
       this.fallPeakY = this.y;
       this.jumpTarget = { lg: this.bowlLedge, x: targetX, y: targetY, toFood: true };
-      this.scaleX = 0.86;
-      this.scaleY = 1.16;
+      this.scaleX = 0.88;
+      this.scaleY = 1.14;
       this._setState("jump", 3.5);
     }
+  },
+
+  _getGravity() {
+    const c = this._bodyCond();
+    if (c === "fat") return Math.round(this.GRAVITY * 1.18);
+    if (c === "chubby") return Math.round(this.GRAVITY * 1.08);
+    return this.GRAVITY;
+  },
+
+  _getWalkSpeed() {
+    const c = this._bodyCond();
+    if (c === "fat") return Math.round(this.WALK_SPEED * 0.58);
+    if (c === "chubby") return Math.round(this.WALK_SPEED * 0.78);
+    if (c === "underweight") return Math.round(this.WALK_SPEED * 0.58);
+    if (c === "thin") return Math.round(this.WALK_SPEED * 0.78);
+    return this.WALK_SPEED;
+  },
+
+  _getRunSpeed() {
+    const c = this._bodyCond();
+    if (c === "chubby") return Math.round(this.RUN_SPEED * 0.72);
+    if (c === "fat" || c === "thin" || c === "underweight") return 0; // too heavy or tired for zoomies!
+    return this.RUN_SPEED;
+  },
+
+  _bodyScaleForState() {
+    // Dedicated Row 7 sprites are already sculpted fat/thin — avoid double-stretching them!
+    if (
+      this.state === "fat_idle" || this.state === "fat_pant" || this.state === "fat_roll" ||
+      this.state === "thin_idle" || this.state === "thin_slump"
+    ) return [1, 1];
+    const c = this._bodyCond();
+    if ((this.state === "walk" || this.state === "to_food") && (c === "fat" || c === "chubby" || c === "thin" || c === "underweight")) {
+      return [1, 1];
+    }
+    if (c === "fat") return [1.18, 0.94];
+    if (c === "chubby") return [1.09, 0.97];
+    if (c === "thin") return [0.91, 1.02];
+    if (c === "underweight") return [0.84, 1.04];
+    return [1, 1];
   },
 
   _isZh() {
@@ -929,12 +1194,16 @@ const PixelCat = {
   },
 
   _tryPickJumpTarget() {
+    const cond = this._bodyCond();
+    // Fat & weak thin cats strongly dislike jumping high!
+    const maxUp = cond === "fat" ? 95 : (cond === "chubby" ? 140 : (cond === "underweight" || cond === "thin" ? 100 : 195));
+    const maxDx = cond === "fat" ? 175 : (cond === "underweight" ? 170 : 270);
     const ledges = this.getLedges();
     const candidates = [];
     for (const lg of ledges) {
       if (this.ledge && lg.el === this.ledge.el && lg.isFloor === this.ledge.isFloor) continue;
       const dy = this.y - lg.y; // positive = higher box
-      if (dy > 195 || dy < -290) continue;
+      if (dy > maxUp || dy < -290) continue;
       // Pick closest comfortable landing x on that box edge
       const pad = 22;
       const minX = lg.x1 + pad;
@@ -942,7 +1211,7 @@ const PixelCat = {
       if (maxX <= minX) continue;
       let tx = Math.max(minX, Math.min(maxX, this.x + (Math.random() - 0.5) * 180));
       const dx = Math.abs(tx - this.x);
-      if (dx > 270) continue;
+      if (dx > maxDx) continue;
       // Avoid jumping to same exact spot
       if (Math.hypot(dx, dy) < 36) continue;
       candidates.push({ lg, tx, ty: lg.y, score: (lg.isFloor ? 0.35 : 1) + (dy > 10 ? 0.4 : 0) });
@@ -959,37 +1228,110 @@ const PixelCat = {
   },
 
   _launchJump(target) {
+    const cond = this._bodyCond();
+    const grav = this._getGravity();
+    const arcBoost = cond === "fat" ? 28 : (cond === "chubby" ? 36 : (cond === "thin" || cond === "underweight" ? 30 : 44));
+    const maxArc = cond === "fat" ? 82 : (cond === "underweight" ? 86 : 125);
     this.jumpTarget = { el: target.lg.el, lg: target.lg, x: target.tx, y: target.ty };
     this.facing = target.tx >= this.x ? 1 : -1;
-    const peakY = Math.min(this.y, target.ty) - Math.max(46, Math.min(125, Math.abs(target.tx - this.x) * 0.36 + 44));
-    const hUp = Math.max(20, this.y - peakY);
+    const peakY = Math.min(this.y, target.ty) - Math.max(32, Math.min(maxArc, Math.abs(target.tx - this.x) * 0.32 + arcBoost));
+    const hUp = Math.max(16, this.y - peakY);
     const hDown = Math.max(10, target.ty - peakY);
-    this.vy = -Math.sqrt(2 * this.GRAVITY * hUp);
-    const tTotal = (-this.vy / this.GRAVITY) + Math.sqrt(2 * hDown / this.GRAVITY);
-    this.vx = (target.tx - this.x) / Math.max(0.18, tTotal);
+    this.vy = -Math.sqrt(2 * grav * hUp);
+    const tTotal = (-this.vy / grav) + Math.sqrt(2 * hDown / grav);
+    this.vx = (target.tx - this.x) / Math.max(0.2, tTotal);
     this.ledge = null;
     this.fallPeakY = this.y;
-    this.scaleX = 0.85;
-    this.scaleY = 1.18;
+    this.scaleX = cond === "fat" ? 0.94 : 0.85;
+    this.scaleY = cond === "fat" ? 1.08 : 1.18;
     this._setState("jump", 3);
   },
 
   _chooseNextBehavior() {
-    // Check real cat hunger priority first!
-    if (this.foodLevel > 0 && this.hunger <= 62) {
+    const nowMs = Date.now();
+    // Check real-time hunger priority first! (No more constant spamming!)
+    if (this.foodLevel > 0 && this.hunger <= this.AUTO_EAT_THRESHOLD) {
       this._tryLureCatToFood(false);
       if (this.state === "to_food" || this.state === "jump") return;
-    } else if (this.foodLevel === 0 && this.hunger <= 36 && performance.now() - this.lastBegAt > 20000) {
-      this.lastBegAt = performance.now();
-      this._setState("hungry_beg", 3.0);
-      this.say(this._pickLine("hungry_beg"), 3600, true);
+    } else if (this.foodLevel === 0 && this.hunger <= 30 && (nowMs - this.lastBegAt) >= this.BEG_COOLDOWN_MS) {
+      this.lastBegAt = nowMs;
+      this._savePrefs();
+      this._setState("hungry_beg", 3.2);
+      this.say(this._pickLine("hungry_beg"), 3800, true);
+      this._flashStatus(3800);
       return;
     }
 
+    const cond = this._bodyCond();
     const r = Math.random();
     const width = this.ledge ? (this.ledge.x2 - this.ledge.x1) : 100;
 
-    // Occasional parkour jump to another card edge!
+    // 1) FAT / CHUBBY: Lazy, sleepy, rolls around, pants after barely walking, hates jumping!
+    if (cond === "fat") {
+      if (r < 0.30) {
+        this._setState("fat_roll", 5.5 + Math.random() * 4.0);
+        if (Math.random() < 0.25) this.say(this._pickLine("fat_lazy"), 3200);
+      } else if (r < 0.56) {
+        this._setState("fat_idle", 4.5 + Math.random() * 3.0);
+      } else if (r < 0.72) {
+        this._setState("sleep", 7.0 + Math.random() * 5.0);
+      } else if (r < 0.84 && width >= 90) {
+        this.facing = Math.random() < 0.5 ? 1 : -1;
+        this._setState("walk", 2.0 + Math.random() * 1.8);
+      } else if (r < 0.94) {
+        this._setState("fat_pant", 2.4);
+      } else {
+        this._setState("yawn", 1.8);
+      }
+      return;
+    }
+    if (cond === "chubby") {
+      if (r < 0.14) {
+        const jt = this._tryPickJumpTarget();
+        if (jt) {
+          this.jumpTarget = jt;
+          this.facing = jt.tx >= this.x ? 1 : -1;
+          this._setState("pounce", 0.52);
+          return;
+        }
+      }
+      if (r < 0.36) {
+        this._setState("fat_roll", 4.5 + Math.random() * 3.0);
+      } else if (r < 0.52) {
+        this._setState("loaf", 4.5 + Math.random() * 3.0);
+      } else if (r < 0.72 && width >= 90) {
+        this.facing = Math.random() < 0.5 ? 1 : -1;
+        this._setState("walk", 2.4 + Math.random() * 2.2);
+      } else if (r < 0.84) {
+        this._setState("groom", 2.8);
+      } else if (r < 0.93) {
+        this._setState("sleep", 6.5 + Math.random() * 4.0);
+      } else {
+        this._setState("fat_idle", 3.2);
+      }
+      return;
+    }
+
+    // 2) THIN / UNDERWEIGHT: Sluggish, lethargic, droopy, sighs, slumps often!
+    if (cond === "underweight" || cond === "thin") {
+      const slumpChance = cond === "underweight" ? 0.38 : 0.24;
+      if (r < slumpChance) {
+        this._setState("thin_slump", 5.2 + Math.random() * 3.8);
+        if (Math.random() < 0.28) this.say(this._pickLine("thin_tired"), 3400);
+      } else if (r < slumpChance + 0.26) {
+        this._setState("thin_idle", 3.8 + Math.random() * 2.5);
+      } else if (r < slumpChance + 0.44) {
+        this._setState("sleep", 6.5 + Math.random() * 5.0);
+      } else if (r < slumpChance + 0.62 && width >= 90) {
+        this.facing = Math.random() < 0.5 ? 1 : -1;
+        this._setState("walk", 2.2 + Math.random() * 2.0);
+      } else {
+        this._setState("yawn", 2.0);
+      }
+      return;
+    }
+
+    // 3) FIT: Healthy, playful, energetic cat!
     if (r < 0.24) {
       const jt = this._tryPickJumpTarget();
       if (jt) {
@@ -1003,7 +1345,7 @@ const PixelCat = {
     }
     if (r < 0.56 && width >= 90) {
       this.facing = Math.random() < 0.5 ? 1 : -1;
-      const isZoomie = width >= 220 && Math.random() < 0.28;
+      const isZoomie = width >= 220 && this._getRunSpeed() > 0 && Math.random() < 0.28;
       this._setState(isZoomie ? "run" : "walk", isZoomie ? 1.8 + Math.random() * 1.4 : 2.6 + Math.random() * 3.0);
     } else if (r < 0.67) {
       this._setState("groom", 2.8 + Math.random() * 1.6);
@@ -1024,13 +1366,43 @@ const PixelCat = {
     const dt = Math.min(0.05, Math.max(0.001, (ts - this.lastTs) / 1000));
     this.lastTs = ts;
 
-    // Gentle real-time hunger decay (faster awake, slower sleeping / in house)
-    const decayRate = (this.inHouse || this.state === "sleep") ? 0.22 : (this.state === "eat" ? 0 : 0.85);
-    if (decayRate > 0) {
+    // Real-time hunger & gradual body-weight clock (uses realistic hours, NOT seconds!)
+    const isResting = this.inHouse || this.state === "sleep" || this.state === "fat_roll" || this.state === "thin_slump";
+    if (this.state !== "eat") {
       const prevH = Math.round(this.hunger);
-      this.hunger = Math.max(0, this.hunger - decayRate * dt);
-      if (Math.round(this.hunger) !== prevH && Math.round(this.hunger) % 5 === 0) {
+      const prevCond = this._bodyCond();
+      const decayPerSec = (isResting ? this.HUNGER_DECAY_REST_PER_HR : this.HUNGER_DECAY_AWAKE_PER_HR) / 3600;
+      this.hunger = Math.max(0, this.hunger - decayPerSec * dt);
+
+      // Gradual weight drift in real time
+      if (this.hunger <= 5) {
+        this.weight = Math.max(0, this.weight - (this.WEIGHT_STARVE_RATE_PER_HR * 1.25 / 3600) * dt);
+      } else if (this.hunger <= 20) {
+        this.weight = Math.max(0, this.weight - (this.WEIGHT_STARVE_RATE_PER_HR / 3600) * dt);
+      } else if (this.hunger < 70 && this.weight > 54) {
+        this.weight = Math.max(50, this.weight - (this.WEIGHT_LOSE_RATE_PER_HR / 3600) * dt);
+      } else if (this.hunger > 65 && this.weight < 46) {
+        this.weight = Math.min(50, this.weight + (this.WEIGHT_RECOVER_RATE_PER_HR / 3600) * dt);
+      }
+
+      // Gentle extra calorie burn while walking/zooming around (helps chubby/fat cats slim down!)
+      if (!this.inHouse && this.weight > 51 && (this.state === "walk" || this.state === "run" || this.state === "jump")) {
+        const burn = this.state === "run" ? 0.045 : (this.state === "jump" ? 0.08 : 0.018);
+        this.weight = Math.max(50, this.weight - burn * dt);
+      }
+
+      const newCond = this._bodyCond();
+      if (newCond !== prevCond) {
         this._updateBowlVisual();
+        this._flashStatus(4200);
+        if (newCond === "thin" || newCond === "underweight") {
+          this.say(this._pickLine("thin_warn"), 3500, true);
+        } else if (newCond === "fit" && (prevCond === "chubby" || prevCond === "fat" || prevCond === "thin" || prevCond === "underweight")) {
+          this.say(this._pickLine("recover_fit"), 3200, true);
+        }
+        this._savePrefs();
+      } else if (Math.round(this.hunger) !== prevH || Date.now() - this.lastSaveAt > 15000) {
+        if (Math.round(this.hunger) !== prevH) this._updateBowlVisual();
         this._savePrefs();
       }
     }
@@ -1101,10 +1473,12 @@ const PixelCat = {
       } else if (this.state === "jump" || this.state === "fall" || this.state === "thrown") {
         const prevY = this.y;
         const isThrown = this.state === "thrown";
-        this.vy += this.GRAVITY * dt;
+        const cond = this._bodyCond();
+        const grav = this._getGravity();
+        this.vy += grav * dt;
         if (isThrown) {
           // Gentle aerodynamic drag while flung
-          const drag = Math.pow(0.988, dt * 60);
+          const drag = Math.pow(cond === "fat" ? 0.985 : 0.988, dt * 60);
           this.vx *= drag;
           this.vy *= drag;
           this.facing = this.vx >= 0 ? 1 : -1;
@@ -1135,8 +1509,8 @@ const PixelCat = {
           }
         }
 
-        // Elastic viewport wall & ceiling bounces!
-        const bounce = isThrown ? 0.58 : 0.4;
+        // Elastic viewport wall & ceiling bounces! (Heavier fat cats bounce less!)
+        const bounce = isThrown ? (cond === "fat" ? 0.42 : (cond === "chubby" ? 0.5 : 0.58)) : 0.38;
         if (this.x < 22) {
           this.x = 22;
           if (isThrown && Math.abs(this.vx) > 220) {
@@ -1193,11 +1567,19 @@ const PixelCat = {
             this._setState("splat", 0.28);
             this.say(this._pickLine("dizzy"), 2600, true);
           } else {
-            // Normal soft squash & stretch landing (+ gentle skid if tossed sideways)
-            this.scaleX = 1.24;
-            this.scaleY = 0.76;
+            // Normal soft squash & stretch landing (+ heavy thud & panting if fat, slump if thin!)
+            const landCond = this._bodyCond();
+            this.scaleX = landCond === "fat" ? 1.34 : 1.24;
+            this.scaleY = landCond === "fat" ? 0.68 : 0.76;
             this.slideVx = carryVx;
-            this._setState(Math.random() < 0.35 ? "idle" : "walk", Math.random() < 0.35 ? 1.2 : 2.2);
+            if (landCond === "fat" && Math.random() < 0.75) {
+              this._setState("fat_pant", 2.2);
+              this.say(this._pickLine("fat_pant"), 2800);
+            } else if ((landCond === "underweight" || landCond === "thin") && Math.random() < 0.55) {
+              this._setState("thin_slump", 3.0);
+            } else {
+              this._setState(Math.random() < 0.35 ? "idle" : "walk", Math.random() < 0.35 ? 1.2 : 2.2);
+            }
           }
         };
 
@@ -1274,7 +1656,7 @@ const PixelCat = {
               this.say(this._pickLine("sniff_food"), 2200, true);
             } else {
               this.facing = dx >= 0 ? 1 : -1;
-              this.x += this.facing * 92 * dt;
+              this.x += this.facing * Math.round(this._getWalkSpeed() * 1.45) * dt;
             }
           }
         } else if (this.state === "sniff") {
@@ -1282,8 +1664,10 @@ const PixelCat = {
           if (this.stateTimer <= 0) {
             if (this.foodLevel > 0) {
               this.foodBitesTaken = 0;
-              this._setState("eat", this.foodLevel >= 2 ? 3.8 : 2.3);
-              this.say(this._pickLine("eat_food"), 2600, true);
+              this.eatTimer = 0;
+              this.mealStartHunger = this.hunger;
+              this._setState("eat", this.foodLevel >= 2 ? 3.4 : 2.2);
+              this.say(this._pickLine("eat_food"), 2500, true);
             } else {
               this._setState("hungry_beg", 2.4);
               this.say(this._pickLine("hungry_beg"), 3000, true);
@@ -1292,64 +1676,121 @@ const PixelCat = {
         } else if (this.state === "eat") {
           this.facing = this.bowlX >= this.x ? 1 : -1;
           this.eatTimer += dt;
-          this.hunger = Math.min(100, this.hunger + 22 * dt);
-          if (this.eatTimer >= 1.6 && this.foodLevel > 0 && !this.bowlDragging) {
+          this.hunger = Math.min(100, this.hunger + 16 * dt);
+          if (this.eatTimer >= 1.5 && this.foodLevel > 0 && !this.bowlDragging) {
             this.eatTimer = 0;
             this.foodLevel = Math.max(0, this.foodLevel - 1);
             this._updateBowlVisual();
             this._savePrefs();
           }
-          if (this.stateTimer <= 0 || this.foodLevel <= 0 || this.hunger >= 100 || this.bowlDragging) {
-            if (this.foodLevel > 0 && this.hunger >= 99) {
+          if (this.stateTimer <= 0 || this.foodLevel <= 0 || this.bowlDragging) {
+            const startH = this.mealStartHunger;
+            const prevCond = this._bodyCond();
+            if (this.foodLevel > 0 && this.stateTimer <= 0) {
               this.foodLevel = Math.max(0, this.foodLevel - 1);
             }
-            this.hunger = Math.min(100, Math.max(this.hunger, 92));
+            // Realistic meal satiety + weight effects!
+            this.hunger = Math.min(100, Math.max(this.hunger, startH + 34));
+            if (startH >= this.OVERFEED_THRESHOLD) {
+              // Overfeeding! Even slightly hungry + fed repeatedly -> cat gets chubby -> fat!
+              const gain = startH >= 78 ? 11 : 7;
+              this.weight = Math.min(100, this.weight + gain);
+              this.mealResult = "overfeed";
+            } else if (this.weight < 46) {
+              // Healthy meal while underweight/thin -> gently regains weight!
+              const rec = this.weight < 26 ? 9 : 6;
+              this.weight = Math.min(54, this.weight + rec);
+              this.mealResult = this._bodyCond() === "fit" && prevCond !== "fit" ? "recover" : "happy";
+            } else {
+              this.mealResult = "happy";
+            }
+            this._mealPrevCond = prevCond;
             this._updateBowlVisual();
+            this._flashStatus(4200);
             this._savePrefs();
-            this._setState("lick_lips", 1.3);
+            this._setState("lick_lips", 1.25);
           }
         } else if (this.state === "lick_lips") {
           if (this.stateTimer <= 0) {
-            this._setState("full_happy", 2.2);
-            this.say(this._pickLine("full_happy"), 3400, true);
+            const condNow = this._bodyCond();
+            if (this.mealResult === "overfeed") {
+              if (condNow === "fat" && this._mealPrevCond !== "fat") {
+                this.say(this._pickLine("fat_gain"), 4000, true);
+                this._setState("fat_roll", 3.6);
+              } else if (condNow === "chubby" && this._mealPrevCond !== "chubby" && this._mealPrevCond !== "fat") {
+                this.say(this._pickLine("chubby_warn"), 3800, true);
+                this._setState("fat_idle", 2.8);
+              } else {
+                this.say(this._pickLine("overeat"), 3400, true);
+                this._setState(condNow === "fat" ? "fat_pant" : "full_happy", 2.4);
+              }
+            } else if (this.mealResult === "recover") {
+              this.say(this._pickLine("recover_fit"), 3600, true);
+              this._setState("full_happy", 2.2);
+            } else {
+              this.say(this._pickLine("full_happy"), 3200, true);
+              this._setState("full_happy", 2.2);
+            }
+            this.mealResult = null;
           }
         } else if (this.state === "full_happy") {
           if (this.stateTimer <= 0) {
-            this._setState(Math.random() < 0.55 ? "groom" : "loaf", 3.6);
+            const c = this._bodyCond();
+            if (c === "fat") this._setState("fat_roll", 4.5);
+            else if (c === "thin" || c === "underweight") this._setState("thin_idle", 3.0);
+            else this._setState(Math.random() < 0.55 ? "groom" : "loaf", 3.6);
           }
         } else if (this.state === "hungry_beg") {
           if (this.stateTimer <= 0) {
-            this._setState("idle", 1.5);
+            const c = this._bodyCond();
+            this._setState(c === "thin" || c === "underweight" ? "thin_slump" : "idle", c === "thin" || c === "underweight" ? 3.5 : 1.5);
           }
         } else if (this.state === "walk" || this.state === "run") {
-          const spd = this.state === "run" ? this.RUN_SPEED : this.WALK_SPEED;
+          const condNow = this._bodyCond();
+          const spd = this.state === "run" ? (this._getRunSpeed() || this._getWalkSpeed()) : this._getWalkSpeed();
           this.x += this.facing * spd * dt;
           const minX = this.ledge.x1 + 14;
           const maxX = this.ledge.x2 - 14;
           if (this.x <= minX || this.x >= maxX) {
             this.x = Math.max(minX, Math.min(maxX, this.x));
-            // Realistic edge hesitation: turn around, scratch edge, or leap to another box!
-            const roll = Math.random();
-            if (roll < 0.38) {
-              const jt = this._tryPickJumpTarget();
-              if (jt) {
-                this.jumpTarget = jt;
-                this.facing = jt.tx >= this.x ? 1 : -1;
-                this.scaleX = 1.12;
-                this.scaleY = 0.86;
-                this._setState("pounce", 0.42);
+            if (condNow === "fat") {
+              // Fat cat gets winded just reaching the edge of a card!
+              this.facing *= -1;
+              this._setState("fat_pant", 2.5);
+              if (Math.random() < 0.45) this.say(this._pickLine("fat_pant"), 2800);
+            } else if (condNow === "underweight" || condNow === "thin") {
+              this.facing *= -1;
+              this._setState("thin_slump", 3.4);
+            } else {
+              // Realistic edge hesitation: turn around, scratch edge, or leap to another box!
+              const roll = Math.random();
+              if (roll < 0.38) {
+                const jt = this._tryPickJumpTarget();
+                if (jt) {
+                  this.jumpTarget = jt;
+                  this.facing = jt.tx >= this.x ? 1 : -1;
+                  this.scaleX = 1.12;
+                  this.scaleY = 0.86;
+                  this._setState("pounce", 0.42);
+                } else {
+                  this.facing *= -1;
+                  this._setState("scratch_e", 1.1);
+                }
+              } else if (roll < 0.58) {
+                this._setState("scratch_e", 1.2);
               } else {
                 this.facing *= -1;
-                this._setState("scratch_e", 1.1);
+                this._setState("idle", 0.8);
               }
-            } else if (roll < 0.58) {
-              this._setState("scratch_e", 1.2);
-            } else {
-              this.facing *= -1;
-              this._setState("idle", 0.8);
             }
           }
-          if (this.stateTimer <= 0) this._chooseNextBehavior();
+          if (this.stateTimer <= 0) {
+            if (condNow === "fat" && Math.random() < 0.6) {
+              this._setState("fat_pant", 2.3);
+            } else {
+              this._chooseNextBehavior();
+            }
+          }
         } else if (this.state === "pounce") {
           // Subtle butt-wiggle crouch before jumping!
           this.scaleX = 1.12 + Math.sin(this.animTime * 34) * 0.04;
@@ -1390,15 +1831,29 @@ const PixelCat = {
     let fps = 4;
     let flip = false;
 
+    const cond = this._bodyCond();
     switch (this.state) {
       case "idle":
-        if (this.blinking) seq = this.ANIMS.idle_blink;
+        if (cond === "fat") seq = this.ANIMS.fat_idle;
+        else if (cond === "thin" || cond === "underweight") seq = this.ANIMS.thin_idle;
+        else if (this.blinking) seq = this.ANIMS.idle_blink;
         else if (Math.sin(this.animTime * 2.2) > 0.5) seq = this.ANIMS.idle_tail;
         else seq = this.ANIMS.idle;
         break;
       case "walk":
-        seq = this.facing >= 0 ? this.ANIMS.walk_e : this.ANIMS.walk_w;
-        fps = 7;
+      case "to_food":
+        if (cond === "fat" || cond === "chubby") {
+          seq = this.ANIMS.fat_walk;
+          fps = cond === "fat" ? 4.5 : 6;
+          flip = this.facing < 0;
+        } else if (cond === "thin" || cond === "underweight") {
+          seq = this.ANIMS.thin_walk;
+          fps = 4;
+          flip = this.facing < 0;
+        } else {
+          seq = this.facing >= 0 ? this.ANIMS.walk_e : this.ANIMS.walk_w;
+          fps = this.state === "to_food" ? 9 : 7;
+        }
         break;
       case "run":
         seq = this.facing >= 0 ? this.ANIMS.walk_e : this.ANIMS.walk_w;
@@ -1480,10 +1935,6 @@ const PixelCat = {
       case "headpat_ok":
         seq = this.ANIMS.headpat_ok;
         break;
-      case "to_food":
-        seq = this.facing >= 0 ? this.ANIMS.walk_e : this.ANIMS.walk_w;
-        fps = 9;
-        break;
       case "sniff":
         seq = this.ANIMS.sniff;
         fps = 4;
@@ -1504,17 +1955,38 @@ const PixelCat = {
         seq = this.ANIMS.hungry_beg;
         fps = 3;
         break;
+      case "fat_idle":
+        seq = this.ANIMS.fat_idle;
+        break;
+      case "fat_pant":
+        seq = this.ANIMS.fat_pant;
+        break;
+      case "fat_roll":
+        seq = this.ANIMS.fat_roll;
+        flip = this.facing < 0;
+        break;
+      case "thin_idle":
+        seq = this.ANIMS.thin_idle;
+        break;
+      case "thin_slump":
+        seq = this.ANIMS.thin_slump;
+        flip = this.facing < 0;
+        break;
     }
 
     const idx = Math.floor(this.animTime * fps) % seq.length;
     const [col, row] = seq[idx];
+    const [bsx, bsy] = this._bodyScaleForState();
+    const breath = (this.state === "fat_pant")
+      ? Math.sin(this.animTime * 11) * 0.04
+      : (this.state === "thin_slump" ? Math.sin(this.animTime * 2.4) * 0.02 : 0);
     const wobble = this.state === "dizzy"
       ? Math.sin(this.animTime * 10) * 6
       : (this.state === "sulk_lock"
         ? Math.sin(this.animTime * 18) * 3
         : (this.state === "thrown" ? this.airAngle : 0));
     this._spriteEl.style.backgroundPosition = `${-col * this.SIZE}px ${-row * this.SIZE}px`;
-    this._spriteEl.style.transform = `rotate(${wobble.toFixed(1)}deg) scale(${(flip ? -1 : 1) * this.scaleX}, ${this.scaleY})`;
+    this._spriteEl.style.transform = `rotate(${wobble.toFixed(1)}deg) scale(${((flip ? -1 : 1) * this.scaleX * bsx * (1 + breath)).toFixed(3)}, ${(this.scaleY * bsy * (1 - breath)).toFixed(3)})`;
   },
 
   _applyTransform() {

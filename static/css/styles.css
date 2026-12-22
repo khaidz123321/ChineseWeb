@@ -3687,7 +3687,7 @@ details.clean-details summary::-webkit-details-marker { display: none; }
   width: 48px;
   height: 48px;
   background-repeat: no-repeat;
-  background-size: 384px 336px; /* 8x7 grid of 48x48 (1.5x crisp 32x32) */
+  background-size: 384px 384px; /* 8x8 grid of 48x48 (1.5x crisp 32x32) */
   image-rendering: pixelated;
   image-rendering: crisp-edges;
   transform-origin: center bottom;
@@ -3695,6 +3695,42 @@ details.clean-details summary::-webkit-details-marker { display: none; }
 }
 .pixel-cat-actor.is-dragging .pixel-cat-sprite {
   filter: drop-shadow(0 10px 10px rgba(54, 40, 46, 0.22));
+}
+.pixel-cat-status {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 50%;
+  transform: translateX(-50%) translateY(2px);
+  white-space: nowrap;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--text-main);
+  background: rgba(255, 252, 252, 0.96);
+  border: 1px solid #E5C8CE;
+  border-radius: 999px;
+  padding: 2px 8px;
+  box-shadow: 0 4px 12px rgba(54, 40, 46, 0.1);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.pixel-cat-status.cond-fat,
+.pixel-cat-status.cond-chubby {
+  border-color: #E2B39A;
+  color: #8E4A2A;
+  background: rgba(255, 248, 242, 0.97);
+}
+.pixel-cat-status.cond-thin,
+.pixel-cat-status.cond-underweight {
+  border-color: #BAC8DE;
+  color: #3E5475;
+  background: rgba(244, 248, 254, 0.97);
+}
+.pixel-cat-actor:hover .pixel-cat-status,
+.pixel-cat-actor.is-status-flash .pixel-cat-status {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
 }
 
 .pixel-cat-bubble {
