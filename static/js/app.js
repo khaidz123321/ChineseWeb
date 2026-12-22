@@ -33,6 +33,7 @@ const State = {
   reviewUnit: "all",   // "all" | "0" (unassigned) | "1".."10"
   reviewView: "study", // "study" | "list" (grouped by lesson)
   reviewQueue: [],
+  reviewIdx: 0,
   reviewFlipped: false,
   reviewDone: 0,
 
@@ -1249,6 +1250,7 @@ async function renderReviewPage() {
     const unitCounts = res.unit_counts || {};
     const totalSavedMode = Number(res.total_cards ?? (res.cards || []).length);
     State.reviewQueue = res.cards || [];
+    State.reviewIdx = Math.max(0, Math.min(State.reviewIdx || 0, Math.max(0, State.reviewQueue.length - 1)));
     State.reviewFlipped = false;
     State.reviewDone = 0;
     if (!State.reviewMode) State.reviewMode = "cue";
@@ -1332,14 +1334,16 @@ async function renderReviewPage() {
         btn.addEventListener("click", () => { State.reviewView = btn.dataset.revView; drawCard(); });
       });
       main.querySelectorAll("[data-rev-unit]").forEach((btn) => {
-        btn.addEventListener("click", () => { State.reviewUnit = btn.dataset.revUnit; renderReviewPage(); });
+        btn.addEventListener("click", () => { State.reviewUnit = btn.dataset.revUnit; State.reviewIdx = 0; renderReviewPage(); });
       });
       document.getElementById("rev-unit-filter")?.addEventListener("change", (e) => {
         State.reviewUnit = e.target.value;
+        State.reviewIdx = 0;
         renderReviewPage();
       });
       document.getElementById("btn-rev-show-all")?.addEventListener("click", () => {
         State.reviewUnit = "all";
+        State.reviewIdx = 0;
         renderReviewPage();
       });
       main.querySelectorAll("[data-rev-move-unit]").forEach((sel) => {
@@ -1367,6 +1371,7 @@ async function renderReviewPage() {
         btn.addEventListener("click", () => {
           State.reviewUnit = btn.dataset.revPracticeUnit;
           State.reviewView = "study";
+          State.reviewIdx = 0;
           renderReviewPage();
         });
       });
@@ -1450,7 +1455,9 @@ async function renderReviewPage() {
         return;
       }
 
-      const card = State.reviewQueue[0];
+      const safeIdx = Math.max(0, Math.min(State.reviewIdx || 0, Math.max(0, State.reviewQueue.length - 1)));
+      State.reviewIdx = safeIdx;
+      const card = State.reviewQueue[safeIdx];
       main.innerHTML = `
         <div class="narrow-wrap stack-lg">
           ${topTabsHtml}
@@ -1471,7 +1478,7 @@ async function renderReviewPage() {
                        ${card.source_tag ? `<span class="pill">${Components.esc(card.source_tag)}</span>` : ""}
                      </div>
                      <div class="row" style="gap:6px; align-items:center">
-                       <span class="pill">${State.reviewQueue.length} ${Components.esc(I18N.t("words_count"))}</span>
+                       <span class="pill">${safeIdx + 1}/${State.reviewQueue.length} ${Components.esc(I18N.t("words_count"))}</span>
                        ${card.lapses > 0 ? `<span class="pill pill-streak">!</span>` : ""}
                      </div>
                    </div>
@@ -1495,14 +1502,15 @@ async function renderReviewPage() {
                             <div class="py-text" style="font-size:20px">${Components.renderTonePinyin(card.pinyin, card.tone_numbers)}</div>
                             ${!I18N.isZh() ? `<div style="font-size:22px; font-weight:800">${Components.esc(card.meaning_vi)}</div><span class="pill">${Components.esc(card.han_viet)}</span>` : ""}
                             <div id="srs-cb-mount" style="width:100%; max-width:520px; text-align:left"></div>
-                            <div class="row center" style="padding-top:8px">
-                              <button type="button" class="btn btn-soft btn-sm" data-srs-rate="1">${Components.esc(I18N.t("rate_1"))}</button>
-                              <button type="button" class="btn btn-secondary btn-sm" data-srs-rate="2">${Components.esc(I18N.t("rate_2"))}</button>
-                              <button type="button" class="btn btn-sage btn-sm" data-srs-rate="3">${Components.esc(I18N.t("rate_3"))}</button>
-                              <button type="button" class="btn btn-primary btn-sm" data-srs-rate="4">${Components.esc(I18N.t("rate_4"))}</button>
-                            </div>
+                            <button type="button" class="btn btn-soft btn-sm" id="btn-flip-srs">${isZh ? "收起答案 (Space)" : "Ẩn đáp án (Space)"}</button>
                           </div>`
                    }
+
+                   <div class="row-between" style="width:100%; max-width:460px; padding-top:12px; border-top:1px solid var(--border); gap:10px; flex-wrap:wrap">
+                     <button type="button" class="btn btn-secondary btn-sm" id="btn-srs-prev" ${safeIdx <= 0 ? "disabled" : ""}>${Components.esc(I18N.t("prev_btn"))}</button>
+                     <span style="font-size:12px; color:var(--text-soft)">${isZh ? "← / → 切换词 · Space 翻面" : "← / → chuyển từ · Space lật thẻ"}</span>
+                     <button type="button" class="btn btn-primary btn-sm" id="btn-srs-next" ${safeIdx >= State.reviewQueue.length - 1 ? "disabled" : ""}>${Components.esc(I18N.t("next_btn"))}</button>
+                   </div>
                  </div>`
           }
         </div>
@@ -1529,7 +1537,24 @@ async function renderReviewPage() {
       }
 
       document.getElementById("btn-flip-srs")?.addEventListener("click", () => {
-        State.reviewFlipped = true; AudioEngine.speak(card.hanzi); drawCard();
+        State.reviewFlipped = !State.reviewFlipped;
+        if (State.reviewFlipped && card) AudioEngine.speak(card.hanzi);
+        drawCard();
+      });
+
+      document.getElementById("btn-srs-prev")?.addEventListener("click", () => {
+        if (State.reviewIdx > 0) {
+          State.reviewIdx--;
+          State.reviewFlipped = false;
+          drawCard();
+        }
+      });
+      document.getElementById("btn-srs-next")?.addEventListener("click", () => {
+        if (State.reviewIdx < State.reviewQueue.length - 1) {
+          State.reviewIdx++;
+          State.reviewFlipped = false;
+          drawCard();
+        }
       });
 
       const cbMount = document.getElementById("srs-cb-mount");
@@ -1544,19 +1569,6 @@ async function renderReviewPage() {
           });
         });
       }
-
-      main.querySelectorAll("[data-srs-rate]").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const quality = Number(btn.dataset.srsRate);
-          const ans = await API.reviewAnswer(card.id, quality);
-          const popped = State.reviewQueue.shift();
-          if (ans.requeue_in_session) { State.reviewQueue.push({ ...popped, lapses: ans.lapses }); CatStickers.pop(false, I18N.isZh() ? "没关系，本轮结尾再复习一次~" : "Không sao, cuối phiên ôn lại sẽ nhớ liền!"); }
-          else { State.reviewDone++; AudioEngine.chime("ok"); if (quality >= 3) CatStickers.pop(true); }
-          State.reviewFlipped = false;
-          if (State.reviewMode !== "mistakes") updateDueBadge(State.reviewQueue.length);
-          drawCard();
-        });
-      });
     };
     drawCard();
   } catch (e) {
@@ -1884,9 +1896,18 @@ document.addEventListener("keydown", (e) => {
     }
   }
 
+  if (e.key === "ArrowLeft" && !e.altKey && !e.ctrlKey && !e.metaKey) {
+    const prevBtn = document.getElementById("btn-srs-prev");
+    if (prevBtn && !prevBtn.disabled) { e.preventDefault(); prevBtn.click(); return; }
+  }
+  if (e.key === "ArrowRight" && !e.altKey && !e.ctrlKey && !e.metaKey) {
+    const nextBtn = document.getElementById("btn-srs-next");
+    if (nextBtn && !nextBtn.disabled) { e.preventDefault(); nextBtn.click(); return; }
+  }
+
   if (["1", "2", "3", "4"].includes(e.key) && !e.altKey && !e.ctrlKey) {
     const idx = Number(e.key) - 1;
-    const el = document.querySelector(`[data-pic-opt="${idx}"]`) || document.querySelector(`[data-fg-opt="${idx}"]`) || document.querySelector(`[data-srs-rate="${e.key}"]`);
+    const el = document.querySelector(`[data-pic-opt="${idx}"]`) || document.querySelector(`[data-fg-opt="${idx}"]`);
     if (el) { el.click(); return; }
   }
 
