@@ -1908,16 +1908,29 @@ def api_create_note():
             (u["id"], hanzi),
         ).fetchone()
         already_in_srs = False
-        if existing and data.get("add_to_srs"):
+        if existing:
             note_id = existing["id"]
-            if int(existing["unit_no"] or 0) == 0 and unit_no > 0:
-                conn.execute("UPDATE user_notes SET unit_no = ?, updated_at = ? WHERE id = ?", (unit_no, now, note_id))
+            new_u = int(existing["unit_no"] or 0)
+            if new_u == 0 and unit_no > 0:
+                new_u = unit_no
+            new_note_text = (data.get("note_text") or "").strip() or existing["note_text"]
+            new_py = pinyin or existing["pinyin"]
+            new_hv = (han_viet or existing["han_viet"]).upper()
+            new_vi = meaning_vi or existing["meaning_vi"]
+            conn.execute(
+                """
+                UPDATE user_notes
+                SET unit_no = ?, note_text = ?, pinyin = ?, han_viet = ?, meaning_vi = ?, updated_at = ?
+                WHERE id = ?
+                """,
+                (new_u, new_note_text, new_py, new_hv, new_vi, now, note_id),
+            )
             chk = conn.execute(
                 "SELECT id FROM review_cards WHERE user_id = ? AND item_type = 'note' AND item_id = ? LIMIT 1",
                 (u["id"], note_id),
             ).fetchone()
             already_in_srs = bool(chk)
-            if not chk:
+            if data.get("add_to_srs") and not chk:
                 conn.execute(
                     """
                     INSERT OR IGNORE INTO review_cards (user_id, item_type, item_id, due_at, interval_days, ease_factor, repetitions, lapses)
@@ -1928,8 +1941,8 @@ def api_create_note():
             conn.commit()
             refreshed = conn.execute("SELECT * FROM user_notes WHERE id = ?", (note_id,)).fetchone()
             out = dict(refreshed)
-            out["in_srs"] = True
-            return {"note": out, "already_in_srs": already_in_srs}
+            out["in_srs"] = bool(chk) or bool(data.get("add_to_srs"))
+            return {"note": out, "already_in_srs": already_in_srs, "already_exists": True}
 
         cur = conn.execute(
             """

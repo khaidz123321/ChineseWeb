@@ -13,7 +13,7 @@
 
   function loadBundle() {
     if (!bundlePromise) {
-      bundlePromise = fetch("./static/data/bundle.json?v=51")
+      bundlePromise = fetch("./static/data/bundle.json?v=52")
         .then((r) => {
           if (!r.ok) throw new Error("Không tải được dữ liệu tĩnh HánXuôi.");
           return r.json();
@@ -604,24 +604,31 @@
       const unitNo = (rawUnit >= 1 && rawUnit <= 10) ? rawUnit : (coreHit ? Number(coreHit.unit_no) : 0);
       const existingNote = st.notes.find((n) => n.hanzi === hz);
       const alreadyCard = st.srsCards.some((c) => c.hanzi === hz);
-      if (existingNote && body.add_to_srs) {
-        existingNote.in_srs = true;
+      if (existingNote) {
         if (!Number(existingNote.unit_no) && unitNo > 0) {
           existingNote.unit_no = unitNo;
-          existingNote.updated_at = new Date().toISOString().slice(0, 10);
         }
-        if (!alreadyCard) {
-          st.srsCards.push({
-            id: Date.now(), item_type: "note", item_id: existingNote.id,
-            hanzi: existingNote.hanzi, pinyin: existingNote.pinyin || tr.phrase_pinyin || "",
-            han_viet: existingNote.han_viet || tr.phrase_han_viet || "",
-            meaning_vi: existingNote.meaning_vi || tr.phrase_vi || "",
-            unit_no: Number(existingNote.unit_no || unitNo || 0),
-            lapses: 0, mnemonics: [],
-          });
+        if (body.note_text && String(body.note_text).trim()) {
+          existingNote.note_text = String(body.note_text).trim();
+        }
+        if (body.pinyin && !existingNote.pinyin) existingNote.pinyin = String(body.pinyin).trim();
+        if (body.meaning_vi && !existingNote.meaning_vi) existingNote.meaning_vi = String(body.meaning_vi).trim();
+        existingNote.updated_at = new Date().toISOString().slice(0, 10);
+        if (body.add_to_srs) {
+          existingNote.in_srs = true;
+          if (!alreadyCard) {
+            st.srsCards.push({
+              id: Date.now(), item_type: "note", item_id: existingNote.id,
+              hanzi: existingNote.hanzi, pinyin: existingNote.pinyin || tr.phrase_pinyin || "",
+              han_viet: existingNote.han_viet || tr.phrase_han_viet || "",
+              meaning_vi: existingNote.meaning_vi || tr.phrase_vi || "",
+              unit_no: Number(existingNote.unit_no || unitNo || 0),
+              lapses: 0, mnemonics: [],
+            });
+          }
         }
         saveState(st);
-        return { note: existingNote, already_in_srs: alreadyCard };
+        return { note: existingNote, already_in_srs: alreadyCard, already_exists: true };
       }
       const note = {
         id: st.nextNoteId++, hanzi: hz,
@@ -654,11 +661,22 @@
         n.unit_no = (uv >= 0 && uv <= 10) ? uv : 0;
       }
       n.updated_at = new Date().toISOString().slice(0, 10);
+      // Keep linked SRS card synchronized when a note is edited or moved to another lesson
+      st.srsCards.forEach((c) => {
+        if (c.item_type === "note" && c.item_id === nid) {
+          c.hanzi = n.hanzi;
+          c.pinyin = n.pinyin;
+          c.han_viet = n.han_viet;
+          c.meaning_vi = n.meaning_vi;
+          c.unit_no = n.unit_no;
+        }
+      });
       saveState(st);
       return { note: n };
     }
     if (p.match(/^\/api\/notes\/\d+$/) && method === "DELETE") {
       const nid = Number(p.split("/")[3]);
+      st.srsCards = st.srsCards.filter((c) => !(c.item_type === "note" && c.item_id === nid));
       st.notes = st.notes.filter((n) => n.id !== nid); saveState(st); return { deleted: 1 };
     }
     if (p.match(/^\/api\/notes\/\d+\/srs$/) && method === "POST") {

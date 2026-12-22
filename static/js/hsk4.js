@@ -140,6 +140,8 @@ const HSK4State = {
   noteUnit: "all", // "all" | "0" (unassigned) | "1".."10"
   noteGroupByUnit: true,
   noteUnitsCache: [],
+  noteFocusSearch: false,
+  cueUnitNo: 0,
   overview: null,
 };
 
@@ -2111,9 +2113,20 @@ const HSK4Views = {
     });
 
     let t = null;
-    document.getElementById("note-search")?.addEventListener("input", (e) => {
+    const searchEl = document.getElementById("note-search");
+    if (searchEl && HSK4State.noteFocusSearch) {
+      HSK4State.noteFocusSearch = false;
+      searchEl.focus();
+      const len = searchEl.value.length;
+      try { searchEl.setSelectionRange(len, len); } catch (_) {}
+    }
+    searchEl?.addEventListener("input", (e) => {
       clearTimeout(t);
-      t = setTimeout(() => { HSK4State.noteQuery = e.target.value; onSaved(); }, 250);
+      t = setTimeout(() => {
+        HSK4State.noteQuery = e.target.value;
+        HSK4State.noteFocusSearch = true;
+        onSaved();
+      }, 280);
     });
 
     document.getElementById("note-filter-unit")?.addEventListener("change", (e) => {
@@ -4745,7 +4758,7 @@ const HSK4Views = {
   async loadCueCards() {
     if (this._cueCache) return this._cueCache;
     try {
-      const res = await fetch("/static/data/cue_cards.json?v=51");
+      const res = await fetch("/static/data/cue_cards.json?v=52");
       if (!res.ok) return null;
       this._cueCache = await res.json();
       return this._cueCache;
@@ -4833,6 +4846,7 @@ const HSK4Views = {
       const deck = db.decks[String(unitNo)] || { cards: [], counts: {} };
       const counts = deck.counts || {};
       const card = queue[cursor] || null;
+      HSK4State.cueUnitNo = unitNo;
       const uStats = getDoneCount(unitNo);
       const qDone = queue.filter((c) => ProgressStore.get("cue_done", c.id, null)).length;
       const qPct = queue.length ? Math.round((qDone / queue.length) * 100) : 0;
@@ -5186,7 +5200,7 @@ const HSK4Views = {
   async loadExplanations() {
     if (this._expCache) return this._expCache;
     try {
-      const res = await fetch("/static/data/explanations.json?v=51");
+      const res = await fetch("/static/data/explanations.json?v=52");
       if (!res.ok) return null;
       this._expCache = await res.json();
       return this._expCache;
@@ -5199,7 +5213,7 @@ const HSK4Views = {
   async loadCharBreakdowns() {
     if (this._cbCache) return this._cbCache;
     try {
-      const res = await fetch("/static/data/char_breakdowns.json?v=51");
+      const res = await fetch("/static/data/char_breakdowns.json?v=52");
       if (!res.ok) return null;
       this._cbCache = await res.json();
       return this._cbCache;
