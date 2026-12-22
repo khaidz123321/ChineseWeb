@@ -347,6 +347,20 @@ const Components = {
 
       pop.innerHTML = bodyHtml;
 
+      const inferUnitNo = () => {
+        const m = (window.location.hash || "").match(/^#unit\/(\d+)/);
+        if (m) return Number(m[1]);
+        if (typeof HSK4State !== "undefined") {
+          if ((window.location.hash || "").startsWith("#skills/") && Number(HSK4State.skillUnitFilter) > 0) {
+            return Number(HSK4State.skillUnitFilter);
+          }
+          if ((window.location.hash || "").startsWith("#review") && Number(HSK4State.cueUnitNo) > 0) {
+            return Number(HSK4State.cueUnitNo);
+          }
+        }
+        return 0;
+      };
+
       const saveFn = async (payload, addSrs, btnEl, okLabel) => {
         if (!btnEl) return;
         btnEl.disabled = true;
@@ -357,18 +371,21 @@ const Components = {
             han_viet: payload.han_viet,
             meaning_vi: payload.meaning_vi,
             tag: isZh ? "课文" : "Bài khóa",
+            unit_no: inferUnitNo(),
             add_to_srs: addSrs,
           });
+          const uSaved = Number((out.note && out.note.unit_no) || 0);
+          const uTag = uSaved > 0 ? (isZh ? `（第${uSaved}课）` : ` (Bài ${uSaved})`) : "";
           if (out.already_in_srs && addSrs) {
             btnEl.textContent = isZh ? "✓ 已在复习卡中" : "✓ Đã có trong Ôn tập";
             btnEl.classList.remove("btn-primary");
             btnEl.classList.add("btn-sage");
-            toast(isZh ? `“${payload.hanzi}” 已在复习卡片中` : `“${payload.hanzi}” đã có trong Ôn tập!`);
+            toast(isZh ? `“${payload.hanzi}” 已在复习卡片中${uTag}` : `“${payload.hanzi}” đã có trong Ôn tập${uTag}!`);
           } else {
             btnEl.textContent = okLabel;
             btnEl.classList.remove("btn-primary", "btn-soft");
             btnEl.classList.add("btn-sage");
-            toast(addSrs ? (isZh ? `✓ 已加入复习卡 “${payload.hanzi}”` : `✓ Đã thêm “${payload.hanzi}” vào Ôn tập (Card)!`) : (isZh ? `✓ 已记入笔记 “${payload.hanzi}”` : `✓ Đã lưu ghi chú “${payload.hanzi}”!`));
+            toast(addSrs ? (isZh ? `✓ 已加入复习卡 “${payload.hanzi}”${uTag}` : `✓ Đã thêm “${payload.hanzi}” vào Ôn tập${uTag}!`) : (isZh ? `✓ 已记入笔记 “${payload.hanzi}”${uTag}` : `✓ Đã lưu ghi chú “${payload.hanzi}”${uTag}!`));
           }
         } catch (err) {
           btnEl.disabled = false;
@@ -610,6 +627,19 @@ const SelectionTranslator = {
         han_viet: phraseHv,
         vi: phraseVi,
       };
+      const inferSelUnitNo = () => {
+        const m = (window.location.hash || "").match(/^#unit\/(\d+)/);
+        if (m) return Number(m[1]);
+        if (typeof HSK4State !== "undefined") {
+          if ((window.location.hash || "").startsWith("#skills/") && Number(HSK4State.skillUnitFilter) > 0) {
+            return Number(HSK4State.skillUnitFilter);
+          }
+          if ((window.location.hash || "").startsWith("#review") && Number(HSK4State.cueUnitNo) > 0) {
+            return Number(HSK4State.cueUnitNo);
+          }
+        }
+        return 0;
+      };
       const saveTarget = async (item, addSrs, btnEl) => {
         if (btnEl) btnEl.disabled = true;
         try {
@@ -619,8 +649,11 @@ const SelectionTranslator = {
             han_viet: item.han_viet || "",
             meaning_vi: item.vi || "",
             tag: isZh ? "划词" : "Bôi đen",
+            unit_no: inferSelUnitNo(),
             add_to_srs: addSrs,
           });
+          const uSaved = Number((out.note && out.note.unit_no) || 0);
+          const uTag = uSaved > 0 ? (isZh ? `（第${uSaved}课）` : ` (Bài ${uSaved})`) : "";
           if (btnEl) {
             btnEl.textContent = out.already_in_srs && addSrs ? (isZh ? "✓ 已在卡包" : "✓ Đã có") : "✓";
             btnEl.classList.add("btn-sage");
@@ -629,9 +662,9 @@ const SelectionTranslator = {
           toast(
             addSrs
               ? (out.already_in_srs
-                ? (isZh ? `“${item.hanzi}” 已在复习卡片中` : `“${item.hanzi}” đã có trong Ôn tập!`)
-                : (isZh ? `✓ 已加入复习卡片 “${item.hanzi}”` : `✓ Đã thêm “${item.hanzi}” vào Ôn tập (Card)!`))
-              : (isZh ? `✓ 已记入笔记 “${item.hanzi}”` : `✓ Đã lưu ghi chú “${item.hanzi}”!`)
+                ? (isZh ? `“${item.hanzi}” 已在复习卡片中${uTag}` : `“${item.hanzi}” đã có trong Ôn tập${uTag}!`)
+                : (isZh ? `✓ 已加入复习卡片 “${item.hanzi}”${uTag}` : `✓ Đã thêm “${item.hanzi}” vào Ôn tập${uTag}!`))
+              : (isZh ? `✓ 已记入笔记 “${item.hanzi}”${uTag}` : `✓ Đã lưu ghi chú “${item.hanzi}”${uTag}!`)
           );
           if (addSrs && !btnEl?.dataset?.selSegSrs) this.hide();
         } catch (err) {

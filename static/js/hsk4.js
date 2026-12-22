@@ -137,6 +137,9 @@ const HSK4State = {
   vocabPage: 1,
   noteQuery: "",
   noteTag: "",
+  noteUnit: "all", // "all" | "0" (unassigned) | "1".."10"
+  noteGroupByUnit: true,
+  noteUnitsCache: [],
   overview: null,
 };
 
@@ -1846,8 +1849,22 @@ const HSK4Views = {
     });
   },
 
-  renderUnitNotesTab(body, data) {
-    this.renderNotesWidget(body, { unitNo: data.unit.unit_no, defaultTag: `Bài ${data.unit.unit_no}`, initialNotes: data.notes, onSaved: () => this.renderUnitWorkspace(data.unit.unit_no) });
+  async renderUnitNotesTab(body, data) {
+    let unitsList = HSK4State.noteUnitsCache || [];
+    if (!unitsList.length) {
+      try {
+        const ov = await API.hsk4Overview();
+        unitsList = (ov.units || []).map((u) => ({ unit_no: u.unit_no, title_zh: u.title_zh, title_vi: u.title_vi }));
+        HSK4State.noteUnitsCache = unitsList;
+      } catch (_) {}
+    }
+    this.renderNotesWidget(body, {
+      unitNo: data.unit.unit_no,
+      defaultTag: I18N.isZh() ? `第${data.unit.unit_no}课` : `Bài ${data.unit.unit_no}`,
+      initialNotes: data.notes,
+      units: unitsList,
+      onSaved: () => this.renderUnitWorkspace(data.unit.unit_no),
+    });
   },
 
   /* ============================================================
@@ -1857,7 +1874,8 @@ const HSK4Views = {
     const main = document.getElementById("main-content");
     main.innerHTML = `<div class="loading-state"><div class="spinner"></div></div>`;
     try {
-      const res = await API.notes(HSK4State.noteQuery, HSK4State.noteTag);
+      const res = await API.notes(HSK4State.noteQuery, HSK4State.noteTag, HSK4State.noteUnit);
+      if (res.units && res.units.length) HSK4State.noteUnitsCache = res.units;
       main.innerHTML = `
         <div class="page-wrap stack-lg">
           <div class="exercise-art-banner">
@@ -1871,10 +1889,12 @@ const HSK4Views = {
         </div>
       `;
       this.renderNotesWidget(document.getElementById("notes-workspace"), {
-        unitNo: 0,
+        unitNo: HSK4State.noteUnit !== "all" && Number(HSK4State.noteUnit) > 0 ? Number(HSK4State.noteUnit) : 0,
         defaultTag: I18N.lang === "zh" ? "易忘" : "Cần nhớ",
         initialNotes: res.notes,
         tags: res.tags,
+        units: res.units || HSK4State.noteUnitsCache || [],
+        unitCounts: res.unit_counts || {},
         showFilters: true,
         onSaved: () => this.renderNotesPage(),
       });
@@ -1883,10 +1903,97 @@ const HSK4Views = {
     }
   },
 
-  renderNotesWidget(container, { unitNo = 0, defaultTag = "Cần nhớ", initialNotes = [], tags = [], showFilters = false, onSaved = () => {} }) {
+  renderNotesWidget(container, { unitNo = 0, defaultTag = "Cần nhớ", initialNotes = [], tags = [], units = [], unitCounts = {}, showFilters = false, onSaved = () => {} }) {
+    const isZh = I18N.isZh();
+    const uList = units && units.length ? units : (HSK4State.noteUnitsCache || []);
+    const unitName = (uno) => {
+      const num = Number(uno || 0);
+      if (num <= 0) return I18N.t("unassigned_lesson");
+      const found = uList.find((x) => Number(x.unit_no) === num);
+      if (isZh) return found ? `第${num}课 · ${found.title_zh}` : `第${num}课`;
+      return found ? `Bài ${num} · ${found.title_vi}` : `Bài ${num}`;
+    };
+    const unitShort = (uno) => {
+      const num = Number(uno || 0);
+      if (num <= 0) return I18N.t("unassigned_lesson");
+      return isZh ? `第${num}课` : `Bài ${num}`;
+    };
+    const totalAllCount = Object.values(unitCounts).reduce((a, b) => a + Number(b || 0), 0);
+
+    const renderNoteCard = (n) => `
+      <article class="note-card">
+        <div>
+          <div class="row-between">
+            <span class="vocab-zh" style="font-size:30px">${Components.esc(n.hanzi)}</span>
+            <div class="row" style="gap:6px">
+              <button type="button" class="btn btn-soft btn-icon" style="width:34px;height:34px;min-height:34px" data-speak-text="${Components.esc(n.hanzi)}">${Icons.speaker}</button>
+              <button type="button" class="btn btn-soft btn-icon" style="width:34px;height:34px;min-height:34px" data-del-note="${n.id}" title="${isZh ? "删除" : "Xóa"}">✕</button>
+            </div>
+          </div>
+          ${n.pinyin ? `<div class="py-text" style="font-size:15px">${Components.renderTonePinyin(n.pinyin)}</div>` : ""}
+          <div class="row" style="margin:6px 0; gap:6px; flex-wrap:wrap; align-items:center">
+            <select class="note-unit-select" data-note-move-unit="${n.id}" aria-label="${Components.esc(I18N.t("note_unit_lbl"))}">
+              <option value="0" ${!Number(n.unit_no) ? "selected" : ""}>📂 ${Components.esc(I18N.t("unassigned_lesson"))}</option>
+              ${uList.map((u) => `<option value="${u.unit_no}" ${Number(n.unit_no) === Number(u.unit_no) ? "selected" : ""}>📘 ${Components.esc(unitShort(u.unit_no))}</option>`).join("")}
+            </select>
+            ${n.han_viet ? `<span class="pill">${Components.esc(n.han_viet)}</span>` : ""}
+            <span class="pill pill-primary">${Components.esc(n.tag)}</span>
+          </div>
+          ${n.meaning_vi ? `<div style="font-size:14.5px; font-weight:700">${Components.esc(n.meaning_vi)}</div>` : ""}
+          ${n.note_text ? `<div class="mnemonic-chip" style="margin-top:8px; font-size:13px; padding:7px 11px">📝 ${Components.esc(n.note_text)}</div>` : ""}
+        </div>
+        <div class="row-between" style="padding-top:8px; border-top:1px solid var(--border)">
+          <span style="font-size:11.5px; color:var(--text-soft)">${(n.updated_at || "").slice(0, 10)}</span>
+          <button type="button" class="btn btn-sm ${n.in_srs ? "btn-sage" : "btn-secondary"}" data-note-srs="${n.id}" ${n.in_srs ? "disabled" : ""} style="min-height:30px; padding:4px 10px; font-size:12px">
+            ${n.in_srs ? Components.esc(I18N.t("in_srs")) : Components.esc(I18N.t("add_to_srs"))}
+          </button>
+        </div>
+      </article>`;
+
+    let listHtml = "";
+    if (!initialNotes.length) {
+      listHtml = `<div class="card center" style="padding:36px; color:var(--text-muted)">${Components.esc(I18N.t("note_empty"))}</div>`;
+    } else if (showFilters && HSK4State.noteGroupByUnit && HSK4State.noteUnit === "all") {
+      // Group saved words cleanly by lesson (1..10, then Unassigned)
+      const buckets = new Map();
+      initialNotes.forEach((n) => {
+        const k = Number(n.unit_no || 0);
+        if (!buckets.has(k)) buckets.set(k, []);
+        buckets.get(k).push(n);
+      });
+      const orderedKeys = [...buckets.keys()].sort((a, b) => {
+        if (a === 0) return 1;
+        if (b === 0) return -1;
+        return a - b;
+      });
+      listHtml = `<div class="stack-lg">
+        ${orderedKeys
+          .map((k) => {
+            const groupNotes = buckets.get(k) || [];
+            return `
+              <section class="note-unit-group">
+                <div class="note-unit-head">
+                  <div class="row" style="gap:8px; align-items:center">
+                    <span class="note-unit-title">${k > 0 ? "📘" : "📂"} ${Components.esc(unitName(k))}</span>
+                    <span class="pill pill-primary">${groupNotes.length} ${isZh ? "词" : "từ"}</span>
+                  </div>
+                  ${k > 0 ? `<a href="#unit/${k}" class="link-quiet">${isZh ? "进入本课 →" : "Mở bài →"}</a>` : ""}
+                </div>
+                <div class="notes-grid">
+                  ${groupNotes.map(renderNoteCard).join("")}
+                </div>
+              </section>
+            `;
+          })
+          .join("")}
+      </div>`;
+    } else {
+      listHtml = `<div class="notes-grid">${initialNotes.map(renderNoteCard).join("")}</div>`;
+    }
+
     container.innerHTML = `
       <div class="stack-lg">
-        <!-- Quick-Add Personal Chinese Word Note -->
+        <!-- Quick-Add Personal Chinese Word Note with Lesson Selector -->
         <section class="card stack-sm" style="padding:20px">
           <div class="row" style="flex-wrap:nowrap">
             <input class="input" id="note-hanzi" placeholder="${Components.esc(I18N.t("note_hanzi_ph"))}" />
@@ -1897,8 +2004,12 @@ const HSK4Views = {
             <input class="input" id="note-hv" placeholder="${Components.esc(I18N.t("note_hv_ph"))}" />
             <input class="input" id="note-meaning" placeholder="${Components.esc(I18N.t("note_meaning_ph"))}" />
           </div>
-          <div class="form-grid" style="grid-template-columns: 2fr 1fr">
+          <div class="form-grid" style="grid-template-columns: 1.6fr 1.1fr 0.9fr">
             <input class="input" id="note-text" placeholder="${Components.esc(I18N.t("note_text_ph"))}" />
+            <select class="input" id="note-unit" aria-label="${Components.esc(I18N.t("note_unit_lbl"))}">
+              <option value="0" ${!unitNo ? "selected" : ""}>📂 ${Components.esc(I18N.t("unassigned_lesson"))}</option>
+              ${uList.map((u) => `<option value="${u.unit_no}" ${Number(unitNo) === Number(u.unit_no) ? "selected" : ""}>${Components.esc(unitName(u.unit_no))}</option>`).join("")}
+            </select>
             <input class="input" id="note-tag" placeholder="${Components.esc(I18N.t("note_tag_ph"))}" value="${Components.esc(defaultTag)}" />
           </div>
           <div class="row-between">
@@ -1912,9 +2023,20 @@ const HSK4Views = {
 
         ${
           showFilters
-            ? `<div class="row-between">
-                 <input class="input" id="note-search" style="max-width:320px" placeholder="${Components.esc(I18N.t("note_search_ph"))}" value="${Components.esc(HSK4State.noteQuery)}" />
-                 <div class="row">
+            ? `<div class="notes-toolbar">
+                 <div class="row" style="gap:8px; flex:1; flex-wrap:wrap; align-items:center">
+                   <input class="input" id="note-search" style="max-width:250px" placeholder="${Components.esc(I18N.t("note_search_ph"))}" value="${Components.esc(HSK4State.noteQuery)}" />
+                   <select class="input" id="note-filter-unit" style="max-width:260px" aria-label="${Components.esc(I18N.t("note_unit_lbl"))}">
+                     <option value="all" ${HSK4State.noteUnit === "all" ? "selected" : ""}>${Components.esc(I18N.t("all_lessons"))} (${totalAllCount})</option>
+                     ${uList.map((u) => `<option value="${u.unit_no}" ${HSK4State.noteUnit === String(u.unit_no) ? "selected" : ""}>${Components.esc(unitName(u.unit_no))} (${unitCounts[String(u.unit_no)] || 0})</option>`).join("")}
+                     <option value="0" ${HSK4State.noteUnit === "0" ? "selected" : ""}>📂 ${Components.esc(I18N.t("unassigned_lesson"))} (${unitCounts["0"] || 0})</option>
+                   </select>
+                   <div class="reader-seg" role="group">
+                     <button type="button" class="reader-seg-btn ${HSK4State.noteGroupByUnit ? "active" : ""}" data-note-group="1">${Components.esc(I18N.t("note_group_by_lesson"))}</button>
+                     <button type="button" class="reader-seg-btn ${!HSK4State.noteGroupByUnit ? "active" : ""}" data-note-group="0">${Components.esc(I18N.t("note_view_all"))}</button>
+                   </div>
+                 </div>
+                 <div class="row" style="flex-wrap:wrap; gap:6px">
                    <button type="button" class="level-pill ${!HSK4State.noteTag ? "active" : ""}" data-ntag="">${Components.esc(I18N.t("all_tags"))}</button>
                    ${tags.map((tg) => `<button type="button" class="level-pill ${HSK4State.noteTag === tg ? "active" : ""}" data-ntag="${Components.esc(tg)}">${Components.esc(tg)}</button>`).join("")}
                  </div>
@@ -1922,77 +2044,68 @@ const HSK4Views = {
             : ""
         }
 
-        ${
-          initialNotes.length
-            ? `<div class="notes-grid">
-                ${initialNotes
-                  .map(
-                    (n) => `
-                    <article class="note-card">
-                      <div>
-                        <div class="row-between">
-                          <span class="vocab-zh" style="font-size:30px">${Components.esc(n.hanzi)}</span>
-                          <div class="row" style="gap:6px">
-                            <button type="button" class="btn btn-soft btn-icon" style="width:34px;height:34px;min-height:34px" data-speak-text="${Components.esc(n.hanzi)}">${Icons.speaker}</button>
-                            <button type="button" class="btn btn-soft btn-icon" style="width:34px;height:34px;min-height:34px" data-del-note="${n.id}" title="Xóa">✕</button>
-                          </div>
-                        </div>
-                        ${n.pinyin ? `<div class="py-text" style="font-size:15px">${Components.renderTonePinyin(n.pinyin)}</div>` : ""}
-                        <div class="row" style="margin:5px 0">
-                          ${n.han_viet ? `<span class="pill">${Components.esc(n.han_viet)}</span>` : ""}
-                          <span class="pill pill-primary">${Components.esc(n.tag)}</span>
-                        </div>
-                        ${n.meaning_vi ? `<div style="font-size:14.5px; font-weight:700">${Components.esc(n.meaning_vi)}</div>` : ""}
-                        ${n.note_text ? `<div class="mnemonic-chip" style="margin-top:8px; font-size:13px; padding:7px 11px">📝 ${Components.esc(n.note_text)}</div>` : ""}
-                      </div>
-                      <div class="row-between" style="padding-top:8px; border-top:1px solid var(--border)">
-                        <span style="font-size:11.5px; color:var(--text-soft)">${(n.updated_at || "").slice(0, 10)}</span>
-                        <button type="button" class="btn btn-sm ${n.in_srs ? "btn-sage" : "btn-secondary"}" data-note-srs="${n.id}" ${n.in_srs ? "disabled" : ""} style="min-height:30px; padding:4px 10px; font-size:12px">
-                          ${n.in_srs ? Components.esc(I18N.t("in_srs")) : Components.esc(I18N.t("add_to_srs"))}
-                        </button>
-                      </div>
-                    </article>`
-                  )
-                  .join("")}
-               </div>`
-            : `<div class="card center" style="padding:36px; color:var(--text-muted)">${Components.esc(I18N.t("note_empty"))}</div>`
-        }
+        ${listHtml}
       </div>
     `;
 
-    // Auto-fill from 3,317-word SQLite DB
-    document.getElementById("btn-note-autofill")?.addEventListener("click", async () => {
+    // Helper: auto-fill dictionary details + detect lesson unit_no
+    const autofillHanzi = async (silentIfMiss = false) => {
       const hz = (document.getElementById("note-hanzi").value || "").trim();
-      if (!hz) return toast(I18N.t("note_hanzi_ph"));
+      if (!hz) {
+        if (!silentIfMiss) toast(I18N.t("note_hanzi_ph"));
+        return;
+      }
       const res = await API.dict(hz);
       const m = (res.matches || [])[0];
       if (m) {
-        document.getElementById("note-pinyin").value = m.pinyin || "";
-        document.getElementById("note-hv").value = m.han_viet || "";
-        document.getElementById("note-meaning").value = m.meaning_vi || "";
-        AudioEngine.speak(hz);
-        toast("✓ Đã tự điền từ kho 3.317 từ HSK!");
-      } else {
-        toast("Không có sẵn trong từ điển — bạn tự nhập nghĩa nhé!");
+        if (!silentIfMiss || !document.getElementById("note-pinyin").value) {
+          document.getElementById("note-pinyin").value = m.pinyin || "";
+        }
+        if (!silentIfMiss || !document.getElementById("note-hv").value) {
+          document.getElementById("note-hv").value = m.han_viet || "";
+        }
+        if (!silentIfMiss || !document.getElementById("note-meaning").value) {
+          document.getElementById("note-meaning").value = m.meaning_vi || "";
+        }
+        const unitSel = document.getElementById("note-unit");
+        if (unitSel && Number(m.unit_no) >= 1 && Number(m.unit_no) <= 10 && (!silentIfMiss || Number(unitSel.value) === 0)) {
+          unitSel.value = String(m.unit_no);
+        }
+        if (!silentIfMiss) {
+          AudioEngine.speak(hz);
+          const uHint = Number(m.unit_no) > 0 ? ` · ${I18N.t("note_auto_unit_msg")} ${unitShort(m.unit_no)}` : "";
+          toast(isZh ? `✓ 已自动填充词典释义${uHint}` : `✓ Đã tự điền từ kho từ điển${uHint}!`);
+        }
+      } else if (!silentIfMiss) {
+        toast(isZh ? "词库中暂无此词，请手动填写。" : "Không có sẵn trong từ điển — bạn tự nhập nghĩa nhé!");
       }
+    };
+
+    document.getElementById("btn-note-autofill")?.addEventListener("click", () => autofillHanzi(false));
+    document.getElementById("note-hanzi")?.addEventListener("blur", () => {
+      const unitSel = document.getElementById("note-unit");
+      if (unitSel && Number(unitSel.value) === 0) autofillHanzi(true);
     });
 
     document.getElementById("btn-note-save")?.addEventListener("click", async () => {
       const hz = (document.getElementById("note-hanzi").value || "").trim();
       if (!hz) return toast(I18N.t("note_hanzi_ph"));
+      const selUnit = Number(document.getElementById("note-unit")?.value || unitNo || 0);
       try {
-        await API.createNote({
+        const res = await API.createNote({
           hanzi: hz,
           pinyin: document.getElementById("note-pinyin").value,
           han_viet: document.getElementById("note-hv").value,
           meaning_vi: document.getElementById("note-meaning").value,
           note_text: document.getElementById("note-text").value,
           tag: document.getElementById("note-tag").value,
-          unit_no: unitNo,
+          unit_no: selUnit,
           add_to_srs: document.getElementById("note-add-srs").checked,
         });
         AudioEngine.chime("ok");
-        toast(`✓ Đã lưu "${hz}"!`);
+        const savedUnit = Number((res.note && res.note.unit_no) || 0);
+        const uInfo = savedUnit > 0 ? ` (${unitShort(savedUnit)})` : "";
+        toast(isZh ? `✓ 已保存“${hz}”${uInfo}` : `✓ Đã lưu "${hz}"${uInfo}!`);
         onSaved();
       } catch (e) { toast(e.message); }
     });
@@ -2003,14 +2116,38 @@ const HSK4Views = {
       t = setTimeout(() => { HSK4State.noteQuery = e.target.value; onSaved(); }, 250);
     });
 
+    document.getElementById("note-filter-unit")?.addEventListener("change", (e) => {
+      HSK4State.noteUnit = e.target.value;
+      onSaved();
+    });
+
+    container.querySelectorAll("[data-note-group]").forEach((b) => {
+      b.addEventListener("click", () => {
+        HSK4State.noteGroupByUnit = b.dataset.noteGroup === "1";
+        onSaved();
+      });
+    });
+
     container.querySelectorAll("[data-ntag]").forEach((b) => {
       b.addEventListener("click", () => { HSK4State.noteTag = b.dataset.ntag; onSaved(); });
+    });
+
+    container.querySelectorAll("[data-note-move-unit]").forEach((sel) => {
+      sel.addEventListener("change", async (e) => {
+        const nid = Number(sel.dataset.noteMoveUnit);
+        const newU = Number(e.target.value || 0);
+        try {
+          await API.updateNote(nid, { unit_no: newU });
+          toast(`✓ ${I18N.t("note_moved_msg")} ${unitShort(newU)}`);
+          onSaved();
+        } catch (err) { toast(err.message); }
+      });
     });
 
     container.querySelectorAll("[data-del-note]").forEach((b) => {
       b.addEventListener("click", async () => {
         await API.deleteNote(Number(b.dataset.delNote));
-        toast("Đã xóa ghi chú.");
+        toast(isZh ? "已删除笔记。" : "Đã xóa ghi chú.");
         onSaved();
       });
     });
@@ -2020,7 +2157,7 @@ const HSK4Views = {
         await API.noteAddSrs(Number(b.dataset.noteSrs));
         b.disabled = true; b.classList.remove("btn-secondary"); b.classList.add("btn-sage");
         b.textContent = I18N.t("in_srs");
-        toast("Đã thêm vào hàng Ôn tập!");
+        toast(isZh ? "已加入智能复习！" : "Đã thêm vào hàng Ôn tập!");
       });
     });
   },
@@ -4608,7 +4745,7 @@ const HSK4Views = {
   async loadCueCards() {
     if (this._cueCache) return this._cueCache;
     try {
-      const res = await fetch("/static/data/cue_cards.json?v=50");
+      const res = await fetch("/static/data/cue_cards.json?v=51");
       if (!res.ok) return null;
       this._cueCache = await res.json();
       return this._cueCache;
@@ -5049,7 +5186,7 @@ const HSK4Views = {
   async loadExplanations() {
     if (this._expCache) return this._expCache;
     try {
-      const res = await fetch("/static/data/explanations.json?v=50");
+      const res = await fetch("/static/data/explanations.json?v=51");
       if (!res.ok) return null;
       this._expCache = await res.json();
       return this._expCache;
@@ -5062,7 +5199,7 @@ const HSK4Views = {
   async loadCharBreakdowns() {
     if (this._cbCache) return this._cbCache;
     try {
-      const res = await fetch("/static/data/char_breakdowns.json?v=50");
+      const res = await fetch("/static/data/char_breakdowns.json?v=51");
       if (!res.ok) return null;
       this._cbCache = await res.json();
       return this._cbCache;

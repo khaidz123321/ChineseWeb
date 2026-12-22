@@ -57,7 +57,13 @@ const API = {
   logSkillAttempt: (body) => API.req("/api/skills/attempt", { method: "POST", body: JSON.stringify(body) }),
 
   bookUnit: (unitNo) => API.req(`/api/book/units/${unitNo}`),
-  notes: (q = "", tag = "") => API.req(`/api/notes?q=${encodeURIComponent(q)}&tag=${encodeURIComponent(tag)}`),
+  notes: (q = "", tag = "", unit = "") => {
+    const params = [`q=${encodeURIComponent(q)}`, `tag=${encodeURIComponent(tag)}`];
+    if (unit !== "" && unit !== "all" && unit !== null && unit !== undefined) {
+      params.push(`unit=${encodeURIComponent(unit)}`);
+    }
+    return API.req(`/api/notes?${params.join("&")}`);
+  },
   createNote: (body) => API.req("/api/notes", { method: "POST", body: JSON.stringify(body) }),
   updateNote: (id, body) => API.req(`/api/notes/${id}`, { method: "PUT", body: JSON.stringify(body) }),
   deleteNote: (id) => API.req(`/api/notes/${id}`, { method: "DELETE" }),

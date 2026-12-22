@@ -463,6 +463,49 @@ html, body {
   grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
   gap: 14px;
 }
+.notes-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.note-unit-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.note-unit-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1.5px solid var(--border);
+}
+.note-unit-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+.note-unit-select {
+  appearance: none;
+  -webkit-appearance: none;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--primary);
+  background: #FAF0F2 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23A35262' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 9px center;
+  border: 1px solid #E5C8CE;
+  border-radius: 999px;
+  padding: 3px 24px 3px 10px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.note-unit-select:hover,
+.note-unit-select:focus {
+  outline: none;
+  border-color: var(--primary);
+  background-color: #F5E2E6;
+}
 .note-card {
   background: var(--bg-surface);
   border: 1.5px solid var(--border);

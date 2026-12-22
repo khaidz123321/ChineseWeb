@@ -710,6 +710,7 @@ def api_dict_lookup():
                         "han_viet_guessable": bool(r["han_viet"]),
                         "meaning_vi": r["meaning_vi"],
                         "pos": r["pos"],
+                        "unit_no": int(r["unit_no"] or 0),
                         "hsk_level": r["hsk2_level"] or r["hsk3_level"],
                         "examples": [],
                         "mnemonics": [{"kind": f"HSK {r['hsk2_level'] or r['hsk3_level']}", "content": f"Bộ thủ: {r['radical']} · {r['unit_title']}"}] if r["radical"] else [],
@@ -1773,13 +1774,39 @@ def api_book_unit_detail(unit_no: int):
         conn.close()
 
 
+def _resolve_unit_no_for_hanzi(conn, hanzi: str) -> int:
+    hz = (hanzi or "").strip()
+    if not hz:
+        return 0
+    row = conn.execute(
+        "SELECT unit_no FROM hsk_vocab WHERE hanzi = ? AND is_core = 1 AND unit_no BETWEEN 1 AND 10 LIMIT 1",
+        (hz,),
+    ).fetchone()
+    return int(row["unit_no"]) if row else 0
+
+
 @app.get("/api/notes")
 def api_list_notes():
     q = (request.query.getunicode("q") or "").strip()
     tag = (request.query.getunicode("tag") or "").strip()
+    unit_param = (request.query.getunicode("unit") or "").strip()
     conn = get_conn()
     try:
         u = current_user(conn)
+        # Auto-classify legacy saved notes whose hanzi matches an official HSK 4 core word
+        unassigned = conn.execute(
+            "SELECT id, hanzi FROM user_notes WHERE user_id = ? AND (unit_no IS NULL OR unit_no = 0)",
+            (u["id"],),
+        ).fetchall()
+        updated_any = False
+        for ur in unassigned:
+            detected = _resolve_unit_no_for_hanzi(conn, ur["hanzi"])
+            if detected > 0:
+                conn.execute("UPDATE user_notes SET unit_no = ? WHERE id = ?", (detected, ur["id"]))
+                updated_any = True
+        if updated_any:
+            conn.commit()
+
         where = ["user_id = ?"]
         params = [u["id"]]
         if q:
@@ -1789,6 +1816,13 @@ def api_list_notes():
         if tag:
             where.append("tag = ?")
             params.append(tag)
+        if unit_param != "" and unit_param != "all" and unit_param != "-1":
+            try:
+                u_val = int(unit_param)
+                where.append("unit_no = ?")
+                params.append(max(0, min(10, u_val)))
+            except ValueError:
+                pass
         rows = conn.execute(
             f"SELECT * FROM user_notes WHERE {' AND '.join(where)} ORDER BY updated_at DESC",
             params,
@@ -1803,6 +1837,7 @@ def api_list_notes():
         notes = []
         for r in rows:
             d = dict(r)
+            d["unit_no"] = int(d.get("unit_no") or 0)
             d["in_srs"] = d["id"] in srs_note_ids
             notes.append(d)
         tags = [
@@ -1812,7 +1847,20 @@ def api_list_notes():
                 (u["id"],),
             ).fetchall()
         ]
-        return {"notes": notes, "tags": tags}
+        units = [
+            dict(r)
+            for r in conn.execute(
+                "SELECT unit_no, title_zh, title_vi FROM book_units ORDER BY unit_no"
+            ).fetchall()
+        ]
+        unit_counts = {
+            str(r["unit_no"] or 0): r["c"]
+            for r in conn.execute(
+                "SELECT unit_no, COUNT(*) AS c FROM user_notes WHERE user_id = ? GROUP BY unit_no",
+                (u["id"],),
+            ).fetchall()
+        }
+        return {"notes": notes, "tags": tags, "units": units, "unit_counts": unit_counts}
     finally:
         conn.close()
 
@@ -1831,17 +1879,23 @@ def api_create_note():
         pinyin = (data.get("pinyin") or "").strip()
         han_viet = (data.get("han_viet") or "").strip()
         meaning_vi = (data.get("meaning_vi") or "").strip()
+        raw_unit = int(data.get("unit_no") or 0)
+        if raw_unit < 0 or raw_unit > 10:
+            raw_unit = 0
+        unit_no = raw_unit if raw_unit > 0 else _resolve_unit_no_for_hanzi(conn, hanzi)
 
         # Smart auto-fill from the 3,330-word HSK SQLite dictionary or phrase segmenter if fields left blank
         if not (pinyin and meaning_vi):
             hit = conn.execute(
-                "SELECT pinyin, han_viet, meaning_vi FROM hsk_vocab WHERE hanzi = ? LIMIT 1",
+                "SELECT pinyin, han_viet, meaning_vi, unit_no FROM hsk_vocab WHERE hanzi = ? ORDER BY is_core DESC LIMIT 1",
                 (hanzi,),
             ).fetchone()
             if hit:
                 pinyin = pinyin or hit["pinyin"]
                 han_viet = han_viet or hit["han_viet"]
                 meaning_vi = meaning_vi or hit["meaning_vi"]
+                if unit_no == 0 and hit["unit_no"]:
+                    unit_no = int(hit["unit_no"])
             else:
                 tr = translate_chinese_selection(hanzi)
                 pinyin = pinyin or tr.get("phrase_pinyin", "")
@@ -1856,6 +1910,8 @@ def api_create_note():
         already_in_srs = False
         if existing and data.get("add_to_srs"):
             note_id = existing["id"]
+            if int(existing["unit_no"] or 0) == 0 and unit_no > 0:
+                conn.execute("UPDATE user_notes SET unit_no = ?, updated_at = ? WHERE id = ?", (unit_no, now, note_id))
             chk = conn.execute(
                 "SELECT id FROM review_cards WHERE user_id = ? AND item_type = 'note' AND item_id = ? LIMIT 1",
                 (u["id"], note_id),
@@ -1870,7 +1926,8 @@ def api_create_note():
                     (u["id"], note_id, now),
                 )
             conn.commit()
-            out = dict(existing)
+            refreshed = conn.execute("SELECT * FROM user_notes WHERE id = ?", (note_id,)).fetchone()
+            out = dict(refreshed)
             out["in_srs"] = True
             return {"note": out, "already_in_srs": already_in_srs}
 
@@ -1883,7 +1940,7 @@ def api_create_note():
                 u["id"], hanzi, pinyin, han_viet.upper(), meaning_vi,
                 (data.get("note_text") or "").strip(),
                 (data.get("tag") or "Cần nhớ").strip() or "Cần nhớ",
-                int(data.get("unit_no") or 0),
+                unit_no,
                 now, now,
             ),
         )
@@ -1916,10 +1973,17 @@ def api_update_note(note_id: int):
             response.status = 404
             return {"error": "Không tìm thấy ghi chú."}
         now = datetime.utcnow().isoformat(timespec="seconds")
+        new_unit_no = int(existing["unit_no"] or 0)
+        if "unit_no" in data:
+            try:
+                v = int(data.get("unit_no") or 0)
+                new_unit_no = v if 0 <= v <= 10 else 0
+            except (TypeError, ValueError):
+                pass
         conn.execute(
             """
             UPDATE user_notes
-            SET hanzi = ?, pinyin = ?, han_viet = ?, meaning_vi = ?, note_text = ?, tag = ?, updated_at = ?
+            SET hanzi = ?, pinyin = ?, han_viet = ?, meaning_vi = ?, note_text = ?, tag = ?, unit_no = ?, updated_at = ?
             WHERE id = ? AND user_id = ?
             """,
             (
@@ -1929,6 +1993,7 @@ def api_update_note(note_id: int):
                 (data.get("meaning_vi") if "meaning_vi" in data else existing["meaning_vi"]).strip(),
                 (data.get("note_text") if "note_text" in data else existing["note_text"]).strip(),
                 (data.get("tag") if "tag" in data else existing["tag"]).strip() or "Cần nhớ",
+                new_unit_no,
                 now, note_id, u["id"],
             ),
         )
