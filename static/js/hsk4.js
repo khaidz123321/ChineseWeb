@@ -1006,7 +1006,7 @@ const HSK4Views = {
         : "";
 
       stage.innerHTML = `
-        <article class="speak-studio">
+        <article class="speak-studio" data-unit-no="${Number(cur.unit_no || 0)}">
           <!-- Row 1: Compact dropdown picker + prev/next + Pinyin/Dịch toggles -->
           <div class="speak-topbar">
             <div class="speak-select-wrap">
@@ -1340,7 +1340,7 @@ const HSK4Views = {
               : `<div class="wb-quiz-empty">${isZh ? "本部分请对照纸质练习册音频作答（暂未录入原版选择题选项）。" : "Phần này nghe trực tiếp trên MP3 gốc và đối chiếu Sách bài tập giấy (chưa nhập đủ lựa chọn A/B/C/D gốc, không tự bịa câu hỏi)."}</div>`;
 
             return `
-            <details class="wb-acc" ${idx === 0 ? "open" : ""}>
+            <details class="wb-acc" data-unit-no="${Number(tr.unit_no || unitNo || 0)}" ${idx === 0 ? "open" : ""}>
               <summary class="wb-acc-sum">
                 <div class="wb-acc-left">
                   <div class="wb-acc-kicker">${isZh ? `第${tr.unit_no || unitNo}课 · 第${tr.part}部分` : `Bài ${tr.unit_no || unitNo} · Phần ${tr.part}`}</div>
@@ -1586,7 +1586,7 @@ const HSK4Views = {
         const qz = g.quiz && g.quiz.q_zh ? g.quiz : null;
         const pr = g.quiz && g.quiz.practise && (g.quiz.practise.items || []).length ? g.quiz.practise : null;
         return `
-          <article class="grammar-clean-card">
+          <article class="grammar-clean-card" data-unit-no="${Number(g.unit_no || 0)}">
             <div class="row-between" style="align-items:flex-start; gap:10px">
               <div>
                 <div style="font-size:12px; font-weight:700; color:var(--primary)">${Components.esc(unitLabel + catText)}</div>
@@ -4758,7 +4758,7 @@ const HSK4Views = {
   async loadCueCards() {
     if (this._cueCache) return this._cueCache;
     try {
-      const res = await fetch("/static/data/cue_cards.json?v=52");
+      const res = await fetch("/static/data/cue_cards.json?v=53");
       if (!res.ok) return null;
       this._cueCache = await res.json();
       return this._cueCache;
@@ -5200,7 +5200,7 @@ const HSK4Views = {
   async loadExplanations() {
     if (this._expCache) return this._expCache;
     try {
-      const res = await fetch("/static/data/explanations.json?v=52");
+      const res = await fetch("/static/data/explanations.json?v=53");
       if (!res.ok) return null;
       this._expCache = await res.json();
       return this._expCache;
@@ -5213,7 +5213,7 @@ const HSK4Views = {
   async loadCharBreakdowns() {
     if (this._cbCache) return this._cbCache;
     try {
-      const res = await fetch("/static/data/char_breakdowns.json?v=52");
+      const res = await fetch("/static/data/char_breakdowns.json?v=53");
       if (!res.ok) return null;
       this._cbCache = await res.json();
       return this._cbCache;

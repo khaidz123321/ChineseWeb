@@ -13,7 +13,7 @@
 
   function loadBundle() {
     if (!bundlePromise) {
-      bundlePromise = fetch("./static/data/bundle.json?v=52")
+      bundlePromise = fetch("./static/data/bundle.json?v=53")
         .then((r) => {
           if (!r.ok) throw new Error("Không tải được dữ liệu tĩnh HánXuôi.");
           return r.json();
@@ -519,6 +519,7 @@
         st.srsCards.push({
           id: Date.now(), item_type: "hsk_vocab", item_id: vid, hanzi: v.hanzi, pinyin: v.pinyin,
           tone_numbers: v.tone_numbers, han_viet: v.han_viet, meaning_vi: v.meaning_vi,
+          unit_no: Number(v.unit_no || 0), source_tag: "Từ vựng",
           radicals: v.radicals || "", mnemonic_vi: v.mnemonic_vi || "", mnemonic_zh: v.mnemonic_zh || "",
           lapses: 0, mnemonics: v.mnemonic_vi ? [{ kind: "Giáo trình HSK 4", content: v.mnemonic_vi }] : [],
         });
@@ -685,7 +686,11 @@
       if (n) {
         n.in_srs = true;
         if (!st.srsCards.some((c) => c.hanzi === n.hanzi)) {
-          st.srsCards.push({ id: Date.now(), item_type: "note", item_id: nid, hanzi: n.hanzi, pinyin: n.pinyin, han_viet: n.han_viet, meaning_vi: n.meaning_vi, lapses: 0, mnemonics: [] });
+          st.srsCards.push({
+            id: Date.now(), item_type: "note", item_id: nid, hanzi: n.hanzi, pinyin: n.pinyin,
+            han_viet: n.han_viet, meaning_vi: n.meaning_vi, unit_no: Number(n.unit_no || 0),
+            source_tag: n.tag || "Ghi chú", note_text: n.note_text || "", lapses: 0, mnemonics: [],
+          });
         }
         saveState(st);
       }
@@ -693,20 +698,79 @@
     }
     if (p === "/api/reviews/due") {
       const onlyMistakes = q.get("mistakes") === "1";
+      const unitParam = (q.get("unit") || "").trim();
       const vByHz = new Map();
       (bundle.hsk4_vocab || []).forEach((v) => { if (v.is_core || !vByHz.has(v.hanzi)) vByHz.set(v.hanzi, v); });
+      const nById = new Map();
+      st.notes.forEach((n) => nById.set(n.id, n));
+      let dirty = false;
       const enriched = st.srsCards.map((c) => {
         const hit = vByHz.get(c.hanzi);
-        if (!hit) return c;
+        const linkedNote = c.item_type === "note" ? nById.get(c.item_id) : null;
+        let uNo = Number(c.unit_no || 0);
+        if (!uNo && linkedNote && Number(linkedNote.unit_no) > 0) uNo = Number(linkedNote.unit_no);
+        if (!uNo && hit && Number(hit.unit_no) >= 1 && Number(hit.unit_no) <= 10) uNo = Number(hit.unit_no);
+        if (uNo > 0 && !Number(c.unit_no)) { c.unit_no = uNo; dirty = true; }
+        if (linkedNote && uNo > 0 && !Number(linkedNote.unit_no)) { linkedNote.unit_no = uNo; dirty = true; }
+        const srcTag = c.source_tag || (linkedNote ? (linkedNote.tag || "Ghi chú") : (c.item_type === "hsk_vocab" ? "Từ vựng" : "Ghi chú"));
         return {
           ...c,
-          radicals: c.radicals || hit.radicals || "",
-          mnemonic_vi: c.mnemonic_vi || hit.mnemonic_vi || "",
-          mnemonic_zh: c.mnemonic_zh || hit.mnemonic_zh || "",
+          unit_no: uNo,
+          source_tag: srcTag,
+          note_text: c.note_text || (linkedNote ? linkedNote.note_text || "" : ""),
+          radicals: c.radicals || (hit ? hit.radicals || "" : ""),
+          mnemonic_vi: c.mnemonic_vi || (hit ? hit.mnemonic_vi || "" : ""),
+          mnemonic_zh: c.mnemonic_zh || (hit ? hit.mnemonic_zh || "" : ""),
         };
       });
-      const cards = onlyMistakes ? enriched.filter((c) => c.lapses > 0) : enriched;
-      return { cards, mistakes_count: enriched.filter((c) => c.lapses > 0).length };
+      if (dirty) saveState(st);
+
+      const modeCards = onlyMistakes ? enriched.filter((c) => c.lapses > 0) : enriched;
+      const unit_counts = {};
+      modeCards.forEach((c) => {
+        const uk = String(Number(c.unit_no || 0));
+        unit_counts[uk] = (unit_counts[uk] || 0) + 1;
+      });
+      let cards = modeCards;
+      if (unitParam !== "" && unitParam !== "all" && unitParam !== "-1") {
+        const uv = Math.max(0, Math.min(10, Number(unitParam)));
+        cards = modeCards.filter((c) => Number(c.unit_no || 0) === uv);
+      }
+      const units = (bundle.hsk4_overview.units || []).map((u) => ({
+        unit_no: u.unit_no, title_zh: u.title_zh, title_vi: u.title_vi,
+      }));
+      return {
+        cards,
+        mistakes_count: enriched.filter((c) => c.lapses > 0).length,
+        total_cards: modeCards.length,
+        units,
+        unit_counts,
+      };
+    }
+    if (p.match(/^\/api\/reviews\/cards\/\d+$/) && method === "PUT") {
+      const cid = Number(p.split("/")[4]);
+      const newU = Math.max(0, Math.min(10, Number(body.unit_no || 0)));
+      const c = st.srsCards.find((x) => x.id === cid);
+      if (c) {
+        c.unit_no = newU;
+        if (c.item_type === "note") {
+          const n = st.notes.find((x) => x.id === c.item_id);
+          if (n) { n.unit_no = newU; n.updated_at = new Date().toISOString().slice(0, 10); }
+        }
+        saveState(st);
+      }
+      return { ok: true, card_id: cid, unit_no: newU };
+    }
+    if (p.match(/^\/api\/reviews\/cards\/\d+$/) && method === "DELETE") {
+      const cid = Number(p.split("/")[4]);
+      const c = st.srsCards.find((x) => x.id === cid);
+      if (c && c.item_type === "note") {
+        const n = st.notes.find((x) => x.id === c.item_id);
+        if (n) n.in_srs = false;
+      }
+      st.srsCards = st.srsCards.filter((x) => x.id !== cid);
+      saveState(st);
+      return { deleted: c ? 1 : 0 };
     }
     if (p === "/api/reviews/answer" && method === "POST") {
       const c = st.srsCards.find((x) => x.id === body.card_id);

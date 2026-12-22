@@ -955,10 +955,26 @@ def api_writing_score():
 @app.get("/api/reviews/due")
 def api_reviews_due():
     only_mistakes = request.query.get("mistakes") == "1"
+    unit_param = (request.query.getunicode("unit") or "").strip()
     conn = get_conn()
     try:
         u = current_user(conn)
         now_iso = datetime.utcnow().isoformat(timespec="seconds")
+        # Auto-classify legacy saved notes whose hanzi matches an official HSK 4 core word
+        unassigned_notes = conn.execute(
+            "SELECT id, hanzi FROM user_notes WHERE user_id = ? AND (unit_no IS NULL OR unit_no = 0)",
+            (u["id"],),
+        ).fetchall()
+        fixed_any = False
+        for ur in unassigned_notes:
+            det = _resolve_unit_no_for_hanzi(conn, ur["hanzi"])
+            if det > 0:
+                conn.execute("UPDATE user_notes SET unit_no = ? WHERE id = ?", (det, ur["id"]))
+                fixed_any = True
+        if fixed_any:
+            conn.commit()
+
+        cards = []
         if only_mistakes:
             rows = conn.execute(
                 """
@@ -968,7 +984,7 @@ def api_reviews_due():
                 JOIN words w ON w.id = rc.item_id
                 WHERE rc.user_id = ? AND rc.item_type = 'word' AND rc.lapses > 0
                 ORDER BY rc.lapses DESC, rc.due_at ASC
-                LIMIT 15
+                LIMIT 200
                 """,
                 (u["id"],),
             ).fetchall()
@@ -981,16 +997,17 @@ def api_reviews_due():
                 JOIN words w ON w.id = rc.item_id
                 WHERE rc.user_id = ? AND rc.item_type = 'word' AND rc.due_at <= ?
                 ORDER BY rc.due_at ASC
-                LIMIT 15
+                LIMIT 200
                 """,
                 (u["id"], now_iso),
             ).fetchall()
 
-        cards = []
         for r in rows:
             c = dict(r)
             c["han_viet_guessable"] = bool(c["han_viet_guessable"])
             c["examples"] = json.loads(c.pop("examples_json") or "[]")
+            c["unit_no"] = _resolve_unit_no_for_hanzi(conn, c.get("hanzi") or "")
+            c["source_tag"] = "Nền tảng"
             c["mnemonics"] = [
                 dict(m)
                 for m in conn.execute(
@@ -1001,95 +1018,153 @@ def api_reviews_due():
             cards.append(c)
 
         # Also pull saved HSK 4 vocabulary SRS cards (item_type = 'hsk_vocab')
-        if len(cards) < 15:
-            rem = 15 - len(cards)
-            if only_mistakes:
-                hv_rows = conn.execute(
-                    """
-                    SELECT rc.*, v.hanzi, v.traditional, v.pinyin, v.tone_numbers, v.han_viet,
-                           v.meaning_vi, v.pos, v.radical, v.unit_title,
-                           v.radicals, v.mnemonic_vi, v.mnemonic_zh
-                    FROM review_cards rc
-                    JOIN hsk_vocab v ON v.id = rc.item_id
-                    WHERE rc.user_id = ? AND rc.item_type = 'hsk_vocab' AND rc.lapses > 0
-                    ORDER BY rc.lapses DESC, rc.due_at ASC
-                    LIMIT ?
-                    """,
-                    (u["id"], rem),
-                ).fetchall()
-            else:
-                hv_rows = conn.execute(
-                    """
-                    SELECT rc.*, v.hanzi, v.traditional, v.pinyin, v.tone_numbers, v.han_viet,
-                           v.meaning_vi, v.pos, v.radical, v.unit_title,
-                           v.radicals, v.mnemonic_vi, v.mnemonic_zh
-                    FROM review_cards rc
-                    JOIN hsk_vocab v ON v.id = rc.item_id
-                    WHERE rc.user_id = ? AND rc.item_type = 'hsk_vocab' AND rc.due_at <= ?
-                    ORDER BY rc.due_at ASC
-                    LIMIT ?
-                    """,
-                    (u["id"], now_iso, rem),
-                ).fetchall()
-            for r in hv_rows:
-                c = dict(r)
-                c["han_viet_guessable"] = bool(c["han_viet"])
-                c["examples"] = []
-                m_content = c.get("mnemonic_vi") or f"Bộ thủ {c.get('radical') or '—'} · {c.get('unit_title') or 'HSK 4'}"
-                c["mnemonics"] = [{"kind": "Giáo trình HSK 4", "content": m_content}]
-                cards.append(c)
+        if only_mistakes:
+            hv_rows = conn.execute(
+                """
+                SELECT rc.*, v.hanzi, v.traditional, v.pinyin, v.tone_numbers, v.han_viet,
+                       v.meaning_vi, v.pos, v.radical, v.unit_no, v.unit_title,
+                       v.radicals, v.mnemonic_vi, v.mnemonic_zh
+                FROM review_cards rc
+                JOIN hsk_vocab v ON v.id = rc.item_id
+                WHERE rc.user_id = ? AND rc.item_type = 'hsk_vocab' AND rc.lapses > 0
+                ORDER BY rc.lapses DESC, rc.due_at ASC
+                LIMIT 200
+                """,
+                (u["id"],),
+            ).fetchall()
+        else:
+            hv_rows = conn.execute(
+                """
+                SELECT rc.*, v.hanzi, v.traditional, v.pinyin, v.tone_numbers, v.han_viet,
+                       v.meaning_vi, v.pos, v.radical, v.unit_no, v.unit_title,
+                       v.radicals, v.mnemonic_vi, v.mnemonic_zh
+                FROM review_cards rc
+                JOIN hsk_vocab v ON v.id = rc.item_id
+                WHERE rc.user_id = ? AND rc.item_type = 'hsk_vocab' AND rc.due_at <= ?
+                ORDER BY rc.due_at ASC
+                LIMIT 200
+                """,
+                (u["id"], now_iso),
+            ).fetchall()
+        for r in hv_rows:
+            c = dict(r)
+            c["han_viet_guessable"] = bool(c["han_viet"])
+            c["examples"] = []
+            c["unit_no"] = int(c.get("unit_no") or 0)
+            c["source_tag"] = "Từ vựng"
+            m_content = c.get("mnemonic_vi") or f"Bộ thủ {c.get('radical') or '—'} · {c.get('unit_title') or 'HSK 4'}"
+            c["mnemonics"] = [{"kind": "Giáo trình HSK 4", "content": m_content}]
+            cards.append(c)
 
-        # Also pull personal notebook SRS cards (item_type = 'note')
-        if len(cards) < 15:
-            rem = 15 - len(cards)
-            if only_mistakes:
-                n_rows = conn.execute(
-                    """
-                    SELECT rc.*, n.hanzi, n.pinyin, n.han_viet, n.meaning_vi, n.note_text, n.tag
-                    FROM review_cards rc
-                    JOIN user_notes n ON n.id = rc.item_id
-                    WHERE rc.user_id = ? AND rc.item_type = 'note' AND rc.lapses > 0
-                    ORDER BY rc.lapses DESC, rc.due_at ASC
-                    LIMIT ?
-                    """,
-                    (u["id"], rem),
-                ).fetchall()
-            else:
-                n_rows = conn.execute(
-                    """
-                    SELECT rc.*, n.hanzi, n.pinyin, n.han_viet, n.meaning_vi, n.note_text, n.tag
-                    FROM review_cards rc
-                    JOIN user_notes n ON n.id = rc.item_id
-                    WHERE rc.user_id = ? AND rc.item_type = 'note' AND rc.due_at <= ?
-                    ORDER BY rc.due_at ASC
-                    LIMIT ?
-                    """,
-                    (u["id"], now_iso, rem),
-                ).fetchall()
-            for r in n_rows:
-                c = dict(r)
-                c["traditional"] = c["hanzi"]
-                c["tone_numbers"] = ""
-                c["han_viet_guessable"] = bool(c["han_viet"])
-                c["examples"] = []
-                c["mnemonics"] = [{"kind": f"Ghi chú ({c.get('tag') or 'Cần nhớ'})", "content": c.get("note_text") or "Từ bạn tự ghi chú"}]
-                cards.append(c)
+        # Also pull personal notebook / highlighted SRS cards (item_type = 'note')
+        if only_mistakes:
+            n_rows = conn.execute(
+                """
+                SELECT rc.*, n.hanzi, n.pinyin, n.han_viet, n.meaning_vi, n.note_text, n.tag, n.unit_no
+                FROM review_cards rc
+                JOIN user_notes n ON n.id = rc.item_id
+                WHERE rc.user_id = ? AND rc.item_type = 'note' AND rc.lapses > 0
+                ORDER BY rc.lapses DESC, rc.due_at ASC
+                LIMIT 200
+                """,
+                (u["id"],),
+            ).fetchall()
+        else:
+            n_rows = conn.execute(
+                """
+                SELECT rc.*, n.hanzi, n.pinyin, n.han_viet, n.meaning_vi, n.note_text, n.tag, n.unit_no
+                FROM review_cards rc
+                JOIN user_notes n ON n.id = rc.item_id
+                WHERE rc.user_id = ? AND rc.item_type = 'note' AND rc.due_at <= ?
+                ORDER BY rc.due_at ASC
+                LIMIT 200
+                """,
+                (u["id"], now_iso),
+            ).fetchall()
+        for r in n_rows:
+            c = dict(r)
+            c["traditional"] = c["hanzi"]
+            c["tone_numbers"] = ""
+            c["han_viet_guessable"] = bool(c["han_viet"])
+            c["examples"] = []
+            c["unit_no"] = int(c.get("unit_no") or 0)
+            c["source_tag"] = c.get("tag") or "Ghi chú"
+            c["mnemonics"] = [{"kind": f"Ghi chú ({c.get('tag') or 'Cần nhớ'})", "content": c.get("note_text") or "Từ bạn tự ghi chú"}]
+            cards.append(c)
+
+        unit_counts = {}
+        for c in cards:
+            uk = str(int(c.get("unit_no") or 0))
+            unit_counts[uk] = unit_counts.get(uk, 0) + 1
+        total_cards_mode = len(cards)
+
+        if unit_param != "" and unit_param != "all" and unit_param != "-1":
+            try:
+                uv = max(0, min(10, int(unit_param)))
+                cards = [c for c in cards if int(c.get("unit_no") or 0) == uv]
+            except ValueError:
+                pass
 
         mistakes_count = conn.execute(
             "SELECT COUNT(*) AS c FROM review_cards WHERE user_id = ? AND lapses > 0",
             (u["id"],),
         ).fetchone()["c"]
-
-        total_cards = conn.execute(
-            "SELECT COUNT(*) AS c FROM review_cards WHERE user_id = ?",
-            (u["id"],),
-        ).fetchone()["c"]
+        units = [
+            dict(r)
+            for r in conn.execute("SELECT unit_no, title_zh, title_vi FROM book_units ORDER BY unit_no").fetchall()
+        ]
 
         return {
             "cards": cards,
             "mistakes_count": mistakes_count,
-            "total_cards": total_cards,
+            "total_cards": total_cards_mode,
+            "units": units,
+            "unit_counts": unit_counts,
         }
+    finally:
+        conn.close()
+
+
+@app.put("/api/reviews/cards/<card_id:int>")
+def api_update_review_card_unit(card_id: int):
+    data = json_body()
+    try:
+        new_u = max(0, min(10, int(data.get("unit_no") or 0)))
+    except (TypeError, ValueError):
+        new_u = 0
+    conn = get_conn()
+    try:
+        u = current_user(conn)
+        rc = conn.execute(
+            "SELECT * FROM review_cards WHERE id = ? AND user_id = ?",
+            (card_id, u["id"]),
+        ).fetchone()
+        if not rc:
+            response.status = 404
+            return {"error": "Không tìm thấy thẻ ôn tập."}
+        now = datetime.utcnow().isoformat(timespec="seconds")
+        if rc["item_type"] == "note":
+            conn.execute(
+                "UPDATE user_notes SET unit_no = ?, updated_at = ? WHERE id = ? AND user_id = ?",
+                (new_u, now, rc["item_id"], u["id"]),
+            )
+            conn.commit()
+        return {"ok": True, "card_id": card_id, "unit_no": new_u}
+    finally:
+        conn.close()
+
+
+@app.delete("/api/reviews/cards/<card_id:int>")
+def api_delete_review_card(card_id: int):
+    conn = get_conn()
+    try:
+        u = current_user(conn)
+        cur = conn.execute(
+            "DELETE FROM review_cards WHERE id = ? AND user_id = ?",
+            (card_id, u["id"]),
+        )
+        conn.commit()
+        return {"deleted": cur.rowcount}
     finally:
         conn.close()
 

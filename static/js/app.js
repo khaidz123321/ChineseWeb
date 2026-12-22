@@ -30,6 +30,8 @@ const State = {
 
   // Review
   reviewMode: "cue",
+  reviewUnit: "all",   // "all" | "0" (unassigned) | "1".."10"
+  reviewView: "study", // "study" | "list" (grouped by lesson)
   reviewQueue: [],
   reviewFlipped: false,
   reviewDone: 0,
@@ -1229,33 +1231,55 @@ async function renderStep7Summary() {
 }
 
 /* ============================================================
-   3. ÔN TẬP (Centered Clean Flashcard)
+   3. ÔN TẬP (Cue Cards + Lesson-Classified Saved Cards)
    ============================================================ */
 async function renderReviewPage() {
   const main = document.getElementById("main-content");
   main.innerHTML = `<div class="loading-state"><div class="spinner"></div></div>`;
   try {
-    const res = await API.reviewsDue(State.reviewMode === "mistakes");
+    const isZh = I18N.isZh();
+    const isMistakes = State.reviewMode === "mistakes";
+    const res = await API.reviewsDue(isMistakes, State.reviewMode === "cue" ? "all" : State.reviewUnit);
     if (!State.dashboard) {
       API.dashboard().then((d) => { State.dashboard = d; syncSidebarWidget(d.user, d.today_minutes); }).catch(() => {});
     } else {
       syncSidebarWidget(State.dashboard.user, State.dashboard.today_minutes);
     }
+    const unitsList = res.units || [];
+    const unitCounts = res.unit_counts || {};
+    const totalSavedMode = Number(res.total_cards ?? (res.cards || []).length);
     State.reviewQueue = res.cards || [];
     State.reviewFlipped = false;
     State.reviewDone = 0;
     if (!State.reviewMode) State.reviewMode = "cue";
-    if (State.reviewMode !== "mistakes") updateDueBadge(State.reviewQueue.length);
+    if (!isMistakes) updateDueBadge(totalSavedMode);
+
+    const unitShort = (uno) => {
+      const n = Number(uno || 0);
+      if (n <= 0) return I18N.t("unassigned_lesson");
+      return isZh ? `第${n}课` : `Bài ${n}`;
+    };
+    const unitFull = (uno) => {
+      const n = Number(uno || 0);
+      if (n <= 0) return I18N.t("unassigned_lesson");
+      const found = unitsList.find((x) => Number(x.unit_no) === n);
+      if (isZh) return found ? `第${n}课 · ${found.title_zh}` : `第${n}课`;
+      return found ? `Bài ${n} · ${found.title_vi}` : `Bài ${n}`;
+    };
+    const renderUnitSelect = (cardId, curU) => `
+      <select class="note-unit-select" data-rev-move-unit="${cardId}" aria-label="${Components.esc(I18N.t("note_unit_lbl"))}">
+        <option value="0" ${!Number(curU) ? "selected" : ""}>📂 ${Components.esc(I18N.t("unassigned_lesson"))}</option>
+        ${unitsList.map((u) => `<option value="${u.unit_no}" ${Number(curU) === Number(u.unit_no) ? "selected" : ""}>📘 ${Components.esc(unitShort(u.unit_no))}</option>`).join("")}
+      </select>`;
 
     if (State.reviewMode === "cue") {
-      const isZh = I18N.isZh();
       main.innerHTML = `
         <div class="stack-lg">
           <div class="row-between" style="flex-wrap:wrap; gap:10px">
             <h1 style="margin:0; font-size:22px">${Components.esc(I18N.t("review_title"))}</h1>
             <div class="subtabs">
               <button type="button" class="subtab active" data-rev-mode="cue">${isZh ? "分课抽认卡" : "Cue Card theo bài"}</button>
-              <button type="button" class="subtab" data-rev-mode="due">${isZh ? "已存卡片" : "Thẻ đã lưu"} (${res.cards?.length || 0})</button>
+              <button type="button" class="subtab" data-rev-mode="due">${isZh ? "已存卡片" : "Thẻ đã lưu"} (${totalSavedMode})</button>
               <button type="button" class="subtab" data-rev-mode="mistakes">${Components.esc(I18N.t("review_mistakes"))} (${res.mistakes_count})</button>
             </div>
           </div>
@@ -1271,31 +1295,185 @@ async function renderReviewPage() {
       return;
     }
 
+    const renderFilterBar = () => {
+      const nonEmptyKeys = Object.keys(unitCounts)
+        .filter((k) => Number(unitCounts[k]) > 0)
+        .sort((a, b) => (Number(a) === 0 ? 1 : Number(b) === 0 ? -1 : Number(a) - Number(b)));
+      return `
+        <div class="rev-toolbar">
+          <div class="row" style="gap:8px; flex-wrap:wrap; align-items:center">
+            <select class="input" id="rev-unit-filter" style="max-width:255px; min-height:36px; padding:4px 10px; font-size:13.5px" aria-label="${Components.esc(I18N.t("note_unit_lbl"))}">
+              <option value="all" ${State.reviewUnit === "all" ? "selected" : ""}>${Components.esc(I18N.t("all_lessons"))} (${totalSavedMode})</option>
+              ${unitsList.map((u) => `<option value="${u.unit_no}" ${State.reviewUnit === String(u.unit_no) ? "selected" : ""}>${Components.esc(unitFull(u.unit_no))} (${unitCounts[String(u.unit_no)] || 0})</option>`).join("")}
+              <option value="0" ${State.reviewUnit === "0" ? "selected" : ""}>📂 ${Components.esc(I18N.t("unassigned_lesson"))} (${unitCounts["0"] || 0})</option>
+            </select>
+            <div class="reader-seg" role="group">
+              <button type="button" class="reader-seg-btn ${State.reviewView === "study" ? "active" : ""}" data-rev-view="study">${Components.esc(I18N.t("rev_study_view"))}</button>
+              <button type="button" class="reader-seg-btn ${State.reviewView === "list" ? "active" : ""}" data-rev-view="list">${Components.esc(I18N.t("rev_list_view"))}</button>
+            </div>
+          </div>
+          ${
+            nonEmptyKeys.length > 1 || (nonEmptyKeys.length === 1 && State.reviewUnit !== "all")
+              ? `<div class="row rev-unit-pills">
+                   <button type="button" class="level-pill ${State.reviewUnit === "all" ? "active" : ""}" data-rev-unit="all">${Components.esc(I18N.t("all_lessons"))} (${totalSavedMode})</button>
+                   ${nonEmptyKeys.map((k) => `<button type="button" class="level-pill ${State.reviewUnit === k ? "active" : ""}" data-rev-unit="${k}">${Components.esc(unitShort(k))} (${unitCounts[k]})</button>`).join("")}
+                 </div>`
+              : ""
+          }
+        </div>
+      `;
+    };
+
+    const bindCommonControls = () => {
+      main.querySelectorAll("[data-rev-mode]").forEach((btn) => {
+        btn.addEventListener("click", () => { State.reviewMode = btn.dataset.revMode; renderReviewPage(); });
+      });
+      main.querySelectorAll("[data-rev-view]").forEach((btn) => {
+        btn.addEventListener("click", () => { State.reviewView = btn.dataset.revView; drawCard(); });
+      });
+      main.querySelectorAll("[data-rev-unit]").forEach((btn) => {
+        btn.addEventListener("click", () => { State.reviewUnit = btn.dataset.revUnit; renderReviewPage(); });
+      });
+      document.getElementById("rev-unit-filter")?.addEventListener("change", (e) => {
+        State.reviewUnit = e.target.value;
+        renderReviewPage();
+      });
+      document.getElementById("btn-rev-show-all")?.addEventListener("click", () => {
+        State.reviewUnit = "all";
+        renderReviewPage();
+      });
+      main.querySelectorAll("[data-rev-move-unit]").forEach((sel) => {
+        sel.addEventListener("change", async (e) => {
+          const cid = Number(sel.dataset.revMoveUnit);
+          const newU = Number(e.target.value || 0);
+          try {
+            await API.updateReviewCardUnit(cid, newU);
+            toast(`✓ ${I18N.t("note_moved_msg")} ${unitShort(newU)}`);
+            renderReviewPage();
+          } catch (err) { toast(err.message); }
+        });
+      });
+      main.querySelectorAll("[data-rev-del]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const cid = Number(btn.dataset.revDel);
+          try {
+            await API.deleteReviewCard(cid);
+            toast(isZh ? "已从复习卡片中移除。" : "Đã gỡ khỏi Thẻ đã lưu.");
+            renderReviewPage();
+          } catch (err) { toast(err.message); }
+        });
+      });
+      main.querySelectorAll("[data-rev-practice-unit]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          State.reviewUnit = btn.dataset.revPracticeUnit;
+          State.reviewView = "study";
+          renderReviewPage();
+        });
+      });
+    };
+
     const drawCard = () => {
+      const topTabsHtml = `
+        <div class="row-between" style="flex-wrap:wrap; gap:10px">
+          <h1 style="margin:0; font-size:22px">${Components.esc(I18N.t("review_title"))}</h1>
+          <div class="subtabs">
+            <button type="button" class="subtab" data-rev-mode="cue">${isZh ? "分课抽认卡" : "Cue Card theo bài"}</button>
+            <button type="button" class="subtab ${State.reviewMode === "due" ? "active" : ""}" data-rev-mode="due">${isZh ? "已存卡片" : "Thẻ đã lưu"}${!isMistakes ? ` (${totalSavedMode})` : ""}</button>
+            <button type="button" class="subtab ${State.reviewMode === "mistakes" ? "active" : ""}" data-rev-mode="mistakes">${Components.esc(I18N.t("review_mistakes"))} (${res.mistakes_count})</button>
+          </div>
+        </div>
+      `;
+
+      // Grouped-by-lesson browse view for ALL saved cards (including highlighted phrases!)
+      if (State.reviewView === "list") {
+        const buckets = new Map();
+        State.reviewQueue.forEach((c) => {
+          const k = Number(c.unit_no || 0);
+          if (!buckets.has(k)) buckets.set(k, []);
+          buckets.get(k).push(c);
+        });
+        const orderedKeys = [...buckets.keys()].sort((a, b) => (a === 0 ? 1 : b === 0 ? -1 : a - b));
+        main.innerHTML = `
+          <div class="page-wrap stack-lg">
+            ${topTabsHtml}
+            ${totalSavedMode > 0 ? renderFilterBar() : ""}
+            ${
+              !State.reviewQueue.length
+                ? `<div class="card center stack-md" style="padding:44px 24px">
+                     <img src="${CatStickers.IMG.cheer}" alt="" class="cat-sticker-img" style="width:92px; height:92px" />
+                     <h2 style="margin:0">${State.reviewUnit !== "all" ? Components.esc(I18N.t("rev_empty_unit")) : Components.esc(I18N.t("review_done"))}</h2>
+                     ${State.reviewUnit !== "all" ? `<button type="button" class="btn btn-primary" id="btn-rev-show-all">${Components.esc(I18N.t("rev_show_all_units"))} →</button>` : `<a href="#curriculum" class="btn btn-primary">${Components.esc(I18N.t("btn_new_lesson"))} →</a>`}
+                   </div>`
+                : `<div class="stack-lg">
+                     ${orderedKeys.map((k) => {
+                       const list = buckets.get(k) || [];
+                       return `
+                         <section class="note-unit-group">
+                           <div class="note-unit-head">
+                             <div class="row" style="gap:8px; align-items:center">
+                               <span class="note-unit-title">${k > 0 ? "📘" : "📂"} ${Components.esc(unitFull(k))}</span>
+                               <span class="pill pill-primary">${list.length} ${isZh ? "张" : "thẻ"}</span>
+                             </div>
+                             <div class="row" style="gap:8px">
+                               <button type="button" class="btn btn-soft btn-sm" data-rev-practice-unit="${k}" style="min-height:30px; padding:3px 10px; font-size:12px">${Components.esc(I18N.t("rev_practice_card"))} →</button>
+                             </div>
+                           </div>
+                           <div class="notes-grid">
+                             ${list.map((c) => `
+                               <article class="note-card">
+                                 <div>
+                                   <div class="row-between">
+                                     <span class="vocab-zh" style="font-size:26px">${Components.esc(c.hanzi)}</span>
+                                     <div class="row" style="gap:4px">
+                                       <button type="button" class="btn btn-soft btn-icon" style="width:30px;height:30px;min-height:30px" data-speak-text="${Components.esc(c.hanzi)}">${Icons.speaker}</button>
+                                       <button type="button" class="btn btn-soft btn-icon" style="width:30px;height:30px;min-height:30px" data-rev-del="${c.id}" title="${Components.esc(I18N.t("rev_remove_card"))}">✕</button>
+                                     </div>
+                                   </div>
+                                   ${c.pinyin ? `<div class="py-text" style="font-size:14px">${Components.renderTonePinyin(c.pinyin, c.tone_numbers)}</div>` : ""}
+                                   <div class="row" style="margin:6px 0; gap:6px; flex-wrap:wrap; align-items:center">
+                                     ${renderUnitSelect(c.id, c.unit_no)}
+                                     ${c.source_tag ? `<span class="pill">${Components.esc(c.source_tag)}</span>` : ""}
+                                   </div>
+                                   ${!isZh && c.meaning_vi ? `<div style="font-size:14px; font-weight:700">${Components.esc(c.meaning_vi)}</div>` : ""}
+                                 </div>
+                               </article>
+                             `).join("")}
+                           </div>
+                         </section>
+                       `;
+                     }).join("")}
+                   </div>`
+            }
+          </div>
+        `;
+        bindCommonControls();
+        return;
+      }
+
       const card = State.reviewQueue[0];
       main.innerHTML = `
         <div class="narrow-wrap stack-lg">
-          <div class="row-between" style="flex-wrap:wrap; gap:10px">
-            <h1 style="margin:0; font-size:22px">${Components.esc(I18N.t("review_title"))}</h1>
-            <div class="subtabs">
-              <button type="button" class="subtab" data-rev-mode="cue">${I18N.isZh() ? "分课抽认卡" : "Cue Card theo bài"}</button>
-              <button type="button" class="subtab ${State.reviewMode === "due" ? "active" : ""}" data-rev-mode="due">${I18N.isZh() ? "已存卡片" : "Thẻ đã lưu"}</button>
-              <button type="button" class="subtab ${State.reviewMode === "mistakes" ? "active" : ""}" data-rev-mode="mistakes">${Components.esc(I18N.t("review_mistakes"))} (${res.mistakes_count})</button>
-            </div>
-          </div>
+          ${topTabsHtml}
+          ${totalSavedMode > 0 ? renderFilterBar() : ""}
 
           ${
             !card
               ? `<div class="card center stack-md" style="padding:44px 24px">
                    <img src="${CatStickers.IMG.cheer}" alt="" class="cat-sticker-img" style="width:92px; height:92px" />
-                   <h2 style="margin:0">${Components.esc(I18N.t("review_done"))}</h2>
-                   <div style="font-size:14px; color:var(--text-muted)">${I18N.isZh() ? "小猫送你一颗爱心！去学一节新课吧~" : "Bé mèo tặng bạn một trái tim! Cùng chinh phục bài mới nhé~"}</div>
-                   <a href="#curriculum" class="btn btn-primary">${Components.esc(I18N.t("btn_new_lesson"))} →</a>
+                   <h2 style="margin:0">${State.reviewUnit !== "all" && totalSavedMode > 0 ? Components.esc(I18N.t("rev_empty_unit")) : Components.esc(I18N.t("review_done"))}</h2>
+                   <div style="font-size:14px; color:var(--text-muted)">${isZh ? "小猫送你一颗爱心！去学一节新课吧~" : "Bé mèo tặng bạn một trái tim! Cùng chinh phục bài mới nhé~"}</div>
+                   ${State.reviewUnit !== "all" && totalSavedMode > 0 ? `<button type="button" class="btn btn-primary" id="btn-rev-show-all">${Components.esc(I18N.t("rev_show_all_units"))} →</button>` : `<a href="#curriculum" class="btn btn-primary">${Components.esc(I18N.t("btn_new_lesson"))} →</a>`}
                  </div>`
               : `<div class="card center stack-lg" style="padding:32px 24px">
-                   <div class="row-between" style="width:100%">
-                     <span class="pill">${State.reviewQueue.length} ${Components.esc(I18N.t("words_count"))}</span>
-                     ${card.lapses > 0 ? `<span class="pill pill-streak">!</span>` : ""}
+                   <div class="row-between" style="width:100%; flex-wrap:wrap; gap:8px">
+                     <div class="row" style="gap:6px; align-items:center; flex-wrap:wrap">
+                       ${renderUnitSelect(card.id, card.unit_no)}
+                       ${card.source_tag ? `<span class="pill">${Components.esc(card.source_tag)}</span>` : ""}
+                     </div>
+                     <div class="row" style="gap:6px; align-items:center">
+                       <span class="pill">${State.reviewQueue.length} ${Components.esc(I18N.t("words_count"))}</span>
+                       ${card.lapses > 0 ? `<span class="pill pill-streak">!</span>` : ""}
+                     </div>
                    </div>
 
                    <div class="stack-sm center" style="padding:12px 0">
@@ -1330,9 +1508,7 @@ async function renderReviewPage() {
         </div>
       `;
 
-      main.querySelectorAll("[data-rev-mode]").forEach((btn) => {
-        btn.addEventListener("click", () => { State.reviewMode = btn.dataset.revMode; renderReviewPage(); });
-      });
+      bindCommonControls();
 
       const strokeBtn = document.getElementById("btn-srs-toggle-stroke");
       const strokeMount = document.getElementById("srs-stroke-mount");

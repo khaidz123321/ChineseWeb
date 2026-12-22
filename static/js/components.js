@@ -215,6 +215,44 @@ const Components = {
     return { windowText: left.join("") + cleanChar + right.join(""), charPos: left.length };
   },
 
+  inferUnitFromNode(node) {
+    let el = node && node.nodeType === 1 ? node : (node && node.parentElement ? node.parentElement : null);
+    while (el && el !== document.body) {
+      if (el.dataset && el.dataset.unitNo) {
+        const n = Number(el.dataset.unitNo);
+        if (n >= 1 && n <= 10) return n;
+      }
+      if (el.matches && el.matches(".wb-acc, .wb-track-card, .speak-studio, .grammar-clean-card, .textbook-card, .kewen-qa-block, .cue-card-box, .card, .note-card")) {
+        const head = el.querySelector(".wb-acc-kicker, .pill, .unit-meta-inline, .badge, .kewen-qa-kicker, .speak-select option:checked, h2, h3");
+        const txt = ((head && head.textContent) || "") + " " + ((el.innerText || "").slice(0, 120));
+        const m = txt.match(/(?:Bài|第)\s*(\d{1,2})\s*(?:课|\b)|\bB(\d{1,2})\s*[·•]/);
+        if (m) {
+          const n = Number(m[1] || m[2]);
+          if (n >= 1 && n <= 10) return n;
+        }
+      }
+      el = el.parentElement;
+    }
+    const hm = (window.location.hash || "").match(/^#unit\/(\d+)/);
+    if (hm) {
+      const n = Number(hm[1]);
+      if (n >= 1 && n <= 10) return n;
+    }
+    if (typeof HSK4State !== "undefined") {
+      const h = window.location.hash || "";
+      if (h.startsWith("#skills/") && Number(HSK4State.skillUnitFilter) >= 1 && Number(HSK4State.skillUnitFilter) <= 10) {
+        return Number(HSK4State.skillUnitFilter);
+      }
+      if (h.startsWith("#curriculum") && Number(HSK4State.grammarUnitFilter) >= 1 && Number(HSK4State.grammarUnitFilter) <= 10) {
+        return Number(HSK4State.grammarUnitFilter);
+      }
+      if (h.startsWith("#review") && Number(HSK4State.cueUnitNo) >= 1 && Number(HSK4State.cueUnitNo) <= 10) {
+        return Number(HSK4State.cueUnitNo);
+      }
+    }
+    return 0;
+  },
+
   async openDictPopover(queryText, anchorEl) {
     const activeSel = window.getSelection();
     if (activeSel && !activeSel.isCollapsed && activeSel.toString().trim().length > 0) return;
@@ -222,6 +260,7 @@ const Components = {
     const clean = String(queryText || "").replace(/[。！？，、,.!?\s]/g, "");
     if (!clean) return;
     const isZh = I18N.isZh();
+    const detectedUnitNo = this.inferUnitFromNode(anchorEl);
     const pop = document.getElementById("dict-popover");
     pop.classList.remove("hidden");
 
@@ -347,20 +386,6 @@ const Components = {
 
       pop.innerHTML = bodyHtml;
 
-      const inferUnitNo = () => {
-        const m = (window.location.hash || "").match(/^#unit\/(\d+)/);
-        if (m) return Number(m[1]);
-        if (typeof HSK4State !== "undefined") {
-          if ((window.location.hash || "").startsWith("#skills/") && Number(HSK4State.skillUnitFilter) > 0) {
-            return Number(HSK4State.skillUnitFilter);
-          }
-          if ((window.location.hash || "").startsWith("#review") && Number(HSK4State.cueUnitNo) > 0) {
-            return Number(HSK4State.cueUnitNo);
-          }
-        }
-        return 0;
-      };
-
       const saveFn = async (payload, addSrs, btnEl, okLabel) => {
         if (!btnEl) return;
         btnEl.disabled = true;
@@ -371,7 +396,7 @@ const Components = {
             han_viet: payload.han_viet,
             meaning_vi: payload.meaning_vi,
             tag: isZh ? "课文" : "Bài khóa",
-            unit_no: inferUnitNo(),
+            unit_no: detectedUnitNo || 0,
             add_to_srs: addSrs,
           });
           const uSaved = Number((out.note && out.note.unit_no) || 0);
@@ -512,10 +537,12 @@ const Components = {
 const SelectionTranslator = {
   _timer: null,
   _lastQuery: "",
+  _lastUnitNo: 0,
 
   hide() {
     document.getElementById("selection-translator")?.classList.add("hidden");
     this._lastQuery = "";
+    this._lastUnitNo = 0;
   },
 
   async handleSelection(ev) {
@@ -532,6 +559,8 @@ const SelectionTranslator = {
     Components.closeDictPopover();
 
     const range = sel.getRangeAt(0);
+    // Capture lesson number DIRECTLY from the highlighted DOM element (works even on "Tất cả 10 bài"!)
+    this._lastUnitNo = Components.inferUnitFromNode(range.commonAncestorContainer || sel.anchorNode);
     const rect = range.getBoundingClientRect();
     if (!rect || (rect.width === 0 && rect.height === 0)) return;
 
@@ -627,19 +656,6 @@ const SelectionTranslator = {
         han_viet: phraseHv,
         vi: phraseVi,
       };
-      const inferSelUnitNo = () => {
-        const m = (window.location.hash || "").match(/^#unit\/(\d+)/);
-        if (m) return Number(m[1]);
-        if (typeof HSK4State !== "undefined") {
-          if ((window.location.hash || "").startsWith("#skills/") && Number(HSK4State.skillUnitFilter) > 0) {
-            return Number(HSK4State.skillUnitFilter);
-          }
-          if ((window.location.hash || "").startsWith("#review") && Number(HSK4State.cueUnitNo) > 0) {
-            return Number(HSK4State.cueUnitNo);
-          }
-        }
-        return 0;
-      };
       const saveTarget = async (item, addSrs, btnEl) => {
         if (btnEl) btnEl.disabled = true;
         try {
@@ -649,7 +665,7 @@ const SelectionTranslator = {
             han_viet: item.han_viet || "",
             meaning_vi: item.vi || "",
             tag: isZh ? "划词" : "Bôi đen",
-            unit_no: inferSelUnitNo(),
+            unit_no: this._lastUnitNo || 0,
             add_to_srs: addSrs,
           });
           const uSaved = Number((out.note && out.note.unit_no) || 0);

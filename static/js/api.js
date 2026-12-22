@@ -39,7 +39,16 @@ const API = {
   scoreSpeech: (body) => API.req("/api/speech/score", { method: "POST", body: JSON.stringify(body) }),
   scoreWriting: (body) => API.req("/api/writing/score", { method: "POST", body: JSON.stringify(body) }),
 
-  reviewsDue: (mistakes = false) => API.req(`/api/reviews/due${mistakes ? "?mistakes=1" : ""}`),
+  reviewsDue: (mistakes = false, unit = "") => {
+    const params = [];
+    if (mistakes) params.push("mistakes=1");
+    if (unit !== "" && unit !== "all" && unit !== null && unit !== undefined) {
+      params.push(`unit=${encodeURIComponent(unit)}`);
+    }
+    return API.req(`/api/reviews/due${params.length ? `?${params.join("&")}` : ""}`);
+  },
+  updateReviewCardUnit: (card_id, unit_no) => API.req(`/api/reviews/cards/${card_id}`, { method: "PUT", body: JSON.stringify({ unit_no }) }),
+  deleteReviewCard: (card_id) => API.req(`/api/reviews/cards/${card_id}`, { method: "DELETE" }),
   reviewAnswer: (card_id, quality) => API.req("/api/reviews/answer", { method: "POST", body: JSON.stringify({ card_id, quality }) }),
   progress: () => API.req("/api/progress"),
 
