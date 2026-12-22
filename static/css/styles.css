@@ -469,10 +469,6 @@ html, body {
   flex-direction: column;
   gap: 10px;
 }
-.rev-unit-pills {
-  gap: 6px;
-  flex-wrap: wrap;
-}
 .note-unit-group {
   display: flex;
   flex-direction: column;

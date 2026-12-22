@@ -1297,34 +1297,21 @@ async function renderReviewPage() {
       return;
     }
 
-    const renderFilterBar = () => {
-      const nonEmptyKeys = Object.keys(unitCounts)
-        .filter((k) => Number(unitCounts[k]) > 0)
-        .sort((a, b) => (Number(a) === 0 ? 1 : Number(b) === 0 ? -1 : Number(a) - Number(b)));
-      return `
-        <div class="rev-toolbar">
-          <div class="row" style="gap:8px; flex-wrap:wrap; align-items:center">
-            <select class="input" id="rev-unit-filter" style="max-width:255px; min-height:36px; padding:4px 10px; font-size:13.5px" aria-label="${Components.esc(I18N.t("note_unit_lbl"))}">
-              <option value="all" ${State.reviewUnit === "all" ? "selected" : ""}>${Components.esc(I18N.t("all_lessons"))} (${totalSavedMode})</option>
-              ${unitsList.map((u) => `<option value="${u.unit_no}" ${State.reviewUnit === String(u.unit_no) ? "selected" : ""}>${Components.esc(unitFull(u.unit_no))} (${unitCounts[String(u.unit_no)] || 0})</option>`).join("")}
-              <option value="0" ${State.reviewUnit === "0" ? "selected" : ""}>📂 ${Components.esc(I18N.t("unassigned_lesson"))} (${unitCounts["0"] || 0})</option>
-            </select>
-            <div class="reader-seg" role="group">
-              <button type="button" class="reader-seg-btn ${State.reviewView === "study" ? "active" : ""}" data-rev-view="study">${Components.esc(I18N.t("rev_study_view"))}</button>
-              <button type="button" class="reader-seg-btn ${State.reviewView === "list" ? "active" : ""}" data-rev-view="list">${Components.esc(I18N.t("rev_list_view"))}</button>
-            </div>
+    const renderFilterBar = () => `
+      <div class="rev-toolbar">
+        <div class="row" style="gap:8px; flex-wrap:wrap; align-items:center">
+          <select class="input" id="rev-unit-filter" style="max-width:255px; min-height:36px; padding:4px 10px; font-size:13.5px" aria-label="${Components.esc(I18N.t("note_unit_lbl"))}">
+            <option value="all" ${State.reviewUnit === "all" ? "selected" : ""}>${Components.esc(I18N.t("all_lessons"))} (${totalSavedMode})</option>
+            ${unitsList.map((u) => `<option value="${u.unit_no}" ${State.reviewUnit === String(u.unit_no) ? "selected" : ""}>${Components.esc(unitFull(u.unit_no))} (${unitCounts[String(u.unit_no)] || 0})</option>`).join("")}
+            <option value="0" ${State.reviewUnit === "0" ? "selected" : ""}>📂 ${Components.esc(I18N.t("unassigned_lesson"))} (${unitCounts["0"] || 0})</option>
+          </select>
+          <div class="reader-seg" role="group">
+            <button type="button" class="reader-seg-btn ${State.reviewView === "study" ? "active" : ""}" data-rev-view="study">${Components.esc(I18N.t("rev_study_view"))}</button>
+            <button type="button" class="reader-seg-btn ${State.reviewView === "list" ? "active" : ""}" data-rev-view="list">${Components.esc(I18N.t("rev_list_view"))}</button>
           </div>
-          ${
-            nonEmptyKeys.length > 1 || (nonEmptyKeys.length === 1 && State.reviewUnit !== "all")
-              ? `<div class="row rev-unit-pills">
-                   <button type="button" class="level-pill ${State.reviewUnit === "all" ? "active" : ""}" data-rev-unit="all">${Components.esc(I18N.t("all_lessons"))} (${totalSavedMode})</button>
-                   ${nonEmptyKeys.map((k) => `<button type="button" class="level-pill ${State.reviewUnit === k ? "active" : ""}" data-rev-unit="${k}">${Components.esc(unitShort(k))} (${unitCounts[k]})</button>`).join("")}
-                 </div>`
-              : ""
-          }
         </div>
-      `;
-    };
+      </div>
+    `;
 
     const bindCommonControls = () => {
       main.querySelectorAll("[data-rev-mode]").forEach((btn) => {
@@ -1332,9 +1319,6 @@ async function renderReviewPage() {
       });
       main.querySelectorAll("[data-rev-view]").forEach((btn) => {
         btn.addEventListener("click", () => { State.reviewView = btn.dataset.revView; drawCard(); });
-      });
-      main.querySelectorAll("[data-rev-unit]").forEach((btn) => {
-        btn.addEventListener("click", () => { State.reviewUnit = btn.dataset.revUnit; State.reviewIdx = 0; renderReviewPage(); });
       });
       document.getElementById("rev-unit-filter")?.addEventListener("change", (e) => {
         State.reviewUnit = e.target.value;
