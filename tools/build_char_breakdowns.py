@@ -170,6 +170,7 @@ RADICAL_INFO = {
     "饣": ("Thực", "食字旁", "biến thể của 食 (thức ăn), gợi ăn uống, no đói"),
     "首": ("Thủ", "首字", "cái đầu, đứng đầu tiên"),
     "马": ("Mã", "马字旁", "con ngựa"),
+    "隹": ("Chuy", "隹字旁", "loài chim đuôi ngắn"),
     "麻": ("Ma", "麻字", "cây gai, tê dại"),
     "黑": ("Hắc", "黑字", "màu đen, bóng tối"),
     "齿": ("Xỉ", "齿字", "hàm răng"),
@@ -293,6 +294,100 @@ SINGLE_CHAR_VI = {
     "馆": "quán, tòa nhà (quán ăn, bảo tàng)", "验": "kiểm nghiệm, kinh nghiệm",
     "羡": "ngưỡng mộ, ao ước", "慕": "ngưỡng mộ, yêu mến ai đó",
     "够": "đủ, đầy đủ",
+    # v56 QA audit fixes for broken CEDICT/homograph single-character meanings
+    "原": "nguyên gốc, ban đầu, nguyên nhân",
+    "当": "khi, lúc; làm (nghề), đảm nhiệm",
+    "约": "ước hẹn, hẹn gặp; khoảng chừng",
+    "幸": "may mắn, hạnh phúc",
+    "满": "đầy, tràn đầy, hài lòng",
+    "证": "chứng minh, bằng chứng, giấy chứng nhận",
+    "考": "thi, kiểm tra, khảo sát",
+    "修": "sửa chữa, tu sửa, học tập",
+    "打": "đánh; gọi (điện), bắt (xe), mở",
+    "结": "kết, buộc, kết thúc, kết hôn",
+    "合": "hợp, phù hợp, gộp lại, khép lại",
+    "咳": "ho (trong 咳嗽)",
+    "重": "nặng, quan trọng, nghiêm trọng",
+    "作": "làm, tác phẩm, hành động",
+    "只": "chỉ, chỉ là (zhǐ); lượng từ con/chiếc (zhī)",
+    "觉": "cảm thấy, nhận ra (jué); ngủ (jiào)",
+    "明": "sáng, rõ ràng, hiểu rõ",
+    "周": "tuần lễ, chu kỳ, xung quanh",
+    "金": "kim loại, vàng, tiền bạc",
+    "比": "so sánh, hơn, tỉ số",
+    "葡": "nho (trong 葡萄)",
+    "西": "phương Tây, hướng tây",
+    "橡": "cao su, cục tẩy (trong 橡皮)",
+    "离": "rời xa, cách nhau",
+    "正": "đúng, chính xác, ngay thẳng",
+    "压": "đè, nén, áp lực",
+    "广": "rộng lớn, mở rộng (trong 广告)",
+    "儿": "con cái; hậu tố uốn lưỡi (儿化)",
+    "们": "hậu tố số nhiều cho người (我们, 你们)",
+    "份": "phần, suất; lượng từ báo chí, tài liệu",
+    "台": "cái, chiếc (lượng từ); bục, sân khấu",
+    "困": "buồn ngủ; mắc kẹt, khó khăn",
+    "篇": "bài (lượng từ bài văn, bài báo)",
+    "像": "giống như; bức ảnh, bức tượng",
+    "面": "mặt, bề mặt, đối mặt",
+}
+
+# Verified radical overrides cross-checked against 《汉典》, 《新华字典》, 《现代汉语词典》 & Unicode Unihan
+RADICAL_OVERRIDES = {
+    "平": "干",   # Unihan 51.2, 《汉典》 & 《新华字典》 = 干部 (NOT 广!)
+    "质": "贝",   # 《汉典》 & 《现代汉语词典》 = 贝部 (NOT 厂!)
+    "难": "隹",   # 《汉典》 = 隹部 (traditional 難 = 隹; simplified tables may also index 又)
+    "幸": "土",   # 《现代汉语词典》 = 土部 (Kangxi = 干)
+}
+
+RADICAL_EXTRA_NOTE_VI = {
+    "难": "Lưu ý: một số bảng chữ giản thể xếp vào bộ 又, chuẩn 《汉典》 xếp bộ 隹.",
+    "幸": "Lưu ý: 《现代汉语词典》 xếp bộ 土; 《康熙字典》 xếp bộ 干.",
+}
+RADICAL_EXTRA_NOTE_ZH = {
+    "难": "提示：《汉典》归入“隹”部，部分简体索引亦见“又”部。",
+    "幸": "提示：《现代汉语词典》归入“土”部，《康熙字典》归入“干”部。",
+}
+
+# Verified pinyin overrides matching primary HSK 4 character usage
+CHAR_PY_OVERRIDES = {
+    "咳": "ké",     # 咳嗽 (ho), NOT hāi (thở dài)
+    "只": "zhǐ",    # adverb "chỉ" (also zhī classifier)
+    "重": "zhòng",  # "nặng, quan trọng" (also chóng in 重新)
+    "提": "tí",     # "nhắc tới, nâng cao"
+    "结": "jié",    # "kết thúc, kết quả"
+    "觉": "jué",    # "cảm thấy" (also jiào in 睡觉)
+}
+
+# Fixed structural decompositions where Make Me a Hanzi had inaccurate/empty parts
+DECOMP_OVERRIDES = {
+    "举": ("⿱", ["兴", "二丨"], "Trên–dưới", "上下结构"),
+    "经": ("⿰", ["纟", "圣"], "Trái–phải", "左右结构"),
+    "散": ("⿰", ["龷", "⺼", "攵"], "Trái–phải", "左右结构"),
+    "面": (None, ["面"], "Đơn thể", "独体字"),
+}
+
+EXTRA_COMPONENT_INFO = {
+    "二丨": ("hai nét ngang + nét sổ đứng (phần dưới của 举, không phải 扌)", "下部的两横一竖（非提手旁）"),
+    "圣": ("bộ 圣 (gồm 又 trên 土), phần phải gợi âm đọc jīng/shèng", "右部构字部件（又 + 土）"),
+    "龷": ("phần đầu trên bên trái của chữ 散 (biến thể chữ thảo xưa)", "左上部件（龷）"),
+    "面": ("chữ đơn thể tượng hình khuôn mặt (đặt trên nét ngang trán)", "独体象形字：表示脸面、表面"),
+}
+
+# Curated fallback HSK 4 examples for words missing official examples
+EXTRA_WORD_EXAMPLES = {
+    "约会": [
+        {"zh": "周末我和男朋友有个约会。", "py": "Zhōumò wǒ hé nánpéngyou yǒu gè yuēhuì.", "vi": "Cuối tuần tôi có buổi hẹn với bạn trai."},
+        {"zh": "他每次约会都会提前十分钟到。", "py": "Tā měi cì yuēhuì dōu huì tíqián shí fēnzhōng dào.", "vi": "Lần nào hẹn hò anh ấy cũng đến sớm 10 phút."},
+    ],
+    "生命": [
+        {"zh": "生命中最重要的东西往往就在我们身边。", "py": "Shēngmìng zhōng zuì zhòngyào de dōngxi wǎngwǎng jiù zài wǒmen shēnbiān.", "vi": "Điều quan trọng nhất trong cuộc sống thường ở ngay bên cạnh chúng ta."},
+        {"zh": "我们要珍惜生命，坚持锻炼身体。", "py": "Wǒmen yào zhēnxī shēngmìng, jiānchí duànliàn shēntǐ.", "vi": "Chúng ta cần trân trọng sự sống và kiên trì tập thể dục."},
+    ],
+    "当时": [
+        {"zh": "当时他刚毕业，还没有什么工作经验。", "py": "Dāngshí tā gāng bìyè, hái méiyǒu shénme gōngzuò jīngyàn.", "vi": "Lúc đó anh ấy vừa mới tốt nghiệp, chưa có nhiều kinh nghiệm làm việc."},
+        {"zh": "这件事发生得太突然，当时大家都没想到。", "py": "Zhè jiàn shì fāshēng de tài tūrán, dāngshí dàjiā dōu méi xiǎngdào.", "vi": "Chuyện này xảy ra quá đột ngột, lúc đó ai cũng không ngờ tới."},
+    ],
 }
 
 
@@ -316,8 +411,8 @@ def full_vi(raw: str, max_clauses: int = 3) -> str:
 FLAGSHIP_CHARS = {
     "羡": {
         "vi": "ngưỡng mộ, ao ước",
-        "rad": "八 (bát) · hiện đại xếp 羊",
-        "rad_zh": "羊字头（传统部首：八）",
+        "rad": "八 (bát — giản thể) · Khang Hy: 羊",
+        "rad_zh": "八（现代简体部首；康熙部首：羊）",
         "parts": [
             {"p": "羊", "py": "yáng", "vi": "con dê, con cừu — phần trên của chữ, gợi hình ảnh một con cừu béo đẹp tượng trưng cho điều quý giá.", "zh": "羊字头：象征美好珍贵之物。"},
             {"p": "次", "py": "cì", "vi": "lần, thứ tự; cũng là thành phần cấu tạo bên dưới (gồm hai chấm 冫 và 欠 – há miệng thèm muốn).", "zh": "次：作下部构字部件，可联想“见美而垂涎”。"},
@@ -519,20 +614,24 @@ def build():
     chars_out = {}
     for ch in core_chars:
         m = mmah.get(ch) or {}
-        py = ((m.get("pinyin") or [""])[0]) or hsk_py.get(ch) or (xue_map.get(ch) or {}).get("p") or ""
+        py = CHAR_PY_OVERRIDES.get(ch) or ((m.get("pinyin") or [""])[0]) or hsk_py.get(ch) or (xue_map.get(ch) or {}).get("p") or ""
         tone = detect_tone(py)
-        rad = m.get("radical") or ch
+        rad = RADICAL_OVERRIDES.get(ch) or m.get("radical") or ch
         rad_name, rad_zh, rad_desc = RADICAL_INFO.get(rad, (rad, rad, f"bộ thủ {rad}"))
         st_count = len((strokes_db.get(ch) or {}).get("s") or [])
-        ids_raw = m.get("decomposition") or ""
-        op, top_parts = parse_ids_top(ids_raw)
-        if op:
-            layout_vi, layout_zh = IDS_LAYOUT.get(op, ("Tổ hợp", "合体字"))
-            comp = " + ".join(top_parts) if top_parts else ch
+        if ch in DECOMP_OVERRIDES:
+            op, top_parts, layout_vi, layout_zh = DECOMP_OVERRIDES[ch]
+            comp = " + ".join(top_parts)
         else:
-            layout_vi, layout_zh = ("Đơn thể", "独体字")
-            comp = ch
-            top_parts = [ch]
+            ids_raw = m.get("decomposition") or ""
+            op, top_parts = parse_ids_top(ids_raw)
+            if op:
+                layout_vi, layout_zh = IDS_LAYOUT.get(op, ("Tổ hợp", "合体字"))
+                comp = " + ".join(top_parts) if top_parts else ch
+            else:
+                layout_vi, layout_zh = ("Đơn thể", "独体字")
+                comp = ch
+                top_parts = [ch]
 
         ety = m.get("etymology") or {}
         ety_type = ety.get("type") or ""
@@ -548,7 +647,10 @@ def build():
             elif op == "⿰" and len(top_parts) == 2:
                 pos_hint = "phần bên trái" if idx_p == 0 else "phần bên phải"
             p_py = ((mmah.get(p) or {}).get("pinyin") or [""])[0] or hsk_py.get(p, "")
-            if p in RADICAL_INFO:
+            if p in EXTRA_COMPONENT_INFO:
+                ev, ez = EXTRA_COMPONENT_INFO[p]
+                parts_detail.append({"p": p, "py": p_py, "vi": ev + ".", "zh": ez + "。"})
+            elif p in RADICAL_INFO:
                 r_n, r_z, r_d = RADICAL_INFO[p]
                 vi_txt = f"{r_n}: {r_d}"
                 if pos_hint:
@@ -594,9 +696,12 @@ def build():
         elif ety_type == "pictographic":
             ety_vi = "Chữ tượng hình: bắt nguồn từ hình vẽ mô phỏng sự vật ngoài đời thực."
             ety_zh = "象形字：摹写自然事物形状演变而来。"
+        elif not op or len(top_parts) == 1:
+            ety_vi = "Chữ đơn thể / chỉ sự: cấu trúc gọn, ghi nhớ theo hình dáng tổng thể của nét chữ."
+            ety_zh = "独体字或指事字：结构紧凑，整体记忆字形。"
         else:
-            ety_vi = ""
-            ety_zh = ""
+            ety_vi = f"Chữ tổ hợp ({layout_vi.lower()}): ghép từ các bộ phận {comp}."
+            ety_zh = f"{layout_zh}：由 {comp} 组合而成。"
 
         ch_vi = SINGLE_CHAR_VI.get(ch) or full_vi((xue_map.get(ch) or {}).get("vi") or hsk_vi.get(ch, ""), 2)
         clause_raw, parent_vi, parent_zh = char_mnem_hint(ch)
@@ -637,6 +742,12 @@ def build():
             rad_display = f"{rad} ({rad_name.lower()})" if rad_name and rad_name != rad else rad
             rad_zh_disp = f"{rad}（{rad_zh}）" if rad_zh and rad_zh != rad else rad
 
+        note_vi = "Lưu ý: Đây là mẹo liên tưởng để nhớ mặt chữ, không nhất thiết là giải thích nguồn gốc lịch sử học thuật của chữ."
+        note_zh = "提示：以上为辅助记忆联想，非严格古文字学考证。"
+        if ch in RADICAL_EXTRA_NOTE_VI:
+            note_vi = f"{RADICAL_EXTRA_NOTE_VI[ch]} {note_vi}"
+            note_zh = f"{RADICAL_EXTRA_NOTE_ZH[ch]} {note_zh}"
+
         chars_out[ch] = {
             "ch": ch,
             "py": py,
@@ -651,8 +762,8 @@ def build():
             "parts": parts_detail,
             "story_vi": story_vi,
             "story_zh": story_zh,
-            "note_vi": "Lưu ý: Đây là mẹo liên tưởng để nhớ mặt chữ, không nhất thiết là giải thích nguồn gốc lịch sử học thuật của chữ.",
-            "note_zh": "提示：以上为辅助记忆联想，非严格古文字学考证。",
+            "note_vi": note_vi,
+            "note_zh": note_zh,
             "ety_vi": ety_vi,
             "ety_zh": ety_zh,
             "assoc": assoc,
@@ -665,9 +776,9 @@ def build():
         w_chars = [c for c in w if "\u4e00" <= c <= "\u9fff"]
         meaning = full_vi(hsk_vi.get(w) or (xue_map.get(w) or {}).get("vi") or "", 3)
 
-        # Pick 2 best real official textbook example sentences (prioritize pri=0 dialogues/passages/grammar with VI+PY!)
-        cands = [s for s in official_sents if w in s["zh"] and 6 <= len(s["zh"]) <= 48]
-        cands.sort(key=lambda s: (s["pri"], 0 if (s["py"] and s["vi"]) else 1, abs(len(s["zh"]) - 18)))
+        # Pick 2 best real official textbook example sentences (STRONGLY prioritize sentences with BOTH py & vi!)
+        cands = [s for s in official_sents if w in s["zh"] and 6 <= len(s["zh"]) <= 54]
+        cands.sort(key=lambda s: (0 if (s["py"] and s["vi"]) else 1, s["pri"], abs(len(s["zh"]) - 18)))
         examples = []
         seen_zh = set()
         for s in cands:
@@ -677,13 +788,16 @@ def build():
                 if len(examples) >= 2:
                     break
         if len(examples) < 2:
-            # Loosen length bound if needed
-            for s in official_sents:
-                if w in s["zh"] and s["zh"] not in seen_zh:
-                    seen_zh.add(s["zh"])
-                    examples.append({"zh": s["zh"], "py": s["py"], "vi": s["vi"]})
-                    if len(examples) >= 2:
-                        break
+            # Loosen length bound if needed (still prefer complete py+vi!)
+            fb_cands = [s for s in official_sents if w in s["zh"] and s["zh"] not in seen_zh]
+            fb_cands.sort(key=lambda s: (0 if (s["py"] and s["vi"]) else 1, s["pri"], len(s["zh"])))
+            for s in fb_cands:
+                seen_zh.add(s["zh"])
+                examples.append({"zh": s["zh"], "py": s["py"], "vi": s["vi"]})
+                if len(examples) >= 2:
+                    break
+        if not examples and w in EXTRA_WORD_EXAMPLES:
+            examples = EXTRA_WORD_EXAMPLES[w]
 
         # Build coherent combine bullets (prefer curated single-char meaning, never broken fragments)
         combine_vi = []

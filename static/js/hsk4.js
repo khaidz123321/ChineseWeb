@@ -4758,7 +4758,7 @@ const HSK4Views = {
   async loadCueCards() {
     if (this._cueCache) return this._cueCache;
     try {
-      const res = await fetch("/static/data/cue_cards.json?v=55");
+      const res = await fetch("/static/data/cue_cards.json?v=56");
       if (!res.ok) return null;
       this._cueCache = await res.json();
       return this._cueCache;
@@ -5200,7 +5200,7 @@ const HSK4Views = {
   async loadExplanations() {
     if (this._expCache) return this._expCache;
     try {
-      const res = await fetch("/static/data/explanations.json?v=55");
+      const res = await fetch("/static/data/explanations.json?v=56");
       if (!res.ok) return null;
       this._expCache = await res.json();
       return this._expCache;
@@ -5213,7 +5213,7 @@ const HSK4Views = {
   async loadCharBreakdowns() {
     if (this._cbCache) return this._cbCache;
     try {
-      const res = await fetch("/static/data/char_breakdowns.json?v=55");
+      const res = await fetch("/static/data/char_breakdowns.json?v=56");
       if (!res.ok) return null;
       this._cbCache = await res.json();
       return this._cbCache;

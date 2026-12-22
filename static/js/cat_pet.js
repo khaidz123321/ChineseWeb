@@ -11,12 +11,12 @@
 
 const PixelCat = {
   KEY: "hanxuoi_cat_v1",
-  SHEET: "/static/img/cat/white_cat_sheet.png?v=55",
-  HOUSE_OPEN: "/static/img/cat/cat_house_open.png?v=55",
-  HOUSE_CLOSED: "/static/img/cat/cat_house_closed.png?v=55",
-  BOWL_FULL: "/static/img/cat/food_bowl_full.png?v=55",
-  BOWL_HALF: "/static/img/cat/food_bowl_half.png?v=55",
-  BOWL_EMPTY: "/static/img/cat/food_bowl_empty.png?v=55",
+  SHEET: "/static/img/cat/white_cat_sheet.png?v=56",
+  HOUSE_OPEN: "/static/img/cat/cat_house_open.png?v=56",
+  HOUSE_CLOSED: "/static/img/cat/cat_house_closed.png?v=56",
+  BOWL_FULL: "/static/img/cat/food_bowl_full.png?v=56",
+  BOWL_HALF: "/static/img/cat/food_bowl_half.png?v=56",
+  BOWL_EMPTY: "/static/img/cat/food_bowl_empty.png?v=56",
 
   SIZE: 48,            // rendered CSS px (1.5x crisp 32x32 pixel art)
   TILE: 32,

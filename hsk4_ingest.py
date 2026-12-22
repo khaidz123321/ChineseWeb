@@ -69,6 +69,22 @@ CLEAN_VI_OVERRIDES = {
     "赢": ("yíng", "2", "DOANH", "thắng, chiến thắng (trái nghĩa: 输)"),
     "汗": ("hàn", "4", "HÃN", "mồ hôi (流汗 / 出汗)"),
     "富": ("fù", "4", "PHÚ", "giàu, giàu có (trái nghĩa: 穷)"),
+    # v56 QA audit fixes (replacing broken CEDICT/homograph/place-name meanings)
+    "成功": ("chéng gōng", "2,1", "THÀNH CÔNG", "thành công, đạt được mục tiêu"),
+    "大夫": ("dài fu", "4,5", "ĐẠI PHU", "bác sĩ (khẩu ngữ phổ biến trong 看病/医院)"),
+    "好处": ("hǎo chù", "3,4", "HẢO XỨ", "lợi ích, mặt tốt, điểm lợi (trái nghĩa: 坏处)"),
+    "生意": ("shēng yi", "1,5", "SINH Ý", "việc kinh doanh, buôn bán (做生意)"),
+    "结果": ("jié guǒ", "2,3", "KẾT QUẢ", "kết quả; (liên từ) kết quả là, cuối cùng"),
+    "提": ("tí", "2", "ĐỀ", "nhắc tới, nêu ra; xách, nâng cao (提高, 提问)"),
+    "满": ("mǎn", "3", "MÃN", "đầy, tràn đầy; hài lòng (满意, 满足)"),
+    "台": ("tái", "2", "ĐÀI", "cái, chiếc (lượng từ: 一台电脑); bục, sân khấu"),
+    "年龄": ("nián líng", "2,2", "NIÊN LINH", "tuổi tác, độ tuổi"),
+    "区别": ("qū bié", "1,2", "KHU BIỆT", "sự khác biệt, phân biệt"),
+    "篇": ("piān", "1", "THIÊN", "bài (lượng từ cho bài văn, bài báo: 一篇文章)"),
+    "接受": ("jiē shòu", "1,4", "TIẾP THỤ", "chấp nhận, tiếp nhận, đồng ý"),
+    "母亲": ("mǔ qīn", "3,1", "MẪU THÂN", "mẹ (văn viết trang trọng)"),
+    "困": ("kùn", "4", "KHỐN", "buồn ngủ; mắc kẹt, khó khăn (困难)"),
+    "羡慕": ("xiàn mù", "4,4", "TIỆN MỘ", "ngưỡng mộ, ao ước và mong muốn có điều tốt đẹp như người khác"),
 }
 
 TEXTBOOK_URL = "https://online.anyflip.com/ikudo/bjsy/mobile/index.html"
