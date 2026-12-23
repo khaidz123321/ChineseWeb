@@ -4758,7 +4758,7 @@ const HSK4Views = {
   async loadCueCards() {
     if (this._cueCache) return this._cueCache;
     try {
-      const res = await fetch("/static/data/cue_cards.json?v=56");
+      const res = await fetch("/static/data/cue_cards.json?v=57");
       if (!res.ok) return null;
       this._cueCache = await res.json();
       return this._cueCache;
@@ -5018,13 +5018,6 @@ const HSK4Views = {
                  ${card.hanzi ? `<button type="button" class="btn btn-soft btn-sm" id="btn-cue-save-srs">+ ${isZh ? "存入我的卡包" : "Lưu Card cá nhân"}</button>` : ""}
                </div>
                <div id="cue-inline-stroke" style="display:none; width:100%"></div>
-
-               <div class="cue-rate-row">
-                 <button type="button" class="btn btn-soft btn-sm" data-cue-rate="1">${Components.esc(I18N.t("rate_1"))}</button>
-                 <button type="button" class="btn btn-secondary btn-sm" data-cue-rate="2">${Components.esc(I18N.t("rate_2"))}</button>
-                 <button type="button" class="btn btn-sage btn-sm" data-cue-rate="3">${Components.esc(I18N.t("rate_3"))}</button>
-                 <button type="button" class="btn btn-primary btn-sm" data-cue-rate="4">${Components.esc(I18N.t("rate_4"))}</button>
-               </div>
              </div>`
           : "";
 
@@ -5105,7 +5098,12 @@ const HSK4Views = {
       document.getElementById("btn-cue-slow")?.addEventListener("click", () => { if (card && card.hanzi) AudioEngine.speak(card.hanzi, 0.72); });
       document.getElementById("btn-cue-flip")?.addEventListener("click", () => {
         flipped = true;
-        if (card && (card.hanzi || card.full_zh)) AudioEngine.speak(card.hanzi || card.full_zh);
+        if (card) {
+          if (!ProgressStore.get("cue_done", card.id, null)) {
+            ProgressStore.set("cue_done", card.id, { ok: true, at: Date.now() });
+          }
+          if (card.hanzi || card.full_zh) AudioEngine.speak(card.hanzi || card.full_zh);
+        }
         render();
       });
       document.getElementById("btn-cue-shuffle")?.addEventListener("click", () => {
@@ -5144,27 +5142,6 @@ const HSK4Views = {
           render();
         });
       });
-      container.querySelectorAll("[data-cue-rate]").forEach((b) => {
-        b.addEventListener("click", () => {
-          if (!card) return;
-          const q = Number(b.dataset.cueRate);
-          if (q <= 1) {
-            // Re-queue card at end of session!
-            const [curItem] = queue.splice(cursor, 1);
-            queue.push(curItem);
-            if (cursor >= queue.length) cursor = 0;
-            CatStickers.pop(false, isZh ? "没关系，本轮结尾再见它一次~" : "Không sao, cuối phiên gặp lại sẽ nhớ liền!");
-          } else {
-            ProgressStore.set("cue_done", card.id, { ok: true, rating: q, at: Date.now() });
-            AudioEngine.chime("ok");
-            if (q >= 3) CatStickers.pop(true);
-            if (cursor < queue.length - 1) cursor++;
-          }
-          ProgressStore.set("cue_cursor", `idx_u${unitNo}_${activeType}`, cursor);
-          flipped = false; pickedOpt = null; hintShown = false;
-          render();
-        });
-      });
       document.getElementById("btn-cue-cb")?.addEventListener("click", () => {
         if (card && card.hanzi) this.openCharBreakdownModal(card.hanzi, { pinyin: card.pinyin || "", meaning_vi: card.meaning_vi || "" });
       });
@@ -5200,7 +5177,7 @@ const HSK4Views = {
   async loadExplanations() {
     if (this._expCache) return this._expCache;
     try {
-      const res = await fetch("/static/data/explanations.json?v=56");
+      const res = await fetch("/static/data/explanations.json?v=57");
       if (!res.ok) return null;
       this._expCache = await res.json();
       return this._expCache;
@@ -5213,7 +5190,7 @@ const HSK4Views = {
   async loadCharBreakdowns() {
     if (this._cbCache) return this._cbCache;
     try {
-      const res = await fetch("/static/data/char_breakdowns.json?v=56");
+      const res = await fetch("/static/data/char_breakdowns.json?v=57");
       if (!res.ok) return null;
       this._cbCache = await res.json();
       return this._cbCache;

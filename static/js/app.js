@@ -1874,18 +1874,18 @@ document.addEventListener("keydown", (e) => {
   }
 
   if (e.code === "Space") {
-    for (const sel of ["#btn-play-dialogue", "#btn-word-audio", "#btn-replay-prompt", "#btn-flip-srs", "#btn-mic-toggle"]) {
+    for (const sel of ["#btn-play-dialogue", "#btn-word-audio", "#btn-replay-prompt", "#btn-flip-srs", "#btn-cue-flip", "#btn-mic-toggle"]) {
       const el = document.querySelector(sel);
       if (el) { e.preventDefault(); el.click(); return; }
     }
   }
 
   if (e.key === "ArrowLeft" && !e.altKey && !e.ctrlKey && !e.metaKey) {
-    const prevBtn = document.getElementById("btn-srs-prev");
+    const prevBtn = document.getElementById("btn-srs-prev") || document.getElementById("btn-cue-prev");
     if (prevBtn && !prevBtn.disabled) { e.preventDefault(); prevBtn.click(); return; }
   }
   if (e.key === "ArrowRight" && !e.altKey && !e.ctrlKey && !e.metaKey) {
-    const nextBtn = document.getElementById("btn-srs-next");
+    const nextBtn = document.getElementById("btn-srs-next") || document.getElementById("btn-cue-next");
     if (nextBtn && !nextBtn.disabled) { e.preventDefault(); nextBtn.click(); return; }
   }
 
