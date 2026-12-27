@@ -13,7 +13,7 @@
 
   function loadBundle() {
     if (!bundlePromise) {
-      bundlePromise = fetch("./static/data/bundle.json?v=57")
+      bundlePromise = fetch("./static/data/bundle.json?v=58")
         .then((r) => {
           if (!r.ok) throw new Error("Không tải được dữ liệu tĩnh HánXuôi.");
           return r.json();
@@ -270,6 +270,7 @@
       if (shortC > 0) { tipsVi.push(`Phát hiện ${shortC} nét mới gạch ngắn ở đầu, chưa kéo hết nét.`); tipsZh.push(`检测到 ${shortC} 笔过短未写完整。`); }
       if (oErr > 0) { tipsVi.push(`Sai thứ tự ${oErr} lần.`); tipsZh.push(`有 ${oErr} 处笔顺错误。`); }
       if (dErr > 0) { tipsVi.push(`Ngược hướng ${dErr} nét.`); tipsZh.push(`有 ${dErr} 笔运笔方向相反。`); }
+      if (extra > 0) { tipsVi.push(`Phát hiện ${extra} nét thừa hoặc lệch xa khỏi khung chữ mẫu.`); tipsZh.push(`检测到 ${extra} 笔多余或偏离字形。`); }
       return {
         total_score: total, grade: scoreToGrade(total), passed: total >= 70, stroke_count: comp,
         rubric: [

@@ -3588,15 +3588,36 @@ const HSK4Views = {
       if (btn) btn.disabled = true;
       try {
         let res;
+        let extraHtml = "";
         if (hasStrokeData) {
-          const metrics = analyzeFreehandStrokes();
+          const analysis = this._analyzeStrokeAttempt(userStrokes, sd);
           res = await API.scoreWriting({
             kind: "stroke_order",
             hanzi: ch.hanzi,
             total_strokes: totalStrokes,
             hint_uses: hintUses,
-            ...metrics,
+            completed_strokes: analysis.completed_strokes,
+            order_errors: analysis.order_errors,
+            direction_errors: analysis.direction_errors,
+            shape_accuracy: analysis.shape_accuracy,
+            extra_strokes: analysis.extra_strokes,
+            short_strokes: analysis.short_strokes,
           });
+          // Re-paint drawn strokes color-coded so user sees EXACTLY which stroke passed/failed!
+          ctx.clearRect(0, 0, PAD_SZ, PAD_SZ);
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          ctx.lineWidth = 10;
+          userStrokes.forEach((ust, ui) => {
+            if (!ust.pts || !ust.pts.length) return;
+            const stTag = analysis.userStrokeStatus[ui] || "bad";
+            ctx.strokeStyle = stTag === "ok" ? "#2D7A52" : (stTag === "warn" ? "#D97706" : "#C2415B");
+            ctx.beginPath();
+            ctx.moveTo(ust.pts[0].x, ust.pts[0].y);
+            for (let k = 1; k < ust.pts.length; k++) ctx.lineTo(ust.pts[k].x, ust.pts[k].y);
+            ctx.stroke();
+          });
+          extraHtml = this._renderStrokeDetailHtml(analysis, totalStrokes);
         } else {
           const metrics = this.analyzeTianzigeCanvas(canvas, ch.hanzi);
           res = await API.scoreWriting({ kind: "handwriting", hanzi: ch.hanzi, stroke_count: userStrokes.length, ...metrics });
@@ -3606,7 +3627,7 @@ const HSK4Views = {
         if (typeof SecretHints !== "undefined" && SecretHints.trackStroke) SecretHints.trackStroke(res.total_score, ch.hanzi);
         setHint(isZh ? (res.advice_zh || defaultHint) : (res.advice_vi || defaultHint), !res.passed && res.total_score > 0);
         const fbEl = document.getElementById("tz-score-fb");
-        if (fbEl) fbEl.innerHTML = this.renderRubricCard(res);
+        if (fbEl) fbEl.innerHTML = this.renderRubricCard(res, { extraHtml });
       } catch (e) {
         toast(e.message);
       } finally {
@@ -4565,7 +4586,238 @@ const HSK4Views = {
   },
 
   /* ============================================================
-     REUSABLE INLINE STROKE-ORDER WRITER (mounted inside Ôn tập SRS cards)
+     SHARED DETAILED PER-STROKE ANALYZER & DIAGNOSTIC UI (v58)
+     Used by BOTH Viết -> Tập viết 田字格 AND Cue Card / Thẻ đã lưu inline pad
+     ============================================================ */
+  _analyzeStrokeAttempt(userStrokes, sd) {
+    const totalStrokes = (sd && Array.isArray(sd.m)) ? sd.m.length : 0;
+    const polyLen = (pts) => {
+      let sum = 0;
+      for (let i = 1; i < pts.length; i++) sum += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+      return sum;
+    };
+    const resample5 = (pts) => {
+      if (!pts || !pts.length) return [];
+      const arr = pts.map((p) => (Array.isArray(p) ? { x: p[0], y: p[1] } : p));
+      if (arr.length === 1) return [arr[0], arr[0], arr[0], arr[0], arr[0]];
+      const tot = polyLen(arr);
+      if (tot < 1) return [arr[0], arr[0], arr[0], arr[0], arr[0]];
+      const out = [];
+      for (let t = 0; t <= 4; t++) {
+        const targetD = (tot * t) / 4;
+        let acc = 0;
+        let picked = arr[arr.length - 1];
+        for (let i = 1; i < arr.length; i++) {
+          const seg = Math.hypot(arr[i].x - arr[i - 1].x, arr[i].y - arr[i - 1].y);
+          if (acc + seg >= targetD) {
+            const frac = seg > 0 ? (targetD - acc) / seg : 0;
+            picked = { x: arr[i - 1].x + frac * (arr[i].x - arr[i - 1].x), y: arr[i - 1].y + frac * (arr[i].y - arr[i - 1].y) };
+            break;
+          }
+          acc += seg;
+        }
+        out.push(picked);
+      }
+      return out;
+    };
+    const meanDist5 = (a5, b5) => {
+      let sum = 0;
+      for (let i = 0; i < 5; i++) sum += Math.hypot(a5[i].x - b5[i].x, a5[i].y - b5[i].y);
+      return sum / 5;
+    };
+
+    const userStrokeStatus = new Array(userStrokes.length).fill("bad");
+    const strokeDetails = Array.from({ length: totalStrokes }, (_, j) => ({
+      expectedIdx: j + 1,
+      actualOrder: -1,
+      status: "miss",
+      accuracy: 0,
+      lenPct: 0,
+      dirOk: false,
+      orderOk: false,
+    }));
+
+    if (!userStrokes.length || !totalStrokes) {
+      return {
+        completed_strokes: 0,
+        order_errors: 0,
+        direction_errors: 0,
+        shape_accuracy: 0,
+        extra_strokes: 0,
+        short_strokes: 0,
+        stray_strokes: 0,
+        userStrokeStatus,
+        strokeDetails,
+      };
+    }
+
+    const expResampled = sd.m.map((m) => resample5(m));
+    const expLens = sd.m.map((m) => polyLen((m || []).map((p) => ({ x: p[0], y: p[1] }))));
+
+    const usedExp = new Set();
+    const matchedSeq = []; // [{ expJ, userI }]
+    const perStrokeShape = new Array(totalStrokes).fill(0);
+    let directionErrors = 0;
+    let shortStrokes = 0;
+    let strayStrokes = 0;
+
+    userStrokes.forEach((ust, ui) => {
+      const gPts = ust.gPts || [];
+      if (!gPts.length) return;
+      const u5 = resample5(gPts);
+      const uLen = polyLen(gPts);
+
+      let bestJ = -1;
+      let bestD = Infinity;
+      for (let j = 0; j < totalStrokes; j++) {
+        if (usedExp.has(j)) continue;
+        const d = meanDist5(u5, expResampled[j]);
+        if (d < bestD) { bestD = d; bestJ = j; }
+      }
+      if (bestJ === -1 || bestD > 360) {
+        strayStrokes++;
+        userStrokeStatus[ui] = "bad";
+        return;
+      }
+
+      const eLen = Math.max(40, expLens[bestJ]);
+      const lenRatio = uLen / eLen;
+      const lenPct = Math.round(lenRatio * 100);
+      const e5 = expResampled[bestJ];
+
+      const udx = u5[4].x - u5[0].x, udy = u5[4].y - u5[0].y;
+      const edx = e5[4].x - e5[0].x, edy = e5[4].y - e5[0].y;
+      const cosChord = (udx * edx + udy * edy) / ((Math.hypot(udx, udy) || 1) * (Math.hypot(edx, edy) || 1));
+
+      const uix = u5[2].x - u5[0].x, uiy = u5[2].y - u5[0].y;
+      const eix = e5[2].x - e5[0].x, eiy = e5[2].y - e5[0].y;
+      const cosInit = (uix * eix + uiy * eiy) / ((Math.hypot(uix, uiy) || 1) * (Math.hypot(eix, eiy) || 1));
+
+      const isDot = eLen < 170;
+      const dirOk = isDot ? bestD < 300 : (cosChord >= 0.24 || cosInit >= 0.30);
+      if (!dirOk) directionErrors++;
+
+      if (lenRatio < 0.45 && eLen >= 160) {
+        shortStrokes++;
+        const partial = Math.max(0.15, lenRatio * 0.6);
+        perStrokeShape[bestJ] = Math.max(perStrokeShape[bestJ], partial);
+        strokeDetails[bestJ] = {
+          expectedIdx: bestJ + 1,
+          actualOrder: ui + 1,
+          status: "short",
+          accuracy: Math.round(partial * 100),
+          lenPct,
+          dirOk,
+          orderOk: true,
+        };
+        userStrokeStatus[ui] = "bad";
+        return;
+      }
+
+      usedExp.add(bestJ);
+      matchedSeq.push({ expJ: bestJ, userI: ui });
+      const geoAcc = Math.max(0.25, Math.min(1.0, 1.0 - bestD / 520));
+      const lenPenalty = lenRatio < 0.72 ? lenRatio / 0.72 : (lenRatio > 1.45 ? 1.45 / lenRatio : 1.0);
+      const finalAcc = Math.min(1.0, geoAcc * lenPenalty);
+      perStrokeShape[bestJ] = finalAcc;
+
+      strokeDetails[bestJ] = {
+        expectedIdx: bestJ + 1,
+        actualOrder: ui + 1,
+        status: !dirOk ? "warn_dir" : (finalAcc < 0.5 ? "weak_pos" : "ok"),
+        accuracy: Math.round(finalAcc * 100),
+        lenPct,
+        dirOk,
+        orderOk: true,
+      };
+      userStrokeStatus[ui] = !dirOk ? "warn" : (finalAcc < 0.5 ? "bad" : "ok");
+    });
+
+    let orderErrors = 0;
+    for (let a = 0; a < matchedSeq.length; a++) {
+      let inverted = false;
+      for (let b = a + 1; b < matchedSeq.length; b++) {
+        if (matchedSeq[a].expJ > matchedSeq[b].expJ) { inverted = true; break; }
+      }
+      if (inverted) {
+        orderErrors++;
+        const { expJ, userI } = matchedSeq[a];
+        const det = strokeDetails[expJ];
+        det.orderOk = false;
+        det.status = !det.dirOk ? "warn_both" : "warn_order";
+        if (userStrokeStatus[userI] === "ok") userStrokeStatus[userI] = "warn";
+      }
+    }
+
+    const avgShape = perStrokeShape.reduce((a, b) => a + b, 0) / Math.max(1, totalStrokes);
+    return {
+      completed_strokes: usedExp.size,
+      order_errors: orderErrors,
+      direction_errors: directionErrors,
+      shape_accuracy: Number(avgShape.toFixed(3)),
+      extra_strokes: strayStrokes + Math.max(0, userStrokes.length - totalStrokes),
+      short_strokes: shortStrokes,
+      stray_strokes: strayStrokes,
+      userStrokeStatus,
+      strokeDetails,
+    };
+  },
+
+  _renderStrokeDetailHtml(analysis, totalStrokes) {
+    const isZh = I18N.isZh();
+    const okCount = analysis.strokeDetails.filter((d) => d.status === "ok").length;
+    const pills = analysis.strokeDetails.map((d) => {
+      let cls = "ok";
+      let msg = "";
+      if (d.status === "ok") {
+        cls = "ok";
+        msg = isZh ? `✓ 准确 · ${d.accuracy}%` : `✓ Chuẩn · ${d.accuracy}%`;
+      } else if (d.status === "warn_dir") {
+        cls = "warn";
+        msg = isZh ? `⇄ 方向反 · 长${d.lenPct}%` : `⇄ Ngược hướng · ${d.lenPct}%`;
+      } else if (d.status === "warn_order") {
+        cls = "warn";
+        msg = isZh ? `↕ 笔顺错 (第${d.actualOrder}笔)` : `↕ Sai thứ tự (vẽ #${d.actualOrder})`;
+      } else if (d.status === "warn_both") {
+        cls = "bad";
+        msg = isZh ? `⇄↕ 顺向皆错 (#${d.actualOrder})` : `⇄↕ Sai thứ tự & hướng`;
+      } else if (d.status === "short") {
+        cls = "bad";
+        msg = isZh ? `✂ 过短未写满 (${d.lenPct}%)` : `✂ Quá ngắn (${d.lenPct}%)`;
+      } else if (d.status === "weak_pos") {
+        cls = "bad";
+        msg = isZh ? `↔ 偏位 · ${d.accuracy}%` : `↔ Lệch vị trí · ${d.accuracy}%`;
+      } else {
+        cls = "bad";
+        msg = isZh ? `✕ 漏写此笔` : `✕ Còn thiếu nét này`;
+      }
+      return `<div class="st-pill ${cls}"><strong>${isZh ? `第${d.expectedIdx}笔` : `Nét ${d.expectedIdx}`}</strong><span>${msg}</span></div>`;
+    }).join("");
+
+    return `
+      <div class="stroke-detail-box">
+        <div style="font-size:12.5px; font-weight:700; color:var(--text-main)">
+          ${isZh ? `逐笔诊断详情（${okCount}/${totalStrokes} 笔标准）` : `Chi tiết từng nét (${okCount}/${totalStrokes} nét chuẩn)`}
+        </div>
+        <div class="stroke-detail-summary">
+          <span>${isZh ? `完整：${analysis.completed_strokes}/${totalStrokes}` : `Đủ nét: ${analysis.completed_strokes}/${totalStrokes}`}</span>
+          <span>· ${isZh ? `笔顺错：${analysis.order_errors}` : `Sai thứ tự: ${analysis.order_errors}`}</span>
+          <span>· ${isZh ? `方向反：${analysis.direction_errors}` : `Ngược hướng: ${analysis.direction_errors}`}</span>
+          ${analysis.short_strokes ? `<span>· ${isZh ? `过短：${analysis.short_strokes}` : `Quá ngắn: ${analysis.short_strokes}`}</span>` : ""}
+          ${analysis.extra_strokes ? `<span>· ${isZh ? `多余/偏离：${analysis.extra_strokes}` : `Thừa/lệch: ${analysis.extra_strokes}`}</span>` : ""}
+        </div>
+        <div class="stroke-detail-grid">${pills}</div>
+        <div class="st-legend">
+          <span><span class="st-dot" style="background:#2D7A52"></span>${isZh ? "标准" : "Chuẩn"}</span>
+          <span><span class="st-dot" style="background:#D97706"></span>${isZh ? "顺序/方向待改" : "Sai thứ tự / hướng"}</span>
+          <span><span class="st-dot" style="background:#C2415B"></span>${isZh ? "漏写/过短/偏位" : "Thiếu / ngắn / lệch"}</span>
+        </div>
+      </div>
+    `;
+  },
+
+  /* ============================================================
+     REUSABLE INLINE STROKE-ORDER WRITER (mounted inside Ôn tập SRS & Cue Cards)
      ============================================================ */
   async mountInlineStrokePad(container, wordHanzi, meta = {}) {
     const isZh = I18N.isZh();
@@ -4579,7 +4831,7 @@ const HSK4Views = {
     let animRaf = null;
     let animTimer = null;
 
-    const PAD = 220;
+    const PAD = 248;
     const S = PAD / 1024;
     const TOP_PX = 900 * S;
 
@@ -4593,8 +4845,10 @@ const HSK4Views = {
       const ch = chars[activeIdx];
       const sd = strokeDb[ch] || null;
       const hasData = Boolean(sd && Array.isArray(sd.s) && sd.s.length > 0);
-      const userStrokes = [];
+      const userStrokes = []; // [{ pts, gPts }]
+      let strokeColors = null;
       let showGuide = true;
+      let hintUses = 0;
 
       container.innerHTML = `
         <div class="srs-stroke-box">
@@ -4606,14 +4860,14 @@ const HSK4Views = {
               : ""
           }
           <div style="font-size:12.5px; color:var(--text-muted); font-weight:600">
-            <strong style="font-family:var(--font-zh); font-size:16px; color:var(--text-main)">${Components.esc(ch)}</strong>
+            <strong style="font-family:var(--font-zh); font-size:17px; color:var(--text-main)">${Components.esc(ch)}</strong>
             · ${hasData ? `${sd.s.length} ${isZh ? "笔" : "nét chuẩn"}` : (isZh ? "自由书写" : "Viết tự do")}
             · <span id="srs-tz-cnt">0/${hasData ? sd.s.length : "?"}</span>
           </div>
 
           <div class="srs-tz-wrap">
             <div class="tianzige-grid"></div>
-            ${hasData ? `<canvas id="srs-anim-cv" width="${PAD}" height="${PAD}"></canvas>` : `<div class="tianzige-guide" id="srs-fb-guide" style="font-size:150px">${Components.esc(ch)}</div>`}
+            ${hasData ? `<canvas id="srs-anim-cv" width="${PAD}" height="${PAD}"></canvas>` : `<div class="tianzige-guide" id="srs-fb-guide" style="font-size:172px">${Components.esc(ch)}</div>`}
             <canvas id="srs-draw-cv" class="srs-draw-cv" width="${PAD}" height="${PAD}"></canvas>
           </div>
 
@@ -4622,7 +4876,10 @@ const HSK4Views = {
             <button type="button" class="btn btn-soft btn-sm" id="srs-btn-guide" style="min-height:32px; padding:4px 10px; font-size:12px">${isZh ? "隐藏底字" : "Ẩn bóng chữ"}</button>
             <button type="button" class="btn btn-soft btn-sm" id="srs-btn-undo" style="min-height:32px; padding:4px 10px; font-size:12px">↩</button>
             <button type="button" class="btn btn-soft btn-sm" id="srs-btn-clear" style="min-height:32px; padding:4px 10px; font-size:12px">↺ ${Components.esc(I18N.t("reset_btn"))}</button>
+            <button type="button" class="btn btn-primary btn-sm" id="srs-btn-score" style="min-height:32px; padding:4px 12px; font-size:12px">✨ ${isZh ? "给书写评分" : "Chấm điểm chữ viết"}</button>
           </div>
+
+          <div id="srs-score-fb" style="width:100%"></div>
         </div>
       `;
 
@@ -4636,6 +4893,8 @@ const HSK4Views = {
       const actx = animCv ? animCv.getContext("2d") : null;
       const pathObjs = hasData ? sd.s.map((d) => new Path2D(d)) : [];
       const cntEl = document.getElementById("srs-tz-cnt");
+      const fbEl = document.getElementById("srs-score-fb");
+      const toGlyph = (pt) => ({ x: pt.x / S, y: 900 - pt.y / S });
 
       const drawGuide = () => {
         if (!actx) return;
@@ -4651,17 +4910,19 @@ const HSK4Views = {
 
       const redrawUser = () => {
         ctx.clearRect(0, 0, PAD, PAD);
-        ctx.strokeStyle = "#2B2326";
-        ctx.lineWidth = 7.5;
+        ctx.lineWidth = 8.5;
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
-        for (const st of userStrokes) {
-          if (!st.length) continue;
+        userStrokes.forEach((ust, i) => {
+          const st = ust.pts;
+          if (!st || !st.length) return;
+          const tag = strokeColors && strokeColors[i];
+          ctx.strokeStyle = tag === "ok" ? "#2D7A52" : (tag === "warn" ? "#D97706" : (tag === "bad" ? "#C2415B" : "#2B2326"));
           ctx.beginPath();
           ctx.moveTo(st[0].x, st[0].y);
-          for (let i = 1; i < st.length; i++) ctx.lineTo(st[i].x, st[i].y);
+          for (let k = 1; k < st.length; k++) ctx.lineTo(st[k].x, st[k].y);
           ctx.stroke();
-        }
+        });
         if (cntEl) cntEl.textContent = `${userStrokes.length}/${hasData ? sd.s.length : "?"}`;
       };
 
@@ -4670,30 +4931,110 @@ const HSK4Views = {
 
       // Freehand drawing events
       let drawing = false;
-      let cur = [];
+      let curPts = [];
       const getPos = (e) => {
         const r = drawCv.getBoundingClientRect();
         const pt = e.touches ? e.touches[0] : e;
         return { x: ((pt.clientX - r.left) / r.width) * PAD, y: ((pt.clientY - r.top) / r.height) * PAD };
       };
-      const start = (e) => { e.preventDefault(); stopAnim(); drawGuide(); drawing = true; cur = [getPos(e)]; userStrokes.push(cur); redrawUser(); };
-      const move = (e) => { if (!drawing) return; e.preventDefault(); cur.push(getPos(e)); redrawUser(); };
-      const end = () => { drawing = false; };
+      const start = (e) => {
+        e.preventDefault();
+        stopAnim();
+        drawGuide();
+        strokeColors = null;
+        drawing = true;
+        curPts = [getPos(e)];
+        userStrokes.push({ pts: curPts, gPts: [] });
+        redrawUser();
+      };
+      const move = (e) => {
+        if (!drawing) return;
+        e.preventDefault();
+        curPts.push(getPos(e));
+        redrawUser();
+      };
+      const end = () => {
+        if (!drawing) return;
+        drawing = false;
+        const last = userStrokes[userStrokes.length - 1];
+        if (!last) return;
+        if (last.pts.length < 3) {
+          userStrokes.pop();
+        } else {
+          last.gPts = last.pts.map(toGlyph);
+        }
+        redrawUser();
+      };
       drawCv.addEventListener("pointerdown", start);
       drawCv.addEventListener("pointermove", move);
       window.addEventListener("pointerup", end);
+      drawCv.addEventListener("pointercancel", end);
 
       document.getElementById("srs-btn-guide")?.addEventListener("click", (e) => {
         showGuide = !showGuide;
+        if (showGuide) hintUses++;
         e.currentTarget.textContent = showGuide ? (isZh ? "隐藏底字" : "Ẩn bóng chữ") : (isZh ? "显示底字" : "Hiện bóng chữ");
         if (actx) drawGuide();
         else { const g = document.getElementById("srs-fb-guide"); if (g) g.style.opacity = showGuide ? "0.22" : "0"; }
       });
-      document.getElementById("srs-btn-undo")?.addEventListener("click", () => { userStrokes.pop(); redrawUser(); });
-      document.getElementById("srs-btn-clear")?.addEventListener("click", () => { userStrokes.length = 0; stopAnim(); drawGuide(); redrawUser(); });
+      document.getElementById("srs-btn-undo")?.addEventListener("click", () => {
+        userStrokes.pop();
+        strokeColors = null;
+        if (fbEl) fbEl.innerHTML = "";
+        redrawUser();
+      });
+      document.getElementById("srs-btn-clear")?.addEventListener("click", () => {
+        userStrokes.length = 0;
+        strokeColors = null;
+        if (fbEl) fbEl.innerHTML = "";
+        stopAnim();
+        drawGuide();
+        redrawUser();
+      });
+
+      // Detailed stroke-order grading right inside Cue Card & Thẻ đã lưu!
+      document.getElementById("srs-btn-score")?.addEventListener("click", async () => {
+        stopAnim();
+        const btn = document.getElementById("srs-btn-score");
+        if (btn) btn.disabled = true;
+        try {
+          let res;
+          let extraHtml = "";
+          if (hasData) {
+            const analysis = this._analyzeStrokeAttempt(userStrokes, sd);
+            res = await API.scoreWriting({
+              kind: "stroke_order",
+              hanzi: ch,
+              total_strokes: sd.s.length,
+              hint_uses: hintUses,
+              completed_strokes: analysis.completed_strokes,
+              order_errors: analysis.order_errors,
+              direction_errors: analysis.direction_errors,
+              shape_accuracy: analysis.shape_accuracy,
+              extra_strokes: analysis.extra_strokes,
+              short_strokes: analysis.short_strokes,
+            });
+            strokeColors = analysis.userStrokeStatus;
+            redrawUser();
+            extraHtml = this._renderStrokeDetailHtml(analysis, sd.s.length);
+          } else {
+            const metrics = this.analyzeTianzigeCanvas(drawCv, ch);
+            res = await API.scoreWriting({ kind: "handwriting", hanzi: ch, stroke_count: userStrokes.length, ...metrics });
+          }
+          AudioEngine.chime(res.passed ? "ok" : "retry");
+          CatStickers.pop(res.total_score);
+          if (typeof SecretHints !== "undefined" && SecretHints.trackStroke) SecretHints.trackStroke(res.total_score, ch);
+          if (fbEl) fbEl.innerHTML = this.renderRubricCard(res, { extraHtml });
+        } catch (err) {
+          toast(err.message);
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      });
 
       document.getElementById("srs-btn-anim")?.addEventListener("click", () => {
         if (!hasData || !actx) return;
+        hintUses++;
         stopAnim();
         const buildDense = (mRaw) => {
           if (!mRaw || mRaw.length < 2) return [{ x: 460, y: 460 }, { x: 540, y: 420 }];
@@ -4758,7 +5099,7 @@ const HSK4Views = {
   async loadCueCards() {
     if (this._cueCache) return this._cueCache;
     try {
-      const res = await fetch("/static/data/cue_cards.json?v=57");
+      const res = await fetch("/static/data/cue_cards.json?v=58");
       if (!res.ok) return null;
       this._cueCache = await res.json();
       return this._cueCache;
@@ -5177,7 +5518,7 @@ const HSK4Views = {
   async loadExplanations() {
     if (this._expCache) return this._expCache;
     try {
-      const res = await fetch("/static/data/explanations.json?v=57");
+      const res = await fetch("/static/data/explanations.json?v=58");
       if (!res.ok) return null;
       this._expCache = await res.json();
       return this._expCache;
@@ -5190,7 +5531,7 @@ const HSK4Views = {
   async loadCharBreakdowns() {
     if (this._cbCache) return this._cbCache;
     try {
-      const res = await fetch("/static/data/char_breakdowns.json?v=57");
+      const res = await fetch("/static/data/char_breakdowns.json?v=58");
       if (!res.ok) return null;
       this._cbCache = await res.json();
       return this._cbCache;
