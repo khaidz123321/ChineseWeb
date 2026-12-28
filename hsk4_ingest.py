@@ -10,7 +10,8 @@ import re
 from db import get_conn, init_db
 from hsk4_bank import UNIFIED_CHAPTER_SKILLS
 from hsk4_grammar_full import EXTRA_TEXTBOOK_WORDS, HSK4_FULL_GRAMMAR, TEXTBOOK_CORE_VOCAB
-from hsk4_mnemonics import CORE_MNEMONICS
+from hsk4_char_stories import CHAR_GUIDE
+from hsk4_mnemonics import CORE_MNEMONICS, word_mnemonic_vi, word_radicals
 from hsk4_tb_drills import TB_COMPARE_DRILLS, TB_CULTURE, TB_EXTENSION_DRILLS
 from hsk4_tb_practise import TB_GRAMMAR_PRACTISE, TB_LIANXI2
 from hsk4_texts import BOOK_UNIT_TEXTS
@@ -28,6 +29,7 @@ POS_VI = {
     "p": "giới từ", "q": "lượng từ", "r": "đại từ", "m": "số từ",
     "u": "trợ từ", "e": "thán từ", "f": "phương vị từ", "t": "thời gian từ",
     "b": "tính từ định ngữ", "l": "cụm cố định", "i": "thành ngữ", "s": "nơi chốn",
+    "z": "tính từ", "g": "danh từ", "o": "từ tượng thanh", "num": "số từ", "intj": "thán từ", "adv": "phó từ",
 }
 
 # Clean modern Vietnamese overrides for single-char HSK 1-4 homographs whose raw CEDICT entry 0 is a surname/variant
@@ -1317,6 +1319,8 @@ def ingest_hsk4_curriculum(db_path: str | None = None, force: bool = False) -> d
             hv_clean = re.split(r"[,;/]", str(x["sv"]))[0].strip()
             if hv_clean:
                 char_hv[s] = hv_clean.upper()
+    # xue-dict đôi khi xếp âm Nôm lên trước (吸 = "cộp"), nên ưu tiên âm Hán Việt đã soát trong CHAR_GUIDE
+    char_hv.update({ch: guide["hv"] for ch, guide in CHAR_GUIDE.items() if guide["hv"]})
 
     def compose_han_viet(hanzi: str, entry: dict) -> str:
         # Compose per-character Sino-Vietnamese reading for multi-char words
@@ -1329,6 +1333,24 @@ def ingest_hsk4_curriculum(db_path: str | None = None, force: bool = False) -> d
         if chars and any(ch in char_hv for ch in chars):
             return " ".join(char_hv.get(ch, "?") for ch in chars)
         return ""
+
+    def core_fields(hanzi: str) -> dict:
+        """Nghĩa, Hán Việt, từ loại và mẹo nhớ đã soát tay cho từ mới trong giáo trình."""
+        entry = CORE_MNEMONICS.get(hanzi)
+        if not entry:
+            return {}
+        fields = {
+            "meaning_vi": entry["vi"],
+            "han_viet": entry.get("hv", " ".join(CHAR_GUIDE[ch]["hv"] for ch in hanzi)),
+            "radical": CHAR_GUIDE[hanzi[0]]["rad"].replace("⺼", "月"),
+            "radicals": word_radicals(hanzi),
+            "mnemonic_vi": word_mnemonic_vi(hanzi),
+            "mnemonic_zh": entry["zh"],
+        }
+        for key, column in (("pos", "pos"), ("py", "pinyin"), ("tones", "tone_numbers")):
+            if key in entry:
+                fields[column] = entry[key]
+        return fields
 
     # Filter official HSK 1-4 entries (HSK 2.0 Levels 1-4 OR HSK 3.0 Levels 1-4)
     filtered = []
@@ -1393,7 +1415,7 @@ def ingest_hsk4_curriculum(db_path: str | None = None, force: bool = False) -> d
             unit_no = 0
             unit_title = f"Nền tảng HSK {lvl_ref}"
 
-        mn = CORE_MNEMONICS.get(hanzi) or {}
+        core = core_fields(hanzi)
         cur.execute(
             """
             INSERT OR REPLACE INTO hsk_vocab (
@@ -1403,9 +1425,10 @@ def ingest_hsk4_curriculum(db_path: str | None = None, force: bool = False) -> d
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
-                hanzi, trad, pinyin, tones, han_viet, meaning_vi, en_meanings,
-                pos_label, radical, freq, h2, h3, unit_no, unit_title, is_core,
-                mn.get("radicals", ""), mn.get("vi", ""), mn.get("zh", ""),
+                hanzi, trad, core.get("pinyin", pinyin), core.get("tone_numbers", tones),
+                core.get("han_viet", han_viet), core.get("meaning_vi", meaning_vi), en_meanings,
+                core.get("pos", pos_label), core.get("radical", radical), freq, h2, h3, unit_no, unit_title, is_core,
+                core.get("radicals", ""), core.get("mnemonic_vi", ""), core.get("mnemonic_zh", ""),
             ),
         )
         inserted_vocab += 1
@@ -1416,7 +1439,7 @@ def ingest_hsk4_curriculum(db_path: str | None = None, force: bool = False) -> d
             continue
         u_no, u_title = hsk4_unit_map.get(hanzi, (0, "Nền tảng HSK 4"))
         hv_val = compose_han_viet(hanzi, xue_by_word.get(hanzi) or {}) or e_hv.upper()
-        mn = CORE_MNEMONICS.get(hanzi) or {}
+        core = core_fields(hanzi)
         cur.execute(
             """
             INSERT OR REPLACE INTO hsk_vocab (
@@ -1426,10 +1449,11 @@ def ingest_hsk4_curriculum(db_path: str | None = None, force: bool = False) -> d
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
             (
-                hanzi, hanzi, e_py, e_tones.replace(" ", ","), hv_val, e_vi, "",
-                POS_VI.get(e_pos, e_pos), e_rad, 3500, 4, 4, u_no, u_title,
+                hanzi, hanzi, e_py, e_tones.replace(" ", ","),
+                core.get("han_viet", hv_val), core.get("meaning_vi", e_vi), "",
+                core.get("pos", POS_VI.get(e_pos, e_pos)), core.get("radical", e_rad), 3500, 4, 4, u_no, u_title,
                 1 if hanzi in core_vocab_set else 0,
-                mn.get("radicals", ""), mn.get("vi", ""), mn.get("zh", ""),
+                core.get("radicals", ""), core.get("mnemonic_vi", ""), core.get("mnemonic_zh", ""),
             ),
         )
         inserted_vocab += 1
